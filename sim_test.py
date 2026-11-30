@@ -581,6 +581,30 @@ def test_switch_puts():
     print("\n--- hold or switch: small puts become calls, big winners run, no churn ---")
 
 
+def test_final_bet():
+    """On the final-bet day: one large SPY put, nothing else, no stop, sold only at the end."""
+    b, f, step = harness(trend=-1)
+    f.range = (99.9, 99.0)                     # a same-day signal exists; it must be ignored that day
+    saved = (C.FINAL_BET_DATE, C.END_DATE)
+    C.FINAL_BET_DATE = f.now.date().isoformat()
+    C.END_DATE = (f.now.date() + dt.timedelta(days=1)).isoformat()
+    led, _ = step("final-bet day: expect one big SPY put and nothing else")
+    fin = [p for p in led.pos.values() if p.tag == "final"]
+    assert len(fin) == 1 and len(led.pos) == 1, "only the final bet is opened that day"
+    assert fin[0].und == "SPY" and fin[0].kind == "put", "a SPY put"
+    assert fin[0].cost >= 0.8 * C.SLEEVE_START, "it uses most of the cash"
+    led, _ = step("the put loses 90%, for several passes: no stop, no kill switch", ticks=4, SPY=0.1)
+    assert [p.tag for p in led.pos.values()] == ["final"], "it rides"
+    led, _ = step("a second pass the same day: no second bet", ticks=2)
+    assert len(led.pos) == 1
+    f.now = (f.now + dt.timedelta(days=1)).replace(hour=15, minute=1)
+    led, _ = step("last day, 3:01 pm: sold with everything else")
+    assert not led.pos, "the end of the contest closes it"
+    C.FINAL_BET_DATE, C.END_DATE = saved
+    f.mult.pop("SPY", None)
+    print("\n--- final bet: one big SPY put, no stop or kill switch, closed at the end ---")
+
+
 def test_lead_lock():
     b, f, step = harness(trend=1)
     f.now += dt.timedelta(minutes=1)
@@ -728,6 +752,7 @@ def main():
     C.LOCK_ENABLED = False
     test_buy_the_dip()
     test_switch_puts()
+    test_final_bet()
     test_live_dashboard()
     test_late_trail()
     test_archive()

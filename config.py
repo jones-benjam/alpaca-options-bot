@@ -175,6 +175,21 @@ def ai_names():
     """Every name Dionysus's own picks may carry (his current and earlier names)."""
     return {AI_TRADER} | {n.strip() for n in AI_TRADER_ALIASES.replace(",", " ").split() if n.strip()}
 
+# ---- Final bet ------------------------------------------------------------------
+# On FINAL_BET_DATE, the last full trading day, Midas puts FINAL_BET_SHARE of the cash it
+# can spend into one option on FINAL_BET_SYMBOL that expires on or after END_DATE, strike
+# about FINAL_BET_OTM from the price, and holds it with no stop until END_DATE's 3 pm
+# sell-off. Nothing else is opened that day. It exists because, 16.5 points behind SPY on
+# Nov 30, only a single large bet had a real chance of finishing ahead. A put was chosen:
+# a falling SPY also lowers the bar to beat, so it needed a smaller move than a call.
+# FINAL_BET_DATE="" turns it off.
+FINAL_BET_DATE = _env("FINAL_BET_DATE", "2026-12-01")
+FINAL_BET_SYMBOL = _env("FINAL_BET_SYMBOL", "SPY")
+FINAL_BET_KIND = _env("FINAL_BET_KIND", "put")
+FINAL_BET_OTM = _env("FINAL_BET_OTM", 0.0, float)
+FINAL_BET_SHARE = _env("FINAL_BET_SHARE", 0.95, float)
+FINAL_BET_FROM = "09:45"
+
 # ---- Engine -----------------------------------------------------------------
 LOOP_SECONDS = _env("LOOP_SECONDS", 60, int)
 ODTE_LOOP_SECONDS = _env("ODTE_LOOP_SECONDS", 10, int)  # while a 0DTE position is open
