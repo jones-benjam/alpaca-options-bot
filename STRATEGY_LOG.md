@@ -654,6 +654,11 @@ trending, not on skill.
   cannot fall below 9 points.
 - **Settings:** `FINAL_BET_DATE` (`""` turns it off), `FINAL_BET_SYMBOL`,
   `FINAL_BET_KIND`, `FINAL_BET_OTM` and `FINAL_BET_SHARE` in `config.py`.
+- **Moved up to Monday (2:50 pm):** On live prices, buying Monday instead of
+  Tuesday gave SPY two days to fall, not one, for about the same price. That
+  raised the rough chance from about 26% to 31%. All the spendable cash went
+  in, not 95%. **Bought: 63 SPY Dec 2 733 puts at $4.31, $27,153**, at 2:50 pm,
+  with SPY at $732.83. They are held with no stop until Wednesday's 3 pm sell-off.
 - **Top-up on Tuesday, Dec 1:** From 9:45 am, if the account holds at least
   $1,000 of spendable cash, Midas buys more of the same put with all of it,
   once. This is for cash the team frees on purpose by selling its own stocks
