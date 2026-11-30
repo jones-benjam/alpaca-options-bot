@@ -326,6 +326,7 @@ class Bot:
         self.fu = {"for": "", "at": 0.0, "list": []}  # bets Dionysus said may be sold to fund a pick
         self.freed = {}       # day -> [(pick symbol, kind, what was sold)], at most AI_FREE_UP_MAX_PER_DAY
         self.fu_said = set()  # (day, symbol, direction, reason) already logged for free-up checks
+        self.end_flat = False  # set each pass: the contest is ending, so everything is sold
         self.switched = set()  # (day, stock) whose put was sold today to buy a call
         self.dials_for = ""   # the day Dionysus's settings were last applied
         self.dials = {}       # dial -> value Dionysus set, in force today
@@ -709,8 +710,13 @@ class Bot:
                 trail = core_trail(p.expiry, today)
             reason, qty = None, p.qty
             sane = quote_ok(q)  # price rules only act on a believable quote
-            if flatten:
+            if flatten and not (p.tag == "final" and not self.end_flat):
                 reason = "flatten"
+            elif p.tag == "final":  # the final bet rides, with no stop, until END_DATE's afternoon
+                if dte <= 0 and (hhmm >= C.ODTE_EXIT_AT or self.to_close <= C.ODTE_EXIT_MIN_TO_CLOSE):
+                    reason = "expiry-day time exit"
+                else:
+                    continue
             elif dte <= 0 and (hhmm >= C.ODTE_EXIT_AT or self.to_close <= C.ODTE_EXIT_MIN_TO_CLOSE):
                 reason = "expiry-day time exit"
             elif not odte and dte <= C.CORE_MIN_DTE_EXIT:
@@ -948,6 +954,57 @@ class Bot:
             return "the trend no longer confirms it"
         return "momentum is below the minimum"
 
+    def pick_final(self, und, kind, px, today):
+        """The final bet's contract: the first expiry on or after END_DATE, strike nearest
+        FINAL_BET_OTM from the price, with a believable quote."""
+        end = dt.date.fromisoformat(C.END_DATE)
+        target = px * (1 + C.FINAL_BET_OTM if kind == "call" else 1 - C.FINAL_BET_OTM)
+        chain = self.api.option_chain(und, type=kind, expiration_date_gte=end.isoformat(),
+                                      expiration_date_lte=(end + dt.timedelta(days=7)).isoformat(),
+                                      strike_price_gte=f"{px * 0.97:.2f}", strike_price_lte=f"{px * 1.03:.2f}")
+        rows = []
+        for symbol, snap in chain.items():
+            occ = parse_occ(symbol)
+            q = read_quote(snap, self.qnow)
+            if not occ or occ[0] != und or occ[2] != kind or occ[1] < end or not q:
+                continue
+            bid, ask, mid = q
+            if bid <= 0 or ask < C.MIN_OPTION_ASK or (ask - bid) / mid > C.ODTE_MAX_SPREAD:
+                continue
+            rows.append((occ[1], abs(occ[3] - target), symbol, ask, occ[3]))
+        if not rows:
+            return None
+        e, _, symbol, ask, strike = min(rows)
+        return {"symbol": symbol, "ask": ask, "strike": strike, "expiry": e}
+
+    def final_bet(self, now, led, view, regime, equity, cash):
+        """One last large bet on FINAL_BET_DATE (see config.py). Placed once, from 9:45 ET."""
+        hhmm, today = now.strftime("%H:%M"), now.date()
+        und, kind = C.FINAL_BET_SYMBOL, C.FINAL_BET_KIND
+        if not C.END_DATE or und not in view or not (C.FINAL_BET_FROM <= hhmm < C.CORE_ENTRY_TO):
+            return led, equity, cash
+        if self.to_close <= C.CORE_ENTRY_MIN_TO_CLOSE or time.time() - self.last_core_scan < C.LOOP_SECONDS - 1:
+            return led, equity, cash
+        self.last_core_scan = time.time()
+        key = (today, "final", und)
+        if any(p.tag == "final" for p in led.pos.values()) or ("final", und) in led.today or self.attempts[key] >= C.MAX_ENTRY_ATTEMPTS:
+            return led, equity, cash
+        pick = self.pick_final(und, kind, view[und]["px"], today)
+        if not pick:
+            log(f"final bet: no usable {und} {kind} quote yet; will look again")
+            return led, equity, cash
+        money = C.FINAL_BET_SHARE * self.budget(1.0, equity, cash)
+        qty = int(money // (pick["ask"] * 100))
+        if qty < 1:
+            return led, equity, cash
+        self.attempts[key] += 1
+        note = (f"FINAL BET: {kind} on {und} at ${view[und]['px']:.2f}, strike {pick['strike']:g}, expires "
+                f"{pick['expiry']:%b %-d}, ask ${pick['ask']:.2f}, about ${qty * pick['ask'] * 100:,.0f}; held to the end, no stop")
+        if self.buy(und, pick["symbol"], qty, "final", note, f"e_{regime}_0_final") and not self.dry:
+            led = self.build_ledger(now)
+            equity, cash = self.sleeve(led, self.api.option_snapshots(led.pos))
+        return led, equity, cash
+
     def switch_puts(self, now, led, view, regime, equity, cash):
         """Midas's hold-or-switch call on the puts it still holds in a falling market.
         A put up less than SWITCH_MAX_GAIN on a stock that is still beaten down is sold,
@@ -1162,13 +1219,16 @@ class Bot:
             or (today == C.END_DATE and (hhmm >= "15:00" or self.to_close <= C.ODTE_EXIT_MIN_TO_CLOSE))
         )
         flatten = halted or end_flat
+        self.end_flat = end_flat  # the final bet is closed only by the end of the contest
         if halted and led.pos:
             why = "the lead over SPY is nearly gone" if lock_breach else f"sleeve at ${equity:,.0f}"
             log(f"KILL SWITCH: {why}, closing everything and standing down")
         if self.manage(now, led, quotes, view, flatten) and not self.dry:
             led = self.build_ledger(now)
             equity, cash = self.sleeve(led, self.api.option_snapshots(led.pos) if led.pos else {})
-        if not (breach or last_day):
+        if not (breach or last_day) and C.FINAL_BET_DATE and today == C.FINAL_BET_DATE:
+            led, equity, cash = self.final_bet(now, led, view, regime, equity, cash)
+        elif not (breach or last_day):
             led, equity, cash = self.switch_puts(now, led, view, regime, equity, cash)
             led, equity, cash = self.core_entries(now, led, view, regime, equity, cash)
             led = self.odte_entries(now, led, view, regime, equity, cash)

@@ -31,6 +31,9 @@ two positions per direction).
   up 125%, sell if it falls 40% below its peak. A position that was up 50% is closed if it falls back to
   entry. Close if the stock crosses its 10-day EMA near the close (dip calls are
   exempt), or with 2 days left to expiry.
+- Final bet: on `FINAL_BET_DATE` (Dec 1) Midas puts 95% of its spendable cash into one
+  SPY put expiring on `END_DATE`, held with no stop until the 3 pm sell-off; nothing else
+  opens that day.
 - Hold or switch: in a bear market a put up less than 50% on a stock that is still
   weak is sold and replaced with a call; bigger winners run (`SWITCH_PUTS=0` turns this off).
 

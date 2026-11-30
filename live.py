@@ -66,7 +66,7 @@ EXIT_TEXT = {
     "writeoff": "Written off", "expired": "Expired worthless", "other": "Other exit",
     "fund": "Sold to fund Dionysus's pick",
 }
-ENGINES = {"odte": "same-day", "core": "three-week"}
+ENGINES = {"odte": "same-day", "core": "three-week", "final": "final bet"}
 
 
 def _reason(ev):
@@ -79,6 +79,8 @@ def _reason(ev):
             sig = int(parts[2]) / 100
         except (IndexError, ValueError):
             sig = None
+        if ev.get("tag") == "final":
+            return "Final bet: one large bet held to the end of the contest"
         if ev.get("tag") == "odte":
             what = f"Broke the opening range by {sig:.2f}%" if sig is not None else "Opening-range breakout"
         else:
@@ -245,7 +247,7 @@ def publish(bot, now, market_open, led, view, regime, quotes=None, min_gap=15):
             value = p.qty * mark * 100 if mark else None
             positions.append({
                 "label": p.label(), "symbol": symbol, "und": p.und,
-                "engine": "same-day" if p.tag == "odte" else "three-week",
+                "engine": ENGINES.get(p.tag, "three-week"),
                 "kind": p.kind, "qty": p.qty, "paid": round(p.avg, 2), "cost": round(p.cost),
                 "now": round(mark, 2) if mark else None,
                 "value": round(value) if value is not None else None,

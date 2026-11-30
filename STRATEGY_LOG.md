@@ -637,6 +637,24 @@ trending, not on skill.
   was 6%). Midas can spend only the account's real cash, about $34,200.
   Switched on live with `fly secrets set CORE_SLOT_PCT=0.40 ODTE_RISK_PCT=0.30`.
 
+### Mon Nov 30, 2026, 3:00 pm: One final bet
+- **Where we are:** The account is $83,157, while SPY is -0.3%, so we are 16.5
+  points behind. Midas held nothing all day: after last week's rebound no
+  stock fits its rules. Its one bet, a $12,700 same-day SPY put, hit its
+  stop for -$6,532.
+- **What changed:** On Tuesday, Dec 1, from 9:45 am, Midas puts 95% of the
+  cash it can spend (about $26,000) into **SPY puts expiring Dec 2**, near
+  the current price. It holds them with no stop and sells them on Dec 2 at
+  3 pm. It opens nothing else that day.
+- **Why a put:** We priced calls and puts on SPY and QQQ with Monday's real
+  quotes. The best put needed SPY to fall about 0.9% by Wednesday 3 pm, a
+  roughly 26-35% chance. The best call needed a rise of about 1.0%, roughly
+  24-32%. A falling SPY lowers the bar we have to beat, which helps the put.
+- **The risk:** If SPY does not fall, most of the $26,000 is lost. The grade
+  cannot fall below 9 points.
+- **Settings:** `FINAL_BET_DATE` (`""` turns it off), `FINAL_BET_SYMBOL`,
+  `FINAL_BET_KIND`, `FINAL_BET_OTM` and `FINAL_BET_SHARE` in `config.py`.
+
 ## Changes Dionysus made to Midas's settings
 
 Written automatically. Dionysus may change one setting a day, inside hard limits that Midas checks itself (see TUNING_LIMITS in config.py). A change starts the next trading day; a person can veto it before then with `mac_mini/veto.sh DIAL`, and it is undone automatically if the three-week trades opened after it clearly lose.
