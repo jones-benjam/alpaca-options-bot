@@ -183,11 +183,11 @@ def ai_names():
 # Nov 30, only a single large bet had a real chance of finishing ahead. A put was chosen:
 # a falling SPY also lowers the bar to beat, so it needed a smaller move than a call.
 # FINAL_BET_DATE="" turns it off.
-FINAL_BET_DATE = _env("FINAL_BET_DATE", "2026-12-01")
+FINAL_BET_DATE = _env("FINAL_BET_DATE", "2026-11-30")  # moved up from Dec 1: two days for SPY to fall, not one
 FINAL_BET_SYMBOL = _env("FINAL_BET_SYMBOL", "SPY")
 FINAL_BET_KIND = _env("FINAL_BET_KIND", "put")
 FINAL_BET_OTM = _env("FINAL_BET_OTM", 0.0, float)
-FINAL_BET_SHARE = _env("FINAL_BET_SHARE", 0.95, float)
+FINAL_BET_SHARE = _env("FINAL_BET_SHARE", 1.0, float)
 FINAL_BET_FROM = "09:45"
 
 # ---- Engine -----------------------------------------------------------------
