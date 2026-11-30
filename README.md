@@ -33,7 +33,8 @@ two positions per direction).
   exempt), or with 2 days left to expiry.
 - Final bet: on `FINAL_BET_DATE` (Dec 1) Midas puts 95% of its spendable cash into one
   SPY put expiring on `END_DATE`, held with no stop until the 3 pm sell-off; nothing else
-  opens that day.
+  opens that day. On `FINAL_TOPUP_DATE` (Dec 1) any spendable cash in the account (for example
+  from the team selling its stocks) buys more of the same put, once, from 9:45.
 - Hold or switch: in a bear market a put up less than 50% on a stock that is still
   weak is sold and replaced with a call; bigger winners run (`SWITCH_PUTS=0` turns this off).
 

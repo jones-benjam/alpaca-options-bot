@@ -605,6 +605,38 @@ def test_final_bet():
     print("\n--- final bet: one big SPY put, no stop or kill switch, closed at the end ---")
 
 
+def test_final_topup():
+    """The day after the final bet, cash the team frees goes into more of the same put, once."""
+    b, f, step = harness(trend=-1)
+    f.range = (99.9, 99.0)                     # same-day signals exist; they must be ignored
+    saved = (C.FINAL_BET_DATE, C.FINAL_TOPUP_DATE, C.END_DATE)
+    f.cash = 30_000.0                          # like the real account: the sleeve's cash is mostly spent
+    C.FINAL_BET_DATE = f.now.date().isoformat()
+    C.FINAL_TOPUP_DATE = (f.now.date() + dt.timedelta(days=1)).isoformat()
+    C.END_DATE = (f.now.date() + dt.timedelta(days=2)).isoformat()
+    led, _ = step("final-bet day: the put")
+    (sym, p0), = [(s, p) for s, p in led.pos.items() if p.tag == "final"]
+    q0, cost0 = p0.qty, p0.cost
+    f.cash = 500.0                             # what is left after the bet (the fake broker does not track it)
+    f.now = (f.now + dt.timedelta(days=1)).replace(hour=9, minute=40)
+    led, _ = step("top-up day, 9:41: too early, and no spare cash yet")
+    assert led.pos[sym].qty == q0 and len(led.pos) == 1
+    f.now = f.now.replace(hour=9, minute=50)
+    led, _ = step("9:51 with no spare cash: nothing to add")
+    assert led.pos[sym].qty == q0
+    f.cash = 50_500.0                          # the team sold its stocks
+    led, _ = step("the team freed $50,000: expect more of the same put, nothing else")
+    assert list(led.pos) == [sym], "only the final bet, no dip calls or same-day bets"
+    assert led.pos[sym].cost >= cost0 + 40_000, "the freed cash went into the put"
+    q1 = led.pos[sym].qty
+    f.cash = 20_000.0
+    led, _ = step("more cash later the same day: still only one top-up", ticks=2)
+    assert led.pos[sym].qty == q1, "one top-up a day"
+    f.cash = 100_000.0
+    C.FINAL_BET_DATE, C.FINAL_TOPUP_DATE, C.END_DATE = saved
+    print("\n--- final bet top-up: the team's freed cash buys more of the put, once, nothing else ---")
+
+
 def test_lead_lock():
     b, f, step = harness(trend=1)
     f.now += dt.timedelta(minutes=1)
@@ -753,6 +785,7 @@ def main():
     test_buy_the_dip()
     test_switch_puts()
     test_final_bet()
+    test_final_topup()
     test_live_dashboard()
     test_late_trail()
     test_archive()
