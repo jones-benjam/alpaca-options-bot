@@ -189,6 +189,11 @@ FINAL_BET_KIND = _env("FINAL_BET_KIND", "put")
 FINAL_BET_OTM = _env("FINAL_BET_OTM", 0.0, float)
 FINAL_BET_SHARE = _env("FINAL_BET_SHARE", 0.95, float)
 FINAL_BET_FROM = "09:45"
+# Top-up: on FINAL_TOPUP_DATE, from 9:45 ET, any spendable cash in the ACCOUNT (not just the
+# sleeve) above FINAL_TOPUP_MIN buys more of the final bet's contract, once. It is for cash
+# the team frees on purpose by selling its own stocks; nothing else opens that day.
+FINAL_TOPUP_DATE = _env("FINAL_TOPUP_DATE", "2026-12-01")
+FINAL_TOPUP_MIN = _env("FINAL_TOPUP_MIN", 1000.0, float)
 
 # ---- Engine -----------------------------------------------------------------
 LOOP_SECONDS = _env("LOOP_SECONDS", 60, int)

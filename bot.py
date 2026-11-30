@@ -326,6 +326,7 @@ class Bot:
         self.fu = {"for": "", "at": 0.0, "list": []}  # bets Dionysus said may be sold to fund a pick
         self.freed = {}       # day -> [(pick symbol, kind, what was sold)], at most AI_FREE_UP_MAX_PER_DAY
         self.fu_said = set()  # (day, symbol, direction, reason) already logged for free-up checks
+        self.topup_waiting = set()  # top-up days already logged as waiting for cash
         self.end_flat = False  # set each pass: the contest is ending, so everything is sold
         self.switched = set()  # (day, stock) whose put was sold today to buy a call
         self.dials_for = ""   # the day Dionysus's settings were last applied
@@ -1005,6 +1006,41 @@ class Bot:
             equity, cash = self.sleeve(led, self.api.option_snapshots(led.pos))
         return led, equity, cash
 
+    def final_topup(self, now, led):
+        """FINAL_TOPUP_DATE: put the account's spendable cash into more of the final bet, once,
+        from 9:45 ET, if there is at least FINAL_TOPUP_MIN of it. Checked every minute until
+        then, so cash freed later in the day is used too. Opens nothing else."""
+        hhmm, today = now.strftime("%H:%M"), now.date()
+        fin = [p for p in led.pos.values() if p.tag == "final"]
+        if not fin or not (C.FINAL_BET_FROM <= hhmm < C.CORE_ENTRY_TO) or self.to_close <= C.CORE_ENTRY_MIN_TO_CLOSE:
+            return led, *self.sleeve(led, {})
+        if time.time() - self.last_core_scan < C.LOOP_SECONDS - 1:
+            return led, *self.sleeve(led, {})
+        self.last_core_scan = time.time()
+        p = fin[0]
+        key = (today, "topup", p.und)
+        if ("final", p.und) in led.today or self.attempts[key] >= C.MAX_ENTRY_ATTEMPTS:
+            return led, *self.sleeve(led, {})
+        acct = self.api.account()
+        spend = C.FINAL_BET_SHARE * min(float(acct.get("options_buying_power") or 0), float(acct.get("cash") or 0) * 0.98)
+        if spend < C.FINAL_TOPUP_MIN:
+            if key not in self.topup_waiting:
+                self.topup_waiting.add(key)
+                log(f"final bet top-up: only ${spend:,.0f} of spendable cash in the account; waiting for more")
+            return led, *self.sleeve(led, {})
+        q = read_quote(self.api.option_snapshots([p.symbol]).get(p.symbol), self.qnow)
+        if not quote_ok(q):
+            return led, *self.sleeve(led, {})
+        qty = int(spend // (q[1] * 100))
+        if qty < 1:
+            return led, *self.sleeve(led, {})
+        self.attempts[key] += 1
+        note = (f"FINAL BET TOP-UP: {qty} more {p.label()} with the account's spare cash, ask ${q[1]:.2f}, "
+                f"about ${qty * q[1] * 100:,.0f}; held to the end, no stop")
+        if self.buy(p.und, p.symbol, qty, "final", note, "e_topup_0_final") and not self.dry:
+            led = self.build_ledger(now)
+        return led, *self.sleeve(led, self.api.option_snapshots(led.pos) if led.pos else {})
+
     def switch_puts(self, now, led, view, regime, equity, cash):
         """Midas's hold-or-switch call on the puts it still holds in a falling market.
         A put up less than SWITCH_MAX_GAIN on a stock that is still beaten down is sold,
@@ -1228,6 +1264,8 @@ class Bot:
             equity, cash = self.sleeve(led, self.api.option_snapshots(led.pos) if led.pos else {})
         if not (breach or last_day) and C.FINAL_BET_DATE and today == C.FINAL_BET_DATE:
             led, equity, cash = self.final_bet(now, led, view, regime, equity, cash)
+        elif not last_day and C.FINAL_TOPUP_DATE and today == C.FINAL_TOPUP_DATE:
+            led, equity, cash = self.final_topup(now, led)   # the kill switch does not apply to the final bet
         elif not (breach or last_day):
             led, equity, cash = self.switch_puts(now, led, view, regime, equity, cash)
             led, equity, cash = self.core_entries(now, led, view, regime, equity, cash)
