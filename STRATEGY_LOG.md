@@ -654,6 +654,12 @@ trending, not on skill.
   cannot fall below 9 points.
 - **Settings:** `FINAL_BET_DATE` (`""` turns it off), `FINAL_BET_SYMBOL`,
   `FINAL_BET_KIND`, `FINAL_BET_OTM` and `FINAL_BET_SHARE` in `config.py`.
+- **Top-up on Tuesday, Dec 1:** From 9:45 am, if the account holds at least
+  $1,000 of spendable cash, Midas buys more of the same put with all of it,
+  once. This is for cash the team frees on purpose by selling its own stocks
+  (about $55,000). That would buy about 135 more puts at Monday's price and
+  cut the SPY drop needed from about 0.85% to about 0.4%. Midas opens nothing
+  else that day. If no cash appears, it does nothing.
 
 ## Changes Dionysus made to Midas's settings
 
