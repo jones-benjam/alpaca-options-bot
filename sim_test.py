@@ -21,6 +21,7 @@ TZ = dt.timezone(dt.timedelta(hours=-5))
 
 class FakeAlpaca:
     trend = 1  # +1 builds a rising market, -1 a falling one
+    NBARS = 60  # days of price history (Run 2's 12-1 month signal needs a year)
     track_cash = False  # when True, fills move the account's cash (the free-up test needs it)
 
     def __init__(self):
@@ -39,7 +40,8 @@ class FakeAlpaca:
         return self.now.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000000Z")
 
     def clock(self):
-        return {"timestamp": self.now.isoformat(), "is_open": True, "next_open": ""}
+        return {"timestamp": self.now.isoformat(), "is_open": True, "next_open": "",
+                "next_close": (self.now + dt.timedelta(hours=5)).isoformat()}
 
     def account(self):
         return {"options_buying_power": "100000", "cash": str(self.cash), "equity": str(self.equity)}
@@ -88,15 +90,15 @@ class FakeAlpaca:
         return order
 
     def spot(self, s):
-        return 100 * (1 + self.growth.get(s, 0.001 * self.trend)) ** 60
+        return 100 * (1 + self.growth.get(s, 0.001 * self.trend)) ** self.NBARS
 
     def daily_bars(self, symbols, start):
-        d0 = dt.date(2026, 9, 1)
+        d0 = dt.date(2026, 9, 1) if self.NBARS == 60 else self.now.date() - dt.timedelta(days=self.NBARS)
         return {
             s: [
                 {"c": 100 * (1 + self.growth.get(s, 0.001 * self.trend)) ** i,
                  "t": f"{d0 + dt.timedelta(days=i)}T04:00:00Z"}
-                for i in range(60)
+                for i in range(self.NBARS)
             ]
             for s in symbols
         }
@@ -108,20 +110,24 @@ class FakeAlpaca:
         return {s: {"latestTrade": {"p": self.spot(s)}} for s in symbols}
 
     def option_snapshots(self, symbols):
-        return {s: {"latestQuote": self.quote(s)} for s in symbols}
+        return {s: {"latestQuote": self.quote(s), "impliedVolatility": 0.5} for s in symbols}
 
     def option_chain(self, und, **f):
         spot = self.spot(und)
         if "expiration_date" in f:
             exp = dt.date.fromisoformat(f["expiration_date"])
-        else:
+        else:  # 21 days out (the contest's window), else the middle of the window asked for
+            lo = dt.date.fromisoformat(f["expiration_date_gte"])
+            hi = dt.date.fromisoformat(f["expiration_date_lte"])
             exp = self.now.date() + dt.timedelta(days=21)
+            if not lo <= exp <= hi:
+                exp = lo + (hi - lo) / 2
         cp = "C" if f["type"] == "call" else "P"
         out = {}
         for k in range(int(spot * 0.9), int(spot * 1.1)):
             sym = f"{und}{exp:%y%m%d}{cp}{k * 1000:08d}"
             delta = max(0.02, min(0.98, 0.5 - (k - spot) / spot * 5)) * (1 if cp == "C" else -1)
-            snap = {"latestQuote": self.quote(sym)}
+            snap = {"latestQuote": self.quote(sym), "impliedVolatility": 0.5}
             if exp != self.now.date():  # like the real feed: no greeks on expiry day
                 snap["greeks"] = {"delta": delta}
             out[sym] = snap
@@ -831,7 +837,198 @@ def test_archive():
     print("\n--- market archive: near the close once a day, or late if missed ---")
 
 
+# The contest's settings (tag contest-final). Its code paths still exist, switched
+# off by Run 2's defaults, so the tests that cover them run under these values.
+CONTEST = dict(
+    SIGNAL="contest", START_DATE="2026-11-09", END_DATE="2026-12-02", SLEEVE_START=50_000.0,
+    KILL_FLOOR_PCT=0.30, CORE_SLOTS=10, CORE_SLOT_PCT=0.40, ODTE_RISK_PCT=0.30,
+    CORE_DTE_MIN=10, CORE_DTE_MAX=35, CORE_DTE_TARGET=14, CORE_DELTA=0.35, CORE_STOP=-0.80,
+    CORE_MIN_DTE_EXIT=2, BEAR_BUY_DIPS=True, SWITCH_PUTS=True, AI_PICKS=True, AI_FREE_UP=True,
+    AI_TUNING=True, FINAL_BET_DATE="2026-11-30", FINAL_TOPUP_DATE="2026-12-01",
+    EARNINGS_EXIT_BY={"NVDA": "2026-11-17"},
+    # the contest had no risk engine
+    MAX_NET_BETA_DELTA_PCT=1e9, MAX_GROSS_BETA_DELTA_PCT=1e9, MAX_PREMIUM_AT_RISK_PCT=1e9,
+    STRESS_MARKET_MAX_LOSS=1e9, STRESS_SINGLE_MAX_LOSS=1e9, MAX_POSITIONS_PER_CLUSTER=99,
+    MAX_POSITIONS_SAME_DIRECTION=99,
+)
+
+
+def use(settings):
+    """Apply settings to config; return the values they replaced."""
+    saved = {k: getattr(C, k) for k in settings}
+    for k, v in settings.items():
+        setattr(C, k, v)
+    return saved
+
+
 def main():
+    import copy
+    defaults = {k: copy.deepcopy(getattr(C, k)) for k in dir(C) if k.isupper()}
+    use(CONTEST)
+    contest_tests()
+    use(defaults)               # every setting back to Run 2's defaults
+    run2_tests()
+    print("\nALL SIMULATION CHECKS PASSED")
+
+
+def run2_tests():
+    bot.fetch_ai_picks = bot.fetch_free_up = bot.fetch_dials = lambda: ""
+    test_run2_defaults_inert()
+    test_policy()
+    test_risk_engine()
+    test_mom12_1_signal()
+    test_run2_entries()
+
+
+def test_run2_defaults_inert():
+    """Spec test 12: the contest's features stay off at Run 2's defaults."""
+    print("\n--- Run 2 defaults: contest features inert ---")
+    assert C.FINAL_BET_DATE == "" and C.FINAL_TOPUP_DATE == "", "no final bet"
+    assert not C.LOCK_ENABLED and not C.BEAR_BUY_DIPS and not C.SWITCH_PUTS, "no lead lock, dip calls or put switching"
+    assert not (C.AI_PICKS or C.AI_FREE_UP or C.AI_TUNING), "Dionysus cannot order, fund or tune trades"
+    assert C.END_DATE == "" and C.SIGNAL == "mom12_1"
+    assert C.SLEEVE_START == 100_000.0 and C.START_DATE == "2026-12-02"
+    assert C.CORE_SLOT_PCT <= 0.015 and C.ODTE_RISK_PCT <= 0.005, "max loss per bet is small"
+    assert C.CORE_DTE_TARGET == 45 and C.CORE_MIN_DTE_EXIT == 21 and C.CORE_STOP == -0.50
+    assert bot.must_sell_by(dt.date(2027, 1, 15)) == dt.date(2026, 12, 25), "no end date: the time stop rules"
+
+
+def test_policy():
+    """Spec test 11: config.py stays inside POLICY.md, and Midas refuses to trade outside it."""
+    import types
+    import risk
+    print("\n--- POLICY.md ---")
+    assert risk.policy_breaches() == [], risk.policy_breaches()
+    loose = types.SimpleNamespace(**{k: getattr(C, k) for k in dir(C) if k.isupper()})
+    loose.CORE_SLOT_PCT, loose.LOCK_ENABLED, loose.KILL_FLOOR_PCT = 0.40, True, 0.30
+    found = " ".join(risk.policy_breaches(loose))
+    assert "CORE_SLOT_PCT" in found and "LOCK_ENABLED" in found and "KILL_FLOOR_PCT" in found
+    root = Path(__file__).parent
+    copied = set(next(l for l in (root / "Dockerfile").read_text().splitlines() if l.startswith("COPY")).split()[1:-1])
+    local = {f"{m}.py" for m in ("alpaca", "bot", "config", "live", "risk")}
+    assert local | {"POLICY.md"} <= copied, f"the image must contain what trading loads: missing {local | {'POLICY.md'} - copied}"
+    assert "!POLICY.md" in (root / ".dockerignore").read_text(), "*.md is ignored, so POLICY.md needs an exception"
+    assert risk.policy_overrides({"CORE_SLOT_PCT": "0.4", "ALPACA_API_KEY": "x"}) == ["CORE_SLOT_PCT"], \
+        "a risk setting in Fly secrets is noticed; keys are not"
+    import os as _os
+    b, f, _ = harness(trend=1)
+    _os.environ["CORE_SLOT_PCT"] = "0.015"
+    try:
+        try:
+            b.run(once=True)
+            raise AssertionError("Midas traded with an unexplained risk override")
+        except SystemExit as e:
+            assert e.code == 2
+        _os.environ["RISK_OVERRIDE_REASON"] = "test"
+        b.run(once=True)                   # with a reason it runs (and logs the reason)
+    finally:
+        _os.environ.pop("CORE_SLOT_PCT", None)
+        _os.environ.pop("RISK_OVERRIDE_REASON", None)
+
+
+def _pos(und, kind, qty, px=100.0, beta=1.0, delta=None, days=45, strike=None, iv=0.5):
+    strike = strike or px
+    if delta is None:
+        delta = bot.est_delta(px, strike, days, iv, kind)
+    return {"und": und, "kind": kind, "qty": qty, "strike": strike, "days": days,
+            "px": px, "iv": iv, "beta": beta, "delta": delta}
+
+
+def test_risk_engine():
+    """Spec tests 2-3 and the stress test, on hand-made books."""
+    import risk
+    print("\n--- risk engine ---")
+    eq = 100_000.0
+    # One at-the-money 45-day call on a $100 stock, beta 2: 0.5 x 100 x 100 x 2 = $10k per contract.
+    one = _pos("NVDA", "call", 1, beta=2.0, delta=0.5)
+    m = risk.measure([one], eq)
+    assert abs(m["net"] - 0.10) < 0.01 and abs(m["gross"] - m["net"]) < 1e-9, m
+    assert risk.check([], dict(one, qty=3), eq) is None, "30% net fits"
+    assert risk.check([], dict(one, qty=4), eq) == "net", "40% net is over the 30% cap"
+    assert risk.largest_fit([], dict(one, qty=10), eq) == (3, "net"), "cut to the largest size that fits"
+    # A book already over the net cap may still add a position that lowers net exposure...
+    over = [dict(_pos("COIN", "put", 5, beta=3.0))]                     # about -0.75 net
+    hedge = _pos("SPY", "call", 1, beta=1.0)
+    assert risk.measure(over, eq)["net"] < -0.30
+    assert risk.check(over, hedge, eq) in (None, "gross"), "a hedge is never refused for net exposure"
+    # ...but not one that adds to it.
+    assert risk.check(over, _pos("MSTR", "put", 1, beta=3.0), eq) in ("net", "gross")
+    # The contest's Nov 20 book: nine puts on high-beta names, sized like the contest.
+    nov20 = [_pos(u, "put", q, px=px, beta=b, strike=px * 1.05, days=14) for u, q, px, b in (
+        ("PLTR", 4, 160, 2.1), ("COIN", 4, 120, 2.8), ("MSTR", 3, 95, 3.3), ("NFLX", 23, 55, 0.4),
+        ("QQQ", 3, 600, 1.5), ("META", 5, 560, 1.3), ("NVDA", 10, 135, 1.6), ("AMD", 3, 400, 4.0), ("SPY", 16, 690, 1.0))]
+    m = risk.measure(nov20, 196_000)
+    assert m["net"] < -3 and m["stress_up"] < -0.10, f"one big bet on a falling market: {m['net']:+.0%}, {m['stress_up']:+.0%}"
+    assert m["max_side"] == 9 and m["max_cluster"] == 2, "the counts alone would not have caught it"
+    assert risk.check(nov20[:-1], nov20[-1], 196_000) is not None, "the ninth put would be refused"
+    # Stress: one stock moving 15% on its own may cost at most 2% of equity.
+    big = _pos("TSLA", "call", 20, px=400, beta=0.1, delta=0.05, strike=440, days=45, iv=0.6)
+    assert risk.check([], big, eq) in ("stress_single", "premium"), risk.measure([big], eq)
+    # Counts: at most 2 related stocks and 5 bets the same way.
+    two = [_pos("NVDA", "call", 1, delta=0.01), _pos("AMD", "call", 1, delta=0.01)]
+    assert risk.check(two, _pos("AVGO", "call", 1, delta=0.01), eq) == "cluster"
+    five = [_pos(u, "call", 1, delta=0.01) for u in ("AAPL", "TSLA", "PLTR", "COIN", "SPY")]
+    assert risk.check(five, _pos("NVDA", "call", 1, delta=0.01), eq) == "same_direction"
+    # Beta: a stock that moves twice as much as SPY.
+    spy, stock = [100.0], [100.0]
+    for i in range(70):
+        r = 0.01 * ((-1) ** i) + 0.002 * (i % 3)
+        spy.append(spy[-1] * (1 + r))
+        stock.append(stock[-1] * (1 + 2 * r))
+    assert 1.8 < risk.beta(stock, spy) < 2.2 and risk.beta([1, 2], [1, 2]) == 1.0
+
+
+def test_mom12_1_signal():
+    """12-1 month momentum sets the direction; the market's mood does not."""
+    print("\n--- Run 2 signal: 12-1 month momentum ---")
+    FakeAlpaca.NBARS = 300
+    try:
+        b, f, _ = harness(trend=-1)            # SPY and QQQ falling: a "bear" market
+        f.growth.update(NVDA=0.004, TSLA=-0.004)
+        view, regime = b.market_view(f.now)
+        assert regime == "bear"
+        ranked = {s: k for _, s, k in b.candidates(view, regime)}
+        assert ranked.get("NVDA") == "call", "a stock rising over the year gets a call, even in a bear market"
+        assert ranked.get("TSLA") == "put"
+        assert view["NVDA"]["mom"] > 0 > view["TSLA"]["mom"]
+        held = bot.Pos("NVDA261231C00100000", "core")
+        held.kind = "call"
+        assert not b.flipped(held, view["NVDA"]) and b.flipped(held, view["TSLA"]), "the flip exit follows the same signal"
+    finally:
+        FakeAlpaca.NBARS = 60
+
+
+def test_run2_entries():
+    """A full pass at Run 2's defaults: 45-day options, small bets, inside every risk limit."""
+    import risk
+    FakeAlpaca.NBARS = 300
+    said = []
+    real_log = bot.log
+    bot.log = lambda m: (said.append(m), real_log(m))
+    try:
+        b, f, step = harness(trend=1)
+        f.growth.update(NVDA=0.004, TSLA=0.003, COIN=0.003, AMD=0.003, META=0.002, AVGO=0.003)
+        led, _ = step("Run 2: first pass, rising market")
+        core = [p for p in led.pos.values() if p.tag == "core"]
+        assert core, "it trades"
+        for p in core:
+            assert 30 <= (p.expiry - f.now.date()).days <= 60, "about 45 days to expiry"
+            assert p.cost <= C.CORE_SLOT_PCT * C.SLEEVE_START + 1, f"max loss per bet is 1.5%: {p.cost}"
+        m = risk.measure(b.risk_book(led, b.market_view(f.now)[0], f.now), C.SLEEVE_START)
+        for key, cap in risk.limits().items():
+            assert abs(m[key]) <= cap + 1e-9, f"{key} {m[key]:.3f} over {cap}"
+        assert m["max_cluster"] <= C.MAX_POSITIONS_PER_CLUSTER and m["max_side"] <= C.MAX_POSITIONS_SAME_DIRECTION
+        assert any(x.startswith("x_risk_") for x in said), "a limit cut or skipped at least one entry, and said so"
+        assert b.risk_now.get("gross") is not None, "the dashboard gets the risk numbers"
+        led, _ = step("a later pass: nothing new breaks a limit", ticks=3)
+        m = risk.measure(b.risk_book(led, b.market_view(f.now)[0], f.now), C.SLEEVE_START)
+        assert abs(m["net"]) <= C.MAX_NET_BETA_DELTA_PCT + 1e-9
+    finally:
+        FakeAlpaca.NBARS = 60
+        bot.log = real_log
+
+
+def contest_tests():
     C.CORE_MIN_STRENGTH = 0.0  # let the slow synthetic names qualify as replacements
     bot.fetch_ai_picks = bot.fetch_free_up = bot.fetch_dials = lambda: ""  # no network: nothing from Dionysus unless a test supplies it
     test_default_sizing()
@@ -860,7 +1057,6 @@ def main():
     test_free_up()
     C.CORE_STOP = stop_now
     test_dials()
-    print("\nALL SIMULATION CHECKS PASSED")
 
 
 if __name__ == "__main__":

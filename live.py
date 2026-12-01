@@ -212,6 +212,23 @@ def blotter(led, now):
     return trades[::-1], stats
 
 
+def _risk_status(bot):
+    """The book's risk numbers against Run 2's limits, as percentages of equity."""
+    r = getattr(bot, "risk_now", None) or {}
+    if not r:
+        return {}
+    pct = lambda x: round(x * 100, 1)
+    return {
+        "net_pct": pct(r["net"]), "gross_pct": pct(r["gross"]), "premium_pct": pct(r["premium"]),
+        "spy_up5_pct": pct(r["stress_up"]), "spy_down5_pct": pct(r["stress_down"]),
+        "worst_single_pct": pct(-r["stress_single"]),
+        "limits": {"net_pct": pct(C.MAX_NET_BETA_DELTA_PCT), "gross_pct": pct(C.MAX_GROSS_BETA_DELTA_PCT),
+                   "premium_pct": pct(C.MAX_PREMIUM_AT_RISK_PCT),
+                   "stress_market_pct": pct(C.STRESS_MARKET_MAX_LOSS),
+                   "stress_single_pct": pct(C.STRESS_SINGLE_MAX_LOSS)},
+    }
+
+
 def _ai_status(bot, led, now):
     """Today's picks from Dionysus and what Midas did with each: bought, not
     bought (why), or still waiting for the rules; plus any winner sold to fund
@@ -329,6 +346,7 @@ def publish(bot, now, market_open, led, view, regime, quotes=None, min_gap=15):
             "log": list(LOG_LINES)[-25:], "end_date": C.END_DATE,
             "ai": _ai_status(bot, led, now),
             "dionysus": dionysus_status(),
+            "risk": _risk_status(bot),
         }
     except Exception as err:
         LOG_LINES.append(f"(dashboard) snapshot failed: {err}")

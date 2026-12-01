@@ -6,9 +6,6 @@ primary_region = "ewr"
 [build]
   dockerfile = "Dockerfile"
 
-[env]
-  END_DATE = "2026-12-02"
-
 [[vm]]
   size = "shared-cpu-1x"
   memory = "256mb"

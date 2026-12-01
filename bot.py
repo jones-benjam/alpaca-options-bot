@@ -37,6 +37,7 @@ from pathlib import Path
 
 import config as C
 import live
+import risk
 from alpaca import Alpaca, ApiError
 
 OCC = re.compile(r"^([A-Z]+)(\d{2})(\d{2})(\d{2})([CP])(\d{8})$")
@@ -323,6 +324,8 @@ class Bot:
         self.qnow = None      # set while the market is open, to age-check quotes
         self.ai = {"for": "", "at": 0.0, "picks": {}, "day": None}  # Dionysus's picks for today
         self.ai_said = set()  # (day, symbol, direction, reason) already logged
+        self.risk_said = set()  # (day, entry, limit) risk cuts already logged
+        self.risk_now = {}      # the book's risk numbers, for the dashboard
         self.fu = {"for": "", "at": 0.0, "list": []}  # bets Dionysus said may be sold to fund a pick
         self.freed = {}       # day -> [(pick symbol, kind, what was sold)], at most AI_FREE_UP_MAX_PER_DAY
         self.fu_said = set()  # (day, symbol, direction, reason) already logged for free-up checks
@@ -438,7 +441,7 @@ class Bot:
         today = now.date().isoformat()
         symbols = sorted(set(C.UNIVERSE) | set(C.INDEX) | set(C.ODTE_SYMBOLS))
         if time.time() - self.bars_at > 1800 or self.bars_day != today:
-            start = (now.date() - dt.timedelta(days=75)).isoformat()
+            start = (now.date() - dt.timedelta(days=400 if C.SIGNAL == "mom12_1" else 75)).isoformat()
             bars = self.api.daily_bars(symbols, start)
             self.closes = {s: [b["c"] for b in bs if b["t"][:10] < today] for s, bs in bars.items()}
             before = [b["c"] for b in bars.get("SPY", []) if b["t"][:10] < C.START_DATE]
@@ -459,6 +462,9 @@ class Bot:
             view[s] = {
                 "px": c[-1], "ema10": ema(c, 10), "ema20": ema(c, 20),
                 "r5": r5, "r20": r20, "score": 0.6 * r5 + 0.4 * r20, "rv": rv,
+                # 12-1 month momentum: from about a year ago to about a month ago
+                "mom": hist[-21] / hist[-252] - 1 if len(hist) >= 252 else None,
+                "beta": risk.beta(hist, self.closes.get("SPY") or []),
             }
         idx = [view[s] for s in C.INDEX if s in view]
         if len(idx) < len(C.INDEX):
@@ -473,6 +479,13 @@ class Bot:
 
     def candidates(self, view, regime):
         """Ranked (strength, symbol, call|put). Calls on leaders, puts on laggards."""
+        if C.SIGNAL == "mom12_1":
+            # Run 2: 12-1 month momentum sets the direction; the market's mood does not.
+            if regime == "unknown":
+                return []
+            out = [(abs(v["mom"]), s, "call" if v["mom"] > 0 else "put")
+                   for s in C.UNIVERSE if (v := view.get(s)) and v.get("mom") is not None]
+            return sorted(c for c in out if c[0] >= C.CORE_MIN_STRENGTH)[::-1]
         out = []
         for s in C.UNIVERSE:
             v = view.get(s)
@@ -517,7 +530,7 @@ class Bot:
                 sigma = snap.get("impliedVolatility") or v["rv"] * 1.2
                 delta = est_delta(v["px"], strike, dte, sigma, kind)
             by_expiry[expiry].append(
-                {"symbol": symbol, "ask": ask, "bid": bid, "delta": delta, "dte": dte}
+                {"symbol": symbol, "ask": ask, "bid": bid, "delta": delta, "dte": dte, "snap": snap}
             )
         for expiry in sorted(by_expiry, key=lambda e: abs((e - today).days - C.CORE_DTE_TARGET)):
             best = min(by_expiry[expiry], key=lambda c: abs(abs(c["delta"]) - C.CORE_DELTA))
@@ -545,7 +558,7 @@ class Bot:
                 continue
             gap = abs(occ[3] - target)
             if best is None or gap < best["gap"]:
-                best = {"symbol": symbol, "ask": ask, "bid": bid, "gap": gap, "strike": occ[3]}
+                best = {"symbol": symbol, "ask": ask, "bid": bid, "gap": gap, "strike": occ[3], "snap": snap}
         return best
 
     def opening_range(self, now):
@@ -747,10 +760,7 @@ class Bot:
                 if price_exit:
                     if self.exit_hits[symbol] >= C.EXIT_CONFIRMATIONS:
                         reason = price_exit
-                elif not odte and not p.dip and v and near_close and (  # a dip call starts below trend on purpose
-                    (p.kind == "call" and v["px"] < v["ema10"])
-                    or (p.kind == "put" and v["px"] > v["ema10"])
-                ):
+                elif not odte and not p.dip and v and near_close and self.flipped(p, v):
                     reason = "trend flipped"
                 elif p.sold == 0 and p.qty >= 2 and pnl >= tp1:
                     reason, qty = "take profit on half", p.qty // 2
@@ -766,6 +776,54 @@ class Bot:
             del self.exit_hits[symbol]
         self.save_state()
         return acted
+
+    @staticmethod
+    def flipped(p, v):
+        """Has the signal that opened this bet turned against it?"""
+        if C.SIGNAL == "mom12_1":
+            mom = v.get("mom")
+            return mom is not None and ((p.kind == "call" and mom < 0) or (p.kind == "put" and mom > 0))
+        return (p.kind == "call" and v["px"] < v["ema10"]) or (p.kind == "put" and v["px"] > v["ema10"])
+
+    # ---- risk ------------------------------------------------------------------
+    def risk_position(self, symbol, qty, view, snap, now):
+        """One position as the risk engine sees it, or None if the stock's price is unknown."""
+        occ = parse_occ(symbol)
+        if not occ or occ[0] not in view:
+            return None
+        und, expiry, kind, strike = occ
+        v = view[und]
+        days = (expiry - now.date()).days
+        if days <= 0:   # a same-day option: what is left of the session
+            days = max(self.to_close, 1.0) / (24 * 60)
+        snap = snap or {}
+        iv = snap.get("impliedVolatility") or (v.get("rv") or 0.3) * 1.2
+        delta = (snap.get("greeks") or {}).get("delta")
+        if delta is None:
+            delta = est_delta(v["px"], strike, days, iv, kind)
+        return {"und": und, "kind": kind, "qty": qty, "strike": strike, "days": days,
+                "px": v["px"], "iv": iv, "beta": v.get("beta") or 1.0, "delta": delta}
+
+    def risk_book(self, led, view, now, quotes=None):
+        """The open positions as the risk engine sees them."""
+        if not led.pos:
+            return []
+        quotes = quotes if quotes is not None else self.api.option_snapshots(list(led.pos))
+        book = [self.risk_position(s, p.qty, view, quotes.get(s), now) for s, p in led.pos.items()]
+        return [b for b in book if b]
+
+    def risk_size(self, led, view, now, symbol, qty, snap, equity, what):
+        """The most contracts of `symbol` (up to qty) the risk limits allow. Logs
+        once a day when a limit cuts or blocks an entry (tag x_risk_<limit>)."""
+        new = self.risk_position(symbol, qty, view, snap, now)
+        if new is None:
+            return 0
+        fit, why = risk.largest_fit(self.risk_book(led, view, now), new, equity)
+        if why and (now.date(), what, why) not in self.risk_said:
+            self.risk_said.add((now.date(), what, why))
+            log(f"x_risk_{why}: {what} {'cut to ' + str(fit) if fit else 'skipped'} "
+                f"(of {qty}) by the limit on {risk.LABELS[why]}")
+        return fit
 
     # ---- entries -------------------------------------------------------------
     def lead_lock(self, view, equity, cash):
@@ -1144,6 +1202,8 @@ class Bot:
                     self.ai_note(today, und, kind, self.short_of(equity))
                 break  # not enough cash (or lead-lock room) left for a proper-size bet
             qty = int(money // (pick["ask"] * 100))
+            if qty >= 1:
+                qty = self.risk_size(led, view, now, pick["symbol"], qty, pick.get("snap"), equity, f"{und} {kind}")
             if qty < 1:
                 continue
             self.attempts[key] += 1
@@ -1198,6 +1258,8 @@ class Bot:
             if not pick:
                 continue
             qty = int(self.budget(C.ODTE_RISK_PCT, equity, cash) // (pick["ask"] * 100))
+            if qty >= 1:
+                qty = self.risk_size(led, view, now, pick["symbol"], qty, pick.get("snap"), equity, f"0DTE {und} {kind}")
             if qty < 1:
                 continue
             self.attempts[key] += 1
@@ -1230,6 +1292,11 @@ class Bot:
         quotes = self.api.option_snapshots(led.pos) if led.pos else {}
         equity, cash = self.sleeve(led, quotes)
         lock_note, lock_breach = self.lead_lock(view, equity, cash)
+        try:
+            self.risk_now = risk.measure(self.risk_book(led, view, now, quotes), equity)
+        except Exception as err:  # the numbers are for display; entries re-check for themselves
+            self.risk_now = {}
+            log(f"risk measure failed: {err}")
 
         if time.time() - self.last_beat >= C.HEARTBEAT_SECONDS:
             self.last_beat = time.time()
@@ -1242,6 +1309,8 @@ class Bot:
             log(
                 f"sleeve ${equity:,.0f} ({equity / C.SLEEVE_START - 1:+.1%} on ${C.SLEEVE_START:,.0f}) cash ${cash:,.0f} | "
                 f"regime {regime} | holding: {book or 'nothing'} | signals: {top or 'none'}{lock_note}"
+                + (f" | risk: net {self.risk_now['net']:+.0%}, gross {self.risk_now['gross']:.0%}, "
+                   f"SPY 5% move {-self.risk_now['stress_market']:+.1%}" if self.risk_now.get("gross") else "")
             )
 
         # The kill switch needs the breach on consecutive passes before it
@@ -1279,6 +1348,20 @@ class Bot:
             f"sleeve ${C.SLEEVE_START:,.0f}, 0DTE {'on' if C.ODTE_ENABLED else 'off'}, "
             f"end date {C.END_DATE or 'not set'}"
         )
+        # POLICY.md: Midas will not trade outside the investment policy, and a risk
+        # setting changed through the environment (Fly secrets) needs a stated reason.
+        breaches, overrides = risk.policy_breaches(), risk.policy_overrides()
+        for b in breaches:
+            log(f"POLICY: {b}")
+        if overrides:
+            reason = os.environ.get("RISK_OVERRIDE_REASON", "").strip()
+            log(f"POLICY: set in the environment: {', '.join(overrides)}"
+                + (f"; reason given: {reason}" if reason else "; no RISK_OVERRIDE_REASON given"))
+            if not reason:
+                breaches.append("risk settings overridden without a reason")
+        if breaches and not self.dry:
+            log("POLICY: refusing to trade. Fix the settings (or log a reason), then restart.")
+            raise SystemExit(2)
         if not once and live.start_server():
             log(f"live dashboard serving on port {os.environ.get('PORT', '8080')}")
         told_closed = False
