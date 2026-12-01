@@ -9,13 +9,16 @@ minutes, most of it waiting for downloads.
 
 - It does **not** trade. The trading bot keeps running on Fly.io, and it
   never waits on the Mac mini.
-- It reads the bot's memory from GitHub, runs the model, and saves the
-  trader's writing back to GitHub.
-- Since Nov 19 his picks have a say: the bot on Fly.io reads them from GitHub
-  and tries the ones of conviction 3 or more first, if its rules still approve
-  them (see `AI_PICKS` in `config.py`).
-- If the Mac mini is off, that day's diary is missing and the bot trades on
-  its rules alone.
+- It reads Midas's records from GitHub, runs the model, and keeps
+  everything Dionysus writes in one local database (`memory/dionysus.db`, see
+  `dionysus_memory.py`).
+- It sends his latest outputs and a heartbeat every 30 minutes straight to
+  the bot on Fly.io (the inbox at `/api/dionysus`), not through git. Once a
+  day it commits a readable log of the day (`memory/log/`) and the market
+  archive. It never commits Midas's records; GitHub's own daily job does.
+- In Run 2 his picks are recorded and scored only; they never order trades.
+- If the Mac mini is off, the dashboard says so and the bot trades on its
+  rules alone.
 - No Homebrew? If Homebrew on this Mac belongs to another account, install
   the Ollama app from ollama.com and the `gh` zip from GitHub's `cli/cli`
   releases instead. `setup.sh` skips any tool it already finds.
@@ -192,7 +195,26 @@ ollama run gpt-oss:20b "In one sentence, what is a put option?"
    Change `MODEL=` to the model you downloaded, and `TRADER_NAME=` if you
    want a different name. Save and close.
 
-## Part 6. Optional: give the Mac mini the Alpaca paper keys (5 minutes)
+## Part 6. Give the Mac mini the keys (5 minutes)
+
+Two things go in the Mac mini's `.env` (never in git, never in chat): the
+Alpaca paper keys, which `archive.py` needs for the option chains, and the
+inbox token, which lets him send to the bot on Fly.io.
+
+### The inbox token
+
+One random password, set in two places: Fly's secrets and the Mac mini's
+`.env`. On the **MacBook**, this makes one, saves it in `.env` and stages it
+on Fly without showing it on screen:
+
+```bash
+cd ~/alpaca-options-bot && echo "DIONYSUS_TOKEN=$(openssl rand -hex 32)" >> .env && grep '^DIONYSUS_TOKEN=' .env | /opt/homebrew/bin/fly secrets import --stage -a msbc5220-optbot
+```
+
+Then copy `.env` to the Mac mini as below. Fly applies the token at the next
+deploy. To change it, delete the line from `.env` and run the command again.
+
+### The Alpaca keys
 
 Without the keys, the trader reads whatever GitHub's own daily job last
 saved, which can be several hours late. With them, the Mac mini updates the
@@ -231,7 +253,8 @@ mv ~/Downloads/.env ~/alpaca-options-bot/.env && chmod 600 ~/alpaca-options-bot/
    cd ~/alpaca-options-bot && python3 trader.py chat
    ```
 
-4. Run the whole daily job once by hand. It should end with "Saved to GitHub":
+4. Run the whole daily job once by hand. The first run also loads the contest
+   archive into his database. It should end with "Saved to GitHub":
 
    ```bash
    ~/alpaca-options-bot/mac_mini/nightly.sh
@@ -252,11 +275,21 @@ Mac mini's own time zone. Its log is `~/alpaca-options-bot/mac_mini/nightly.log`
 
 | File | What it is |
 |---|---|
-| `memory/DIARY.md` | His daily diary, in character |
-| `memory/shadow_picks.csv` | The trades he would make. Never placed. |
-| `memory/TRADER_NOTES.md` | Notes he writes to himself each Friday and reads back before every entry |
-| `memory/REVIEW.md` | Now also scores his picks against the rules' own top picks |
+| `memory/dionysus.db` | His database: facts, every model call, picks, flags, outcomes, notes. On the Mac mini only |
+| `memory/backup/` | A copy of the database each night, the last 14 kept |
+| `memory/log/YYYY-MM.jsonl` | The day's new rows, committed: the public audit trail |
+| `memory/DIARY.md`, `TRADER_NOTES.md`, `shadow_picks.csv`, `desk.json` | His working files, loaded into the database each night (not committed) |
 | `memory/last_facts.txt` | The exact facts he was given for his latest output, so you can check him |
+
+Look things up from Terminal:
+
+```bash
+cd ~/alpaca-options-bot && python3 dionysus_memory.py recall
+```
+
+```bash
+cd ~/alpaca-options-bot && python3 dionysus_memory.py search one-way book
+```
 
 ## Shaping his personality
 

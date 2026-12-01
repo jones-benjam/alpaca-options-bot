@@ -9,11 +9,21 @@ keeps trading and logs the reason.
     /             the dashboard page (refreshes itself every 15 seconds)
     /dionysus     Dionysus's desk: the AI trader's live notes, picks and how
                   Midas (this bot) handled them, his record, diary and proposals.
-                  They come from memory/desk.json on GitHub, which the Mac mini
-                  writes; the bot only serves the page. /midas is an old link to it.
+                  /midas is an old link to it.
     /api/state    the snapshot as JSON
+    /api/dionysus           when Dionysus last checked in, and what he has sent
+    /api/dionysus/<kind>    the latest document of that kind (GET, public), or
+                            a new one from the Mac mini (POST, needs DIONYSUS_TOKEN)
     /healthz      "ok"
+
+The inbox: the Mac mini posts Dionysus's outputs here instead of committing
+them to git. Only these kinds are accepted, each at most INBOX_MAX_BYTES, and
+only with the shared token (a Fly secret). Nothing posted can place an order or
+change a setting; Midas treats it as advice it checks itself. The inbox lives
+in memory, so a restart empties it until the Mac mini's next post (every 30
+minutes), and Midas trades on without it.
 """
+import hmac
 import datetime as dt
 import json
 import os
@@ -28,10 +38,32 @@ _state = {"snapshot": None}          # replaced whole on each publish, so reads 
 _intraday = {"date": None, "points": []}
 _daily = {"date": None, "rows": []}
 _last_publish = {"at": 0.0}
+INBOX_KINDS = {"heartbeat", "desk", "risk_review", "picks", "sentiment"}
+INBOX_MAX_BYTES = 512 * 1024
+_inbox = {}                          # kind -> {"received": ISO time, "body": the document}
+_inbox_lock = threading.Lock()
 
 
 def remember(line):
     LOG_LINES.append(line)
+
+
+def inbox(kind):
+    """The latest document of `kind` Dionysus sent, as {"received", "body"}, or None."""
+    with _inbox_lock:
+        item = _inbox.get(kind)
+        return json.loads(json.dumps(item)) if item else None   # a copy the caller cannot change
+
+
+def dionysus_status(now=None):
+    """When the Mac mini last checked in, for the dashboard. Never raises."""
+    now = now or dt.datetime.now(dt.timezone.utc)
+    with _inbox_lock:
+        seen = {k: v["received"] for k, v in _inbox.items()}
+    beat = seen.get("heartbeat")
+    age = (now - dt.datetime.fromisoformat(beat)).total_seconds() if beat else None
+    return {"last_seen": beat, "age_seconds": round(age) if age is not None else None,
+            "quiet": age is None or age > 90 * 60, "received": seen}
 
 
 def _daily_history(bot, today):
@@ -296,6 +328,7 @@ def publish(bot, now, market_open, led, view, regime, quotes=None, min_gap=15):
             "daily": _daily_history(bot, today), "intraday": list(_intraday["points"]),
             "log": list(LOG_LINES)[-25:], "end_date": C.END_DATE,
             "ai": _ai_status(bot, led, now),
+            "dionysus": dionysus_status(),
         }
     except Exception as err:
         LOG_LINES.append(f"(dashboard) snapshot failed: {err}")
@@ -332,8 +365,46 @@ class _Handler(BaseHTTPRequestHandler):
             self._send(200, PAGE, "text/html; charset=utf-8")
         elif path in ("/dionysus", "/dionysus.html", "/midas", "/midas.html"):
             self._send(200, DESK_PAGE, "text/html; charset=utf-8")
+        elif path == "/api/dionysus":
+            self._send(200, json.dumps(dionysus_status()), "application/json", {"Access-Control-Allow-Origin": "*"})
+        elif path.startswith("/api/dionysus/") and path.rsplit("/", 1)[1] in INBOX_KINDS:
+            item = inbox(path.rsplit("/", 1)[1])
+            self._send(200 if item else 404, json.dumps(item["body"] if item else {"empty": True}),
+                       "application/json", {"Access-Control-Allow-Origin": "*"})
         else:
             self._send(404, "not found", "text/plain")
+
+    def do_POST(self):
+        path = self.path.split("?")[0]
+        kind = path.rsplit("/", 1)[1] if path.startswith("/api/dionysus/") else ""
+        token = os.environ.get("DIONYSUS_TOKEN", "")
+        if kind not in INBOX_KINDS:
+            return self._send(404, "not found", "text/plain")
+        if not token:
+            return self._send(503, "inbox off: DIONYSUS_TOKEN is not set", "text/plain")
+        given = self.headers.get("Authorization", "")
+        if not hmac.compare_digest(given.encode(), f"Bearer {token}".encode()):
+            return self._send(401, "unauthorized", "text/plain")
+        try:
+            size = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            size = -1
+        if not 0 < size <= INBOX_MAX_BYTES:
+            return self._send(413, "empty or too large", "text/plain")
+        try:
+            body = json.loads(self.rfile.read(size))
+        except ValueError:
+            return self._send(400, "not JSON", "text/plain")
+        if not isinstance(body, dict):
+            return self._send(400, "expected a JSON object", "text/plain")
+        received = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+        with _inbox_lock:
+            _inbox[kind] = {"received": received, "body": body}
+            if kind != "heartbeat":       # any post shows he is alive
+                _inbox.setdefault("heartbeat", {"received": received, "body": {}})["received"] = received
+        if kind not in ("heartbeat", "desk"):     # the routine ones would crowd the trading log
+            LOG_LINES.append(f"Dionysus sent {kind}")
+        self._send(200, json.dumps({"ok": True, "received": received}), "application/json")
 
 
 def start_server(port=None):
@@ -887,7 +958,7 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
 # The dashboard's look, made for someone who has never seen the project: who is who,
 # how a pick becomes a trade, what happened today in plain sentences, and his record.
 # Everything the model wrote is set with textContent, never as HTML.
-DESK_URL = "https://raw.githubusercontent.com/jones-benjam/alpaca-options-bot/main/memory/desk.json"
+DESK_URL = "/api/dionysus/desk"    # the inbox; the GitHub copy of the page prefixes the bot's address
 DESK_PAGE = PAGE.split("</style>", 1)[0].replace("<title>Midas Live</title>", "<title>Dionysus Desk</title>", 1) + r"""
 .logo.ai { background:var(--buy); }
 .lede { color:var(--ink); font-size:21px; margin:0; max-width:1100px; line-height:1.3; }
@@ -1262,7 +1333,7 @@ window.Booth = (function () {
 <script>
 (function () {
   "use strict";
-  var API = window.OPTBOT_API || "", DESK = window.MIDAS_DESK || """ + json.dumps(DESK_URL) + r""";
+  var API = window.OPTBOT_API || "", DESK = window.MIDAS_DESK || API + """ + json.dumps(DESK_URL) + r""";
   var desk = null, snap = null;
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, parent, text) {
@@ -1504,6 +1575,9 @@ window.Booth = (function () {
   function status() {
     var dot = $("statusdot"), text = $("statustext"), notes = (desk && desk.notes) || [];
     var lastAt = notes.length ? new Date(notes[notes.length - 1].at).getTime() : 0;
+    if (snap && snap.dionysus && snap.dionysus.quiet) { dot.className = "dot stale";
+      text.textContent = snap.dionysus.last_seen ? "MAC MINI QUIET · LAST SEEN " + ago(snap.dionysus.age_seconds).toUpperCase()
+        : "WAITING FOR THE MAC MINI"; return; }
     if (!desk) { dot.className = "dot stale"; text.textContent = "CANNOT REACH HIS DESK · RETRYING"; return; }
     if (snap && snap.market_open) { var fresh = lastAt && Date.now() - lastAt < 50 * 60000;
       dot.className = fresh ? "dot live" : "dot stale"; text.textContent = fresh ? "AT THE DESK" : "DESK QUIET"; }

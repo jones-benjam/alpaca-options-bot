@@ -56,6 +56,17 @@ fi
 [ -f .env ] && ok "Alpaca paper keys present (this Mac keeps the daily record current)" \
   || note "No Alpaca keys (optional): he reads whatever GitHub last saved"
 
+echo; echo "His memory and the inbox"
+if [ -f memory/dionysus.db ]; then
+  ok "His database exists ($(du -h memory/dionysus.db | cut -f1))"
+else
+  note "No database yet; the first nightly run creates it (or: python3 dionysus_memory.py ingest)"
+fi
+grep -q '^DIONYSUS_TOKEN=.' .env 2>/dev/null && ok "Inbox token present in .env" \
+  || bad "No DIONYSUS_TOKEN in .env, so he cannot send to the Fly app" "See 'The inbox token' in MAC_MINI_SETUP.md"
+SEEN=$(curl -fs https://msbc5220-optbot.fly.dev/api/dionysus 2>/dev/null | python3 -c "import json,sys; print(json.load(sys.stdin).get('last_seen') or 'never')" 2>/dev/null)
+[ -n "$SEEN" ] && note "The Fly app last heard from him: $SEEN" || note "The Fly app is not answering (fine while Midas is stopped)"
+
 echo; echo "The schedule"
 if launchctl print "gui/$(id -u)/com.optbot.trader" >/dev/null 2>&1; then
   ok "The daily job is scheduled (6:00 pm weekdays, 6:30 am the next morning)"

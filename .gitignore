@@ -6,3 +6,17 @@ mac_mini/config.env
 mac_mini/nightly.log
 mac_mini/Modelfile
 mac_mini/desk.log
+
+# Dionysus's working files on the Mac mini: his database holds them, and
+# memory/log/ is the committed audit trail (see dionysus_memory.py).
+memory/dionysus.db*
+memory/backup/
+memory/calls.jsonl
+memory/DIARY.md
+memory/TRADER_NOTES.md
+memory/PROPOSALS.md
+memory/desk.json
+memory/shadow_picks.csv
+memory/free_up.csv
+memory/dials.json
+memory/last_facts.txt
