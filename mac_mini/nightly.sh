@@ -1,11 +1,14 @@
 #!/bin/zsh
 # The Mac mini's daily job. Safe to run by hand, and safe to run twice.
 #
-#   1. Fetch the latest code and memory from GitHub.
-#   2. If this Mac has the Alpaca paper keys (.env), bring the daily record and
-#      the memory files up to date itself, so nothing depends on GitHub's timing.
-#   3. Have the trader persona write his diary and picks (and, on Fridays, his notes).
-#   4. Save the result back to GitHub.
+#   1. Fetch the latest code and Midas's records from GitHub. GitHub's own daily
+#      job writes those (STRATEGY_LOG.md, memory/*.csv, REVIEW.md, docs/); this
+#      Mac never commits them, so the two can never conflict.
+#   2. Save the day's market archive if the desk run missed it.
+#   3. Have Dionysus write his diary, picks and notes.
+#   4. Load all of it into his database (memory/dionysus.db), back it up, and
+#      send his latest outputs to the Fly app's inbox.
+#   5. Commit only this Mac's own files: memory/log/ (the audit trail) and archive/.
 set -e
 cd "$(dirname "$0")/.."
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
@@ -31,8 +34,6 @@ set_aside
 git pull --rebase -q origin main
 
 if [ -f .env ]; then
-  python3 bot.py journal || echo "journal failed; carrying on"
-  python3 bot.py memory  || echo "memory refresh failed; carrying on"
   python3 archive.py --late || echo "market archive failed; carrying on"   # only if the desk run missed the day
 fi
 
@@ -42,18 +43,22 @@ else
   echo "The model is not ready, so the trader wrote nothing today."
 fi
 
-python3 dashboard.py || echo "dashboard failed; carrying on"
+python3 dionysus_memory.py ingest || echo "memory load failed; carrying on"
+python3 dionysus_memory.py export || echo "memory export failed; carrying on"
+python3 dionysus_memory.py backup || echo "memory backup failed; carrying on"
+python3 dionysus_memory.py push desk heartbeat || echo "could not reach the inbox; the desk run retries"
 
-git add STRATEGY_LOG.md memory docs archive
+git add memory/log archive
 if git diff --cached --quiet; then
   echo "Nothing new to save."
   exit 0
 fi
 no_conflicts
-git commit -q -m "Mac mini: daily record and trader diary, $(date +%Y-%m-%d)"
+git commit -q -m "Dionysus: memory log, $(date +%Y-%m-%d)"
 if ! git pull --rebase -q origin main; then
-  # GitHub's own daily job changed the same lines. Drop this run's copy; the
-  # next run rebuilds everything from scratch, so nothing is lost.
+  # Should not happen now that each side writes its own files. If it does,
+  # drop this run's copy: the database still has everything, and the next
+  # run's export rewrites the log.
   git rebase --abort 2>/dev/null || true
   git reset -q --hard origin/main
   echo "GitHub updated the same lines first. Will redo on the next run."

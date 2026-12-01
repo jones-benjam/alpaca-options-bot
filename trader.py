@@ -65,6 +65,7 @@ notes and proposals and the scoreboard go to memory/desk.json, which the
 """
 import csv
 import datetime as dt
+import hashlib
 import json
 import os
 import re
@@ -84,6 +85,7 @@ FREE_UP_FIELDS = ["date", "name", "symbol", "direction", "why"]
 SCORES = MEMORY / "shadow_scores.csv"
 DIALS_FILE = MEMORY / "dials.json"     # the settings changes he makes to Midas (see tune)
 PROPOSALS = MEMORY / "PROPOSALS.md"
+CALLS = MEMORY / "calls.jsonl"       # one line per model call; dionysus_memory.py moves them into his database
 # The rule settings he may suggest changing. The kill switch, the lead lock,
 # the end date and the safety checks are deliberately not on this list.
 DIALS = {
@@ -155,7 +157,39 @@ def ask(cfg, messages, temperature=0.8, schema=None):
         cfg["_speed"] = reply["eval_count"] / (reply["eval_duration"] / 1e9)   # tokens per second
         cfg["_seconds"] = (reply.get("total_duration") or 0) / 1e9
     text = (reply.get("message") or {}).get("content", "")
-    return re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()  # drop any reasoning notes
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()  # drop any reasoning notes
+    record_call(cfg, messages, temperature, schema, reply, text)
+    return text
+
+
+def model_digest(cfg):
+    """The exact build of the model, so an output can be tied to it later."""
+    if "_digest" not in cfg:
+        try:
+            tags = ollama(cfg, "/api/tags", timeout=10).get("models", [])
+            cfg["_digest"] = next((m.get("digest", "") for m in tags if m.get("name") == cfg["model"]), "")
+        except SystemExit:
+            cfg["_digest"] = ""
+    return cfg["_digest"]
+
+
+def record_call(cfg, messages, temperature, schema, reply, text):
+    """Append one line about this model call to memory/calls.jsonl (never the prompt itself:
+    its hash, so outputs can be tied to the exact prompt version). Never fails the caller."""
+    try:
+        at = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+        prompt_hash = hashlib.sha256(json.dumps(
+            {"model": cfg["model"], "messages": messages, "schema": schema}, sort_keys=True).encode()).hexdigest()[:16]
+        line = {"id": hashlib.sha256(f"{at}{prompt_hash}{text}".encode()).hexdigest()[:16], "at": at,
+                "run": os.environ.get("RUN_NAME", "run2"), "task": sys._getframe(2).f_code.co_name,
+                "model": cfg["model"], "digest": model_digest(cfg), "prompt_hash": prompt_hash,
+                "temperature": temperature, "structured": bool(schema),
+                "seconds": round((reply.get("total_duration") or 0) / 1e9, 2), "tokens": reply.get("eval_count"),
+                "reply": text}
+        with CALLS.open("a") as f:
+            f.write(json.dumps(line, ensure_ascii=False) + "\n")
+    except OSError as err:
+        print(f"(could not record the model call: {err})")
 
 
 def check(cfg):
@@ -1120,8 +1154,9 @@ def nightly(cfg):
     if f"## {day}" not in noted:
         print()  # look back over the day, once
         reflect(cfg)
-    print()  # every evening: he may change one of Midas's settings (and bad changes are undone)
-    tune(cfg)
+    if os.environ.get("AI_TUNING", "0").strip().lower() in ("1", "true", "yes", "on"):
+        print()  # contest only: he could change one of Midas's settings. Off in Run 2.
+        tune(cfg)
     write_desk(cfg)  # the /midas page shows tonight's diary, picks, notes and proposals
 
 
@@ -1288,7 +1323,8 @@ def selftest():
                 self._send(live_snap)
                 return
             self._send({"version": "stub"} if self.path == "/api/version"
-                       else {"models": [{"name": "stub-model:latest"}]})
+                       else {"models": [{"name": "stub-model:latest", "digest": "stubdigest"},
+                                        {"name": "stub-model", "digest": "stubdigest"}]})
 
         def do_POST(self):
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
@@ -1327,8 +1363,9 @@ def selftest():
     threading.Thread(target=server.serve_forever, daemon=True).start()
     cfg = {"name": "Dionysus", "aliases": ["Midas"], "model": "stub-model", "url": f"http://127.0.0.1:{server.server_port}",
            "live": f"http://127.0.0.1:{server.server_port}"}
-    global DIARY, NOTES, PICKS, LAST, PROPOSALS, DESK, FREE_UP, DIALS_FILE
+    global DIARY, NOTES, PICKS, LAST, PROPOSALS, DESK, FREE_UP, DIALS_FILE, CALLS
     tmp = Path(tempfile.mkdtemp())
+    CALLS = tmp / "calls.jsonl"
     DIARY, NOTES, PICKS, LAST = tmp / "DIARY.md", tmp / "NOTES.md", tmp / "picks.csv", tmp / "last.txt"
     PROPOSALS, DESK, FREE_UP = tmp / "PROPOSALS.md", tmp / "desk.json", tmp / "free_up.csv"
     DIALS_FILE, real_log = tmp / "dials.json", LOG
@@ -1417,6 +1454,11 @@ def selftest():
     assert feed["who"] == {"ai": "Dionysus", "bot": "Midas"} and "picks" in feed["stats"], "his page gets his record"
     assert feed["notes"] and feed["pick_status"].get("picks"), "rebuilding the feed keeps the live notes"
     server.shutdown()
+    logged = [json.loads(x) for x in CALLS.read_text().splitlines()]
+    assert logged and all(c["prompt_hash"] and c["model"] and c["task"] not in ("ask", "") for c in logged), \
+        "every model call is recorded with its prompt hash and task"
+    assert any(c["digest"] == "stubdigest" for c in logged), "the model build is recorded"
+    assert {"diary", "picks"} <= {c["task"] for c in logged}, sorted({c["task"] for c in logged})
     print(f"\nSELFTEST PASSED for {label}: invented figures caught, made-up picks rejected, "
           "notes carried forward, unsafe rule proposals dropped, live desk notes checked and fed back, "
           "only real open bets named to sell, one setting change a day with veto and automatic undo")

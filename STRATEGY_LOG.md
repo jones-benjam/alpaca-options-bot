@@ -31,6 +31,25 @@ value.
 - **Effect:** No trading until Run 2's settings are agreed and the new
   account's keys are installed.
 
+### Tue Dec 1, 2026, 6:00 pm: Dionysus gets a real memory (no rule change)
+
+- **What:** Dionysus's memory moves from a dozen Markdown and CSV files in
+  git to one SQLite database on the Mac mini (`dionysus_memory.py`). It holds
+  Midas's daily facts, every model call (with the model's build and a hash of
+  the prompt), picks, risk flags, outcomes and his notes, searchable by text.
+  He recalls the five past days whose book looked most like today's and what
+  followed. The contest is loaded too, marked as contest data. His outputs
+  and a heartbeat go to a token-protected inbox on the Fly app every 30
+  minutes instead of a git commit each time. The Mac mini commits only a
+  daily log and the market archive; GitHub's daily job writes Midas's
+  records. His nightly settings-tuning step is off unless `AI_TUNING=1`.
+- **Why:** The contest's file memory caused merge conflicts and conflict
+  markers (Nov 24), about 13 commits a day, prompts that grew every day, and
+  a Mac mini that went quiet for days without anyone noticing.
+- **Effect:** No change to trading. The dashboard shows when the Mac mini
+  last checked in. Nothing Dionysus sends can place an order or change a
+  setting.
+
 ## Daily record
 
 Written automatically after each close once Run 2 is trading.

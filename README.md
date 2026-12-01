@@ -45,20 +45,39 @@ Plan: [ROADMAP.md](ROADMAP.md). Change record and daily results:
 | `bot.py` | Midas: signals, entries, exits, the ledger rebuilt from Alpaca |
 | `config.py` | Every setting; each can be overridden by an environment variable of the same name |
 | `alpaca.py` | The paper-trading API client |
-| `trader.py` | Dionysus: the local-LLM side |
-| `memory.py`, `memory/` | Memory for Run 2 (starting empty; the design is being reworked) |
-| `live.py`, `dashboard.py`, `docs/` | The live dashboard and the GitHub Pages report |
+| `trader.py` | Dionysus: the local-LLM side. Logs every model call (model build, prompt hash, temperature) |
+| `dionysus_memory.py` | His memory: one SQLite database on the Mac mini, recall by situation, full-text search, the daily audit log, and pushes to the inbox |
+| `memory.py`, `memory/` | Midas's trade table and review (written by GitHub's daily job), and `memory/log/`, Dionysus's committed audit trail |
+| `live.py`, `dashboard.py`, `docs/` | The live dashboard, Dionysus's inbox (`/api/dionysus`) and the GitHub Pages report |
 | `archive.py`, `archive/` | Daily option-chain snapshots, kept as research data for both runs |
 | `backtest_signal.py`, `measure_option_cost.py` | Research tools |
 | `sim_test.py` | Offline tests with a fake broker |
 | `mac_mini/`, `MAC_MINI_SETUP.md` | Dionysus's machine: setup and scheduled jobs |
 | `contest_2026/` | The frozen contest run |
 
+## How Dionysus's memory works
+
+- **One database, on the Mac mini.** Facts from Midas, every model call,
+  picks, risk flags, what each led to, and his notes live in
+  `memory/dionysus.db`, backed up nightly. The contest is loaded too, marked
+  `run=contest`, so he can learn from it without it counting in Run 2.
+- **Recall by situation.** Before a review he gets today's facts plus the
+  five past days whose book looked most like today's, and what happened in
+  the five trading days after each. Prompts stay the same size however long
+  the run goes.
+- **No git as a messenger.** The Mac mini posts his outputs and a heartbeat
+  to the bot's inbox every 30 minutes (`DIONYSUS_TOKEN`, a Fly secret, guards
+  it). If he goes quiet the dashboard says so, and Midas trades on without him.
+- **One writer per file.** GitHub's daily job writes Midas's records; the Mac
+  mini commits only `memory/log/` (one readable line per row, once a day) and
+  `archive/`.
+
 ## Run it
 
 ```bash
 python3 sim_test.py                      # offline tests with a fake broker, no keys
 python3 trader.py selftest               # Dionysus's plumbing, with a stand-in model
+python3 dionysus_memory.py selftest      # his memory, offline
 python3 check_options.py                 # confirm the account can trade options
 python3 bot.py run --dry-run --once      # show what it would do, send nothing
 python3 bot.py status                    # P&L, positions, recent trades

@@ -1,12 +1,14 @@
 #!/bin/zsh
 # Dionysus's live desk notes (the AI trader). Scheduled every 30 minutes by install_schedule.sh; when
-# the market is closed it only checks and exits, so it is safe to run any time.
+# the market is closed it only checks in and exits, so it is safe to run any time.
 #
 #   1. Read the bot's live data from the dashboard (no keys needed).
 #   2. Have him write a two-to-four sentence note, number-checked like the diary.
-#   3. Save memory/desk.json to GitHub; the /midas page shows it within minutes.
+#   3. Send memory/desk.json and a heartbeat to the Fly app's inbox (no git):
+#      the /dionysus page shows it at once, and Midas knows the Mac mini is alive.
 #   4. In the last run before the close, also save the day's market archive
-#      (archive.py: option chains and Midas's view, for the strategy lab).
+#      (archive.py: option chains and Midas's view, for the strategy lab) and
+#      commit it: the only commit this job makes, once a day.
 #
 # The notes are commentary only: nothing here changes what the bot trades.
 cd "$(dirname "$0")/.."
@@ -48,10 +50,12 @@ if [ $code != 2 ]; then                  # 2: market closed or bot unreachable, 
   [ $code = 0 ] || exit $code
 fi
 
-git add memory/desk.json archive
+python3 dionysus_memory.py push desk heartbeat > /dev/null || echo "$(date '+%H:%M') could not reach the inbox"
+
+git add archive
 git diff --cached --quiet && exit 0
 no_conflicts
-git commit -q -m "Dionysus desk note, $(date '+%Y-%m-%d %H:%M')"
+git commit -q -m "Market archive, $(date '+%Y-%m-%d')"
 set_aside
 if ! git pull --rebase -q origin main; then
   git rebase --abort 2>/dev/null || true

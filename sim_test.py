@@ -662,6 +662,61 @@ def test_lead_lock():
     print("\n--- lead lock: caps new bets as the lead shrinks, closes everything when it is gone ---")
 
 
+def test_inbox(port):
+    """Dionysus's inbox: only the token may post, only known kinds, only small JSON objects."""
+    import json as _json
+    import os as _os
+    import urllib.error
+    import urllib.request
+
+    import live
+
+    base = f"http://127.0.0.1:{port}/api/dionysus"
+
+    def post(kind, body, token=None, raw=None):
+        data = raw if raw is not None else _json.dumps(body).encode()
+        req = urllib.request.Request(f"{base}/{kind}", data=data, method="POST",
+                                     headers={"Content-Type": "application/json",
+                                              **({"Authorization": f"Bearer {token}"} if token else {})})
+        try:
+            return urllib.request.urlopen(req, timeout=5).status
+        except urllib.error.HTTPError as err:
+            return err.code
+
+    def get(path):
+        try:
+            r = urllib.request.urlopen(base + path, timeout=5)
+            return r.status, _json.loads(r.read())
+        except urllib.error.HTTPError as err:
+            return err.code, None
+
+    _os.environ.pop("DIONYSUS_TOKEN", None)
+    assert post("desk", {"notes": []}, "x") == 503, "no token set on the bot: the inbox is off"
+    _os.environ["DIONYSUS_TOKEN"] = "s3cret-token"
+    try:
+        assert get("")[1]["quiet"] is True and get("")[1]["last_seen"] is None, "quiet until he checks in"
+        assert get("/desk")[0] == 404, "nothing yet"
+        assert post("desk", {"notes": []}) == 401, "no token"
+        assert post("desk", {"notes": []}, "wrong") == 401, "wrong token"
+        assert post("orders", {"buy": "SPY"}, "s3cret-token") == 404, "only known kinds"
+        assert post("desk", None, "s3cret-token", raw=b"not json") == 400
+        assert post("desk", [1, 2], "s3cret-token") == 400, "only JSON objects"
+        limit, live.INBOX_MAX_BYTES = live.INBOX_MAX_BYTES, 100
+        assert post("desk", None, "s3cret-token", raw=b"{" + b" " * 200 + b"}") == 413, "size is capped"
+        live.INBOX_MAX_BYTES = limit
+        assert post("desk", {"name": "Dionysus", "notes": [{"text": "Book is balanced."}]}, "s3cret-token") == 200
+        code, body = get("/desk")
+        assert code == 200 and body["notes"][0]["text"] == "Book is balanced.", "the page gets what he sent"
+        status = get("")[1]
+        assert status["quiet"] is False and status["received"]["desk"], "any post counts as a check-in"
+        assert live.inbox("desk")["body"]["name"] == "Dionysus", "Midas can read it in-process"
+        live.inbox("desk")["body"]["name"] = "changed"
+        assert live.inbox("desk")["body"]["name"] == "Dionysus", "readers get a copy"
+        assert post("heartbeat", {"at": "now"}, "s3cret-token") == 200 and get("/heartbeat")[1] == {"at": "now"}
+    finally:
+        _os.environ.pop("DIONYSUS_TOKEN", None)
+
+
 def test_live_dashboard():
     """The bot publishes a snapshot each pass and the page and JSON are served."""
     import json as _json
@@ -706,7 +761,7 @@ def test_live_dashboard():
     page = urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=5).read().decode()
     desk = urllib.request.urlopen(f"http://127.0.0.1:{port}/dionysus", timeout=5).read().decode()
     old = urllib.request.urlopen(f"http://127.0.0.1:{port}/midas", timeout=5).read().decode()
-    assert "<title>Dionysus Desk</title>" in desk and "desk.json" in desk, "Dionysus's page is served"
+    assert "<title>Dionysus Desk</title>" in desk and "/api/dionysus/desk" in desk, "Dionysus's page reads the inbox"
     assert old == desk, "the old /midas link still works"
     assert 'href="dionysus"' in page, "the dashboard links to it"
     assert "innerHTML" not in desk, "the AI's words are set as text, never as HTML"
@@ -714,6 +769,7 @@ def test_live_dashboard():
     health = urllib.request.urlopen(f"http://127.0.0.1:{port}/healthz", timeout=5).read()
     cors = urllib.request.urlopen(f"http://127.0.0.1:{port}/api/state", timeout=5).headers.get("Access-Control-Allow-Origin")
     assert cors == "*", "the GitHub copy of the page may read the data"
+    test_inbox(port)
     server.shutdown()
     assert "<title>Midas Live</title>" in page and health == b"ok"
     assert state["sleeve"]["value"] == snap["sleeve"]["value"], "the JSON is the published snapshot"
