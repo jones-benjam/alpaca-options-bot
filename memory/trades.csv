@@ -35,3 +35,5 @@ id,engine,underlying,direction,contract,opened,regime,signal_pct,qty,entry_price
 34,core,AVGO,call,AVGO261204C00330000,2026-11-23 15:44,bear,5.59,24,8.35,20040.0,2026-11-25 09:32,flat,3864.0,-16176.0,-80.7,1.74,closed,rules,
 35,core,QQQ,call,QQQ261208C00660000,2026-11-24 09:45,bear,6.14,13,8.41,10933.0,2026-11-25 09:32,flat,3354.0,-7579.0,-69.3,0.99,closed,ai,5
 36,odte,QQQ,put,QQQ261124P00634000,2026-11-24 10:28,bear,0.11,2,3.48,696.0,2026-11-24 12:07,stop,346.0,-350.0,-50.3,0.07,closed,rules,
+37,odte,SPY,put,SPY261130P00729000,2026-11-30 10:15,bear,0.1,71,1.79,12709.0,2026-11-30 10:49,stop,6177.0,-6532.0,-51.4,0.02,closed,rules,
+38,final,SPY,put,SPY261202P00733000,2026-11-30 14:50,bear,0.0,63,4.31,27153.0,,,0.0,,,,open,rules,
