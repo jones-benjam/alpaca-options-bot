@@ -5,6 +5,13 @@ run with Ollama on a Mac mini) that works alongside it. Everything trades on
 an Alpaca **paper** account; the paper endpoint is hard-coded, and nothing
 here can reach a live account.
 
+**Live dashboard: [msbc5220-optbot.fly.dev](https://msbc5220-optbot.fly.dev)**, served
+by the bot itself on Fly.io. Dionysus's desk is at
+[/dionysus](https://msbc5220-optbot.fly.dev/dionysus), and the raw data at
+[/api/state](https://msbc5220-optbot.fly.dev/api/state). A copy on GitHub Pages,
+[jones-benjam.github.io/alpaca-options-bot](https://jones-benjam.github.io/alpaca-options-bot/),
+reads the same live data and adds the daily report.
+
 ## Two runs, one line
 
 | | Contest run | Run 2 |

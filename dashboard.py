@@ -279,10 +279,26 @@ def tile(label, value, detail="", cls=""):
             f'<div class="d {cls}">{esc(detail)}</div></div>')
 
 
+WAITING_PAGE = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midas daily report</title>
+<style>:root {{ color-scheme: light dark; }} body {{ margin:0; font:16px/1.6 system-ui, sans-serif; }}
+main {{ max-width:640px; margin:0 auto; padding:48px 16px; }} a {{ color:inherit; }}</style></head>
+<body><main><h1>Daily report</h1>
+<p>Run 2 has {n} trading day(s) on record. The daily report starts once there are two.</p>
+<p>Live now: <a href="https://msbc5220-optbot.fly.dev">the trading dashboard</a> and
+<a href="https://msbc5220-optbot.fly.dev/dionysus">Dionysus's desk</a>.</p></main></body></html>
+"""
+
+
 def build():
     rows = daily_rows()
-    if not rows:
-        raise SystemExit("No daily record in STRATEGY_LOG.md yet.")
+    if len(rows) < 2:
+        # Too early for charts: publish the live page, and a short report saying so.
+        OUT.write_text(WAITING_PAGE.format(n=len(rows)))
+        write_live_page()
+        print(f"dashboard: {len(rows)} day(s) recorded; live page written, report waits for two")
+        return
     last = rows[-1]
     points = [{"name": "Start", "account": 0.0, "spy": 0.0, "value": START_VALUE}] + [
         {"name": short(r["date"]) + ("" if r["final"] else "*"),
