@@ -16,7 +16,28 @@ is tested as a risk desk. The benchmark is risk-adjusted performance against
 SPY, not short-term raw return.
 
 Midas trades a new Alpaca paper account on its own, using the whole account
-value.
+value. The limits it must stay inside are in [POLICY.md](POLICY.md).
+
+## The strategy in plain English (from Dec 2, 2026)
+
+- **What it buys:** an option about 45 days from expiry, at the money, on a
+  stock in its list of 16. It is sold with 21 days left, at a -50% stop, by the
+  trailing and profit-taking rules, or if the signal turns.
+- **Which way:** each stock's return from 12 months ago to 1 month ago. Up
+  means a call, down means a put. This momentum rule is the **control**: the
+  baseline every other idea must beat. It is not believed to have an edge.
+- **How big:** each bet's premium, which is the most it can lose, is at most
+  1.5% of the account. Profits are not recycled into bigger bets.
+- **Risk checks before every entry:** SPY-equivalent exposure at most 30% net
+  and 60% gross; option value at most 20%; a 5% SPY move may cost at most 5%,
+  and a 15% move in one stock at most 2%; at most 2 related stocks and 5 bets
+  the same way. A bet that would break a limit is cut to the size that fits,
+  or skipped (`x_risk_...` in the log).
+- **Same-day (0DTE) bets:** still on, at 0.5% each, and under evaluation.
+  They must pass the same checks, which in practice rarely allow one (see below).
+- **Floor:** at a 25% loss it sells everything and stops.
+- **Dionysus:** no say over trades, sizes or settings. His new role as a
+  reduce-only risk officer comes in a later phase.
 
 ## Changes to the strategy
 
@@ -49,6 +70,64 @@ value.
 - **Effect:** No change to trading. The dashboard shows when the Mac mini
   last checked in. Nothing Dionysus sends can place an order or change a
   setting.
+
+### Tue Dec 1, 2026, 4:30 pm: What went wrong in the contest, measured (no rule change)
+
+- **What:** Eight errors from the contest, each measured on real data before
+  deciding what to change. Scripts and details:
+  [research/contest_review/](research/contest_review/).
+  1. **No stock-picking edge.** Profit came from market direction (a +1.8%
+     average favourable move from the market vs +0.7% from selection, which
+     was indistinguishable from luck). Every faster market-mood signal tested
+     on 2021-26 read the market slightly the wrong way; volatility, not
+     direction, is what can be read day to day. Momentum measured against
+     sector funds did not help either.
+  2. **One bet disguised as nine.** On Nov 20 the book was about -930% of the
+     sleeve in SPY-equivalent exposure: 1.6 independent bets. Position counts
+     would not have caught it; an exposure cap would.
+  3. **Bets grew with the sleeve.** The same trades at fixed size would have
+     ended +53% instead of -71%; at 1.5% max loss, the worst drop was -7%.
+  4. **The option punished being right.** On 2,190 real-price trades, a
+     14-day option lost money 42% of the time the stock moved the right way,
+     a 45-day at-the-money option 22%, a 45-day debit spread 9%. None has an
+     edge on its own; the spread needs about 6 times fewer trades to show one.
+  5. **Rules changed after P&L.** There were 13 changes in 15 trading days, each
+     within a day of a big move. Risk went up after gains and swung back and
+     forth after losses, and some changes went live through Fly secrets
+     without review.
+  6. **Dionysus warned, without authority.** His notes flagged the one-way
+     book on Nov 18-20 while his picks added more puts. A 5-day block on new
+     puts would have saved about $9k; the bigger loss came from positions
+     already held.
+  7. **Silent failures.** 114 of 213 commits were automated, the Mac mini
+     went quiet for about 4.5 days unnoticed, and failing tests reached a PR.
+  8. **Gaps.** A 5% SPY day is about 1 in 500, and one stock can gap 19% on
+     its own. Selling at the Nov 25 gap open was not the mistake; the loss
+     happened overnight. The defence is sizing before the gap.
+- **What it decided:** the fixes below (Phase 0 now), and the plan in
+  [ROADMAP.md](ROADMAP.md).
+
+### Tue Dec 1, 2026, 7:00 pm: Run 2, Phase 0, with the first risk checks
+
+- **What:** The contest's machinery is off: final bet, top-up, lead lock,
+  dip calls, put switching, end date, and Dionysus's picks, cash-freeing and
+  settings changes. Run 2 starts on Dec 2 with $100,000 on a new account.
+  Momentum switches to 12-1 month and no longer depends on the market's mood.
+  Options are about 45 days out, at the money, sold with 21 days left; stop
+  -50%. Bets are 1.5% of the account (contest: 40%); same-day bets 0.5%
+  (contest: 30%). New `risk.py` checks exposure, premium, the stress test and
+  concentration before every entry. New [POLICY.md](POLICY.md) holds the hard
+  limits: Midas refuses to start outside them, or if a risk setting is set
+  through Fly secrets without a stated reason. The five contest overrides on
+  Fly were removed. Broadcom's Dec 9 earnings date is entered.
+- **Why:** The measurements above. This is a starting point sized for
+  measuring, not for winning.
+- **Effect:** On Dec 1's real option chains, the first day's book would be
+  about 4 small positions: net exposure +13%, gross 52%, options 4.7% of the
+  account, and about +/-1% on a 5% SPY move. AMD and AVGO are skipped because
+  one contract costs more than 1.5% (spreads fix that). A same-day bet is
+  about 37% SPY-equivalent per contract, so the net cap blocks it almost
+  always; whether to keep that is a decision for the monthly review.
 
 ## Daily record
 

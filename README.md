@@ -24,26 +24,32 @@ Run 2, and Run 2's numbers start from zero on the new account.
 
 ## Status
 
-**Halted.** Run 2 starts once its first changes are agreed and the new
-account's keys are installed. Until those changes ship, the code at the
-root still behaves like the contest bot (see
-[contest_2026/BOT_README.md](contest_2026/BOT_README.md)), so it must not be
-started against the new account yet.
+**Ready to start Run 2 (Phase 0), not yet deployed.** The contest's features
+are off, and Midas checks exposure, premium, a stress test and concentration
+before every entry, inside the limits in [POLICY.md](POLICY.md). The
+strategy in plain English is at the top of [STRATEGY_LOG.md](STRATEGY_LOG.md);
+what comes next is in [ROADMAP.md](ROADMAP.md). Why each choice was made:
+[research/contest_review/](research/contest_review/).
 
-Paused while halted:
-- Fly.io: `msbc5220-optbot` is scaled to zero machines.
+Still paused until the go-ahead:
+- Fly.io: `msbc5220-optbot` is scaled to zero machines. Its secrets hold only
+  the new account's keys and `DIONYSUS_TOKEN` (staged).
 - GitHub Actions: the "Daily journal" workflow is disabled.
 - Mac mini: Dionysus's scheduled jobs are unloaded.
 
-Plan: [ROADMAP.md](ROADMAP.md). Change record and daily results:
-[STRATEGY_LOG.md](STRATEGY_LOG.md).
+### Weekly checklist (a person)
+- Add upcoming earnings dates to `EARNINGS_EXIT_BY` in `config.py` (from each
+  company's own notice) before any 45-day bet could be open through them.
+- Check the dashboard's risk numbers and the log for `x_risk_` and `POLICY:` lines.
+- Review Dionysus's flags once his risk-officer role is live.
 
 ## Layout
 
 | Path | What |
 |---|---|
 | `bot.py` | Midas: signals, entries, exits, the ledger rebuilt from Alpaca |
-| `config.py` | Every setting; each can be overridden by an environment variable of the same name |
+| `config.py` | Every setting; each can be overridden by an environment variable of the same name (risk settings need `RISK_OVERRIDE_REASON`) |
+| `risk.py`, `POLICY.md` | The risk engine (exposure, premium, stress test, concentration) and the hard limits Midas enforces at startup |
 | `alpaca.py` | The paper-trading API client |
 | `trader.py` | Dionysus: the local-LLM side. Logs every model call (model build, prompt hash, temperature) |
 | `dionysus_memory.py` | His memory: one SQLite database on the Mac mini, recall by situation, full-text search, the daily audit log, and pushes to the inbox |
@@ -51,6 +57,7 @@ Plan: [ROADMAP.md](ROADMAP.md). Change record and daily results:
 | `live.py`, `dashboard.py`, `docs/` | The live dashboard, Dionysus's inbox (`/api/dionysus`) and the GitHub Pages report |
 | `archive.py`, `archive/` | Daily option-chain snapshots, kept as research data for both runs |
 | `backtest_signal.py`, `measure_option_cost.py` | Research tools |
+| `research/contest_review/` | The measurements behind Run 2's design, one script per finding |
 | `sim_test.py` | Offline tests with a fake broker |
 | `mac_mini/`, `MAC_MINI_SETUP.md` | Dionysus's machine: setup and scheduled jobs |
 | `contest_2026/` | The frozen contest run |
@@ -107,3 +114,11 @@ account.
 - The contest found no edge in the momentum signal: over five years its picks
   were right about as often as random names. Run 2 treats it as the control
   to beat, not as a working strategy.
+- Phase 0's risk checks run before each entry only. Trimming a book that has
+  grown past the limits, and the drawdown brakes, come in Phase 1; until then
+  the only automatic sale on losses is the -25% floor (plus each bet's stop).
+- A same-day option is about 37% SPY-equivalent per contract, so the 30% net
+  cap blocks almost every same-day bet.
+- Single options on high-priced stocks (AMD, AVGO) cost more than one bet's
+  1.5% budget, so they are skipped until debit spreads arrive (Phase 2).
+- Earnings dates are entered by hand (weekly checklist).

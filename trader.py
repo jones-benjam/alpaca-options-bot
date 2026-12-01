@@ -1258,6 +1258,11 @@ def selftest():
     Its inputs are the frozen contest records in contest_2026/, so the test
     gives the same result whatever the live run has recorded so far."""
     global TRADES, MARKET, LESSONS, CANDIDATES, NEWS, SCORES, REVIEW, LOG
+    import config as C
+    # Settings tuning was a contest feature (off in Run 2); test it at the contest's values.
+    for k, v in dict(CORE_STOP=-0.80, CORE_DTE_TARGET=14, CORE_DELTA=0.35, CORE_SLOT_PCT=0.20,
+                     CORE_SLOTS=10, AI_MIN_CONVICTION=3).items():
+        setattr(C, k, v)
     fixture = ROOT / "contest_2026"
     LOG, REVIEW = fixture / "STRATEGY_LOG.md", fixture / "memory" / "REVIEW.md"
     TRADES, MARKET, LESSONS = (fixture / "memory" / n for n in ("trades.csv", "market.csv", "LESSONS.md"))
