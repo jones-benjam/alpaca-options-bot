@@ -1458,6 +1458,9 @@ def journal(bot, day=None):
     latest = sessions[-1]
     past = day is not None and day != latest
     day = day or latest
+    if day < C.START_DATE:   # the run has not started: nothing to record (not an error)
+        print(f"Nothing to record: {day} is before the run's first day, {C.START_DATE}.")
+        return
     if day not in closes or sessions.index(day) == 0:
         raise SystemExit(f"{day} is not a trading day on record")
     before = sessions[sessions.index(day) - 1]
