@@ -153,6 +153,100 @@ LABELS = {
 }
 
 
+# ---- Phase 1: brakes, streaks, the daily risk read, trimming ------------------------
+def brake_level(equity, hwm):
+    """0 none; 1 at DD_HALVE (bets halved); 2 at DD_STOP_NEW (no new bets); 3 at DD_FLATTEN
+    (sell everything and stop). Drawdown is measured from the high-water mark."""
+    if not hwm or hwm <= 0:
+        return 0
+    dd = equity / hwm - 1 - 1e-9          # inclusive: exactly -10% is -10%
+    return 3 if dd <= C.DD_FLATTEN else 2 if dd <= C.DD_STOP_NEW else 1 if dd <= C.DD_HALVE else 0
+
+
+BRAKES = {0: "none", 1: "bets halved", 2: "no new bets", 3: "sell everything and stop"}
+
+
+def finished_trades(events, tags=("core",)):
+    """[(time it ended, profit)] for each trade of these tags that has been fully sold.
+    A trade is a position from its first buy until nothing of it is left."""
+    held, pnl, out = {}, {}, []
+    for ev in sorted(events, key=lambda e: e["when"]):
+        if ev.get("tag") not in tags:
+            continue
+        s = ev["symbol"]
+        if ev["side"] == "buy":
+            held[s] = held.get(s, 0) + ev["qty"]
+        else:
+            held[s] = held.get(s, 0) - ev["qty"]
+            pnl[s] = pnl.get(s, 0.0) + ev.get("pnl", 0.0)
+            if held[s] <= 0:
+                out.append((ev["when"], pnl.pop(s)))
+                held.pop(s, None)
+    return out
+
+
+def streak_halved(trades, new_high_at=None):
+    """True while bets are halved for a losing streak: STREAK_LOSSES losers in a row
+    halve them, until STREAK_RESET_WINS winners close or the account sets a new high."""
+    halved, losses, wins, since = False, 0, 0, None
+    for when, pnl in trades:
+        if not halved:
+            losses = losses + 1 if pnl < 0 else 0
+            if losses >= C.STREAK_LOSSES:
+                halved, wins, since = True, 0, when
+        elif pnl > 0:
+            wins += 1
+            if wins >= C.STREAK_RESET_WINS:
+                halved, losses = False, 0
+    if halved and new_high_at is not None and since is not None and new_high_at > since:
+        return False
+    return halved
+
+
+def risk_read(spy_closes):
+    """The day's risk read from SPY's closes: (size multiplier, reason). It sets size only,
+    never direction. Below the 200-day average, next-month volatility has run about twice
+    as high (24% vs 13%, 2021-26), so bets are halved; likewise when the last 5 days were
+    wild. Recent volatility predicts the next week's well (correlation +0.51)."""
+    if len(spy_closes) < 201:
+        return 1.0, "not enough history"
+    sma200 = sum(spy_closes[-200:]) / 200
+    r = [math.log(spy_closes[i] / spy_closes[i - 1]) for i in range(len(spy_closes) - 5, len(spy_closes))]
+    vol5 = math.sqrt(sum(x * x for x in r) / len(r) * 252)
+    why = []
+    if spy_closes[-1] < sma200:
+        why.append(f"SPY below its 200-day average ({spy_closes[-1]:.0f} < {sma200:.0f})")
+    if vol5 > C.RISK_READ_VOL:
+        why.append(f"5-day volatility {vol5:.0%} > {C.RISK_READ_VOL:.0%}")
+    return (C.RISK_READ_MULT, "; ".join(why)) if why else (1.0, f"calm: 5-day volatility {vol5:.0%}, SPY above its 200-day")
+
+
+def plan_trim(book, equity):
+    """Contracts to sell, {index in book: count}, to bring the book back inside the
+    exposure, premium and stress limits. One contract at a time, always the sale
+    that most reduces the limit broken by the widest margin. Returns (sells, still_over)."""
+    book = [dict(p) for p in book]
+    sells, lim = {}, limits()
+    for _ in range(1000):
+        m = measure(book, equity)
+        over = [k for k, cap in lim.items() if abs(m[k]) > cap + 1e-12]
+        if not over:
+            return sells, []
+        key = max(over, key=lambda k: abs(m[k]) / lim[k])
+        best = None
+        for i, p in enumerate(book):
+            if p["qty"] <= 0:
+                continue
+            v = abs(measure(book[:i] + [dict(p, qty=p["qty"] - 1)] + book[i + 1:], equity)[key])
+            if best is None or v < best[0]:
+                best = (v, i)
+        if best is None or best[0] >= abs(m[key]) - 1e-12:
+            return sells, over          # no single sale helps (should not happen)
+        book[best[1]]["qty"] -= 1
+        sells[best[1]] = sells.get(best[1], 0) + 1
+    return sells, [k for k, cap in lim.items() if abs(measure(book, equity)[k]) > cap + 1e-12]
+
+
 # ---- the investment policy ---------------------------------------------------------
 def policy():
     """The machine-readable limits in POLICY.md (the ```policy block)."""

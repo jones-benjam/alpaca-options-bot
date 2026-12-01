@@ -15,18 +15,16 @@ at the monthly review, with out-of-sample evidence ([POLICY.md](POLICY.md)).
   test, concentration caps, checked before every entry; POLICY.md enforced at
   startup.
 
+- **Phase 1:** the 3 pm trim, drawdown brakes from the high-water mark
+  (-10/-15/-25%), monthly risk capital, losing-streak halving, a daily risk
+  read (SPY's 200-day average and 5-day volatility; size only), and the
+  dashboard's risk panel.
+
 ## Next
 
-**Phase 1: the rest of the risk engine (errors 2, 3, 8)**
-- Trim back under the caps and the stress limits at 3:00 pm daily, not weekly.
-- Drawdown brakes from the high-water mark: -10% halves the bet size, -15%
-  stops new bets, -25% sells everything. Resuming takes a person's sign-off.
-- Risk capital fixed on the first trading day of each month.
-- After 4 losses in a row, halve the size until 2 winners or a new high.
-- Dashboard: net/gross exposure, premium, stress results, independent bets,
-  drawdown and brake level.
-- A daily risk read (5-day volatility, the day's range, SPY against its
-  200-day average, VIX against VIX3M) that sets size only, never direction.
+**Phase 1, still open**
+- VIX against VIX3M in the risk read (needs a data source outside Alpaca).
+- "Independent bets" on the dashboard (needs pairwise correlations).
 
 **Phase 1b: operations (error 7)**
 - Tests on every PR (GitHub Actions); branch protection, with your OK.

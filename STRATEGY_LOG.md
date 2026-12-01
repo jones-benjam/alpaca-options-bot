@@ -35,7 +35,16 @@ value. The limits it must stay inside are in [POLICY.md](POLICY.md).
   or skipped (`x_risk_...` in the log).
 - **Same-day (0DTE) bets:** still on, at 0.5% each, and under evaluation.
   They must pass the same checks, which in practice rarely allow one (see below).
-- **Floor:** at a 25% loss it sells everything and stops.
+- **Brakes (from Dec 2, Phase 1):** measured from the account's highest value
+  so far. At -10%, new bets are halved; at -15%, no new bets; at -25%, it sells
+  everything with limit orders and stops until a person resumes it.
+- **Steady sizing:** bet sizes are a share of the account's value at the start of
+  each month, so a good week does not make the next bets bigger. Four losing
+  trades in a row halve them until two winners. On days when SPY is below its
+  200-day average or has been swinging hard, they are halved too.
+- **3 pm trim:** if winners have grown the book past a limit, it is sold back
+  inside before the overnight gap (`x_rebalance`).
+- **Floor:** at a 25% loss from the start it also sells everything and stops.
 - **Dionysus:** no say over trades, sizes or settings. His new role as a
   reduce-only risk officer comes in a later phase.
 
@@ -128,6 +137,33 @@ value. The limits it must stay inside are in [POLICY.md](POLICY.md).
   one contract costs more than 1.5% (spreads fix that). A same-day bet is
   about 37% SPY-equivalent per contract, so the net cap blocks it almost
   always; whether to keep that is a decision for the monthly review.
+
+### Tue Dec 1, 2026, 9:00 pm: Phase 1, the rest of the risk engine
+
+- **What:** Drawdown brakes from the high-water mark (rebuilt each day from
+  Alpaca's own end-of-day values, so restarts lose nothing): -10% halves new
+  bets, -15% stops them, -25% sells everything and stops. The brake's sales use
+  limit orders (the mid price, then the bid), never market orders, and retry on
+  the next pass. A brake needs three passes in a row, and garbage quotes cannot
+  fake one. A 3 pm trim sells the book back inside every limit before the
+  overnight gap. Bet size is set from the account's value at the start of the
+  month. Four losers in a row halve bets until two winners or a new high. A
+  daily risk read halves bets when SPY is below its 200-day average or its last
+  5 days were wilder than 25% a year. The dashboard's risk panel replaces the
+  lead lock's: the brake, distance from the high, every limit and how much of
+  it is used, the stress results and the next bet's size. "Kill switch" is now
+  logged once when it starts, not every minute.
+- **Why:** Contest errors 2, 3 and 8 (see the review above): exposure that grew
+  as winners grew, bets that grew with profits, and a loss that came overnight.
+  The thresholds are the spec's, set before Run 2 traded, not fitted to results.
+  The risk read's two conditions are the two measured in the review: below the
+  200-day average, next-month volatility ran about twice as high, and recent
+  volatility predicts next week's (+0.51).
+- **Effect:** The account starts at its high, so no brake. The risk read is
+  worked out each morning from the closes so far: on Dec 1's figures it would
+  halve bets, because SPY's last 5 days still included Nov 23's +4.6% (35% a
+  year). That day leaves the window on Dec 2. VIX against VIX3M is not yet part
+  of the read, because it needs a data source outside Alpaca.
 
 ## Daily record
 

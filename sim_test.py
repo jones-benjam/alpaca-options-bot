@@ -43,6 +43,11 @@ class FakeAlpaca:
         return {"timestamp": self.now.isoformat(), "is_open": True, "next_open": "",
                 "next_close": (self.now + dt.timedelta(hours=5)).isoformat()}
 
+    closes = {}  # official end-of-day account values, {YYYY-MM-DD: equity}
+
+    def official_closes(self, period="1M"):
+        return dict(self.closes)
+
     def account(self):
         return {"options_buying_power": "100000", "cash": str(self.cash), "equity": str(self.equity)}
 
@@ -80,6 +85,7 @@ class FakeAlpaca:
             "filled_qty": str(qty if ok else 0),
             "filled_avg_price": str(px) if ok else None,
             "status": "filled" if ok else "canceled",
+            "limit_price": limit_price,
         }
         if ok:
             self.pos[symbol] = self.pos.get(symbol, 0) + (qty if side == "buy" else -qty)
@@ -94,9 +100,13 @@ class FakeAlpaca:
 
     def daily_bars(self, symbols, start):
         d0 = dt.date(2026, 9, 1) if self.NBARS == 60 else self.now.date() - dt.timedelta(days=self.NBARS)
+        # Run 2's tests (a longer history) add a small daily wiggle, twice as large for
+        # stocks as for SPY, so betas come out near 2 instead of as noise.
+        wig = (lambda s, i: 1.0) if self.NBARS == 60 else \
+            (lambda s, i: 1 + (0.005 if s == "SPY" else 0.01) * (-1) ** i)
         return {
             s: [
-                {"c": 100 * (1 + self.growth.get(s, 0.001 * self.trend)) ** i,
+                {"c": 100 * (1 + self.growth.get(s, 0.001 * self.trend)) ** i * wig(s, i),
                  "t": f"{d0 + dt.timedelta(days=i)}T04:00:00Z"}
                 for i in range(self.NBARS)
             ]
@@ -850,6 +860,8 @@ CONTEST = dict(
     MAX_NET_BETA_DELTA_PCT=1e9, MAX_GROSS_BETA_DELTA_PCT=1e9, MAX_PREMIUM_AT_RISK_PCT=1e9,
     STRESS_MARKET_MAX_LOSS=1e9, STRESS_SINGLE_MAX_LOSS=1e9, MAX_POSITIONS_PER_CLUSTER=99,
     MAX_POSITIONS_SAME_DIRECTION=99,
+    # nor brakes, streak halving or a 3 pm trim
+    DD_HALVE=-9.0, DD_STOP_NEW=-9.0, DD_FLATTEN=-9.0, STREAK_LOSSES=999, TRIM_AT="99:99", TRIM_MIN_TO_CLOSE=-1,
 )
 
 
@@ -878,6 +890,9 @@ def run2_tests():
     test_risk_engine()
     test_mom12_1_signal()
     test_run2_entries()
+    test_phase1_rules()
+    test_phase1_brakes()
+    test_phase1_trim_and_capital()
 
 
 def test_run2_defaults_inert():
@@ -976,6 +991,136 @@ def test_risk_engine():
         spy.append(spy[-1] * (1 + r))
         stock.append(stock[-1] * (1 + 2 * r))
     assert 1.8 < risk.beta(stock, spy) < 2.2 and risk.beta([1, 2], [1, 2]) == 1.0
+
+
+def test_phase1_rules():
+    """Spec tests 4-7 at the rule level: brakes, streak, risk read, trimming."""
+    import math
+    import risk
+    print("\n--- Phase 1 rules ---")
+    hwm = 100_000
+    assert [risk.brake_level(e, hwm) for e in (100_000, 90_100, 90_000, 85_000, 80_000, 75_000, 60_000)] == \
+        [0, 0, 1, 2, 2, 3, 3], "brakes at -10, -15 and -25% from the high"
+    assert risk.brake_level(50_000, None) == 0
+    t = lambda i: dt.datetime(2026, 12, 1, 10, tzinfo=TZ) + dt.timedelta(days=i)
+    four_losses = [(t(i), -100) for i in range(4)]
+    assert not risk.streak_halved(four_losses[:3]) and risk.streak_halved(four_losses), "4 losers in a row halve"
+    assert risk.streak_halved([(t(0), -1), (t(1), 5), (t(2), -1), (t(3), -1), (t(4), -1)]) is False, "must be in a row"
+    assert risk.streak_halved(four_losses + [(t(5), 50)]), "one winner is not enough"
+    assert not risk.streak_halved(four_losses + [(t(5), 50), (t(6), 50)]), "two winners reset it"
+    assert not risk.streak_halved(four_losses, new_high_at=t(5)), "a new high resets it"
+    assert risk.streak_halved(four_losses, new_high_at=t(1)), "a high from before the streak does not"
+    ev = [{"when": t(0), "symbol": "A", "side": "buy", "qty": 2, "tag": "core"},
+          {"when": t(1), "symbol": "A", "side": "sell", "qty": 1, "tag": "core", "pnl": 10},
+          {"when": t(2), "symbol": "A", "side": "sell", "qty": 1, "tag": "core", "pnl": -30},
+          {"when": t(3), "symbol": "B", "side": "buy", "qty": 1, "tag": "odte"},
+          {"when": t(3), "symbol": "B", "side": "sell", "qty": 1, "tag": "odte", "pnl": -5}]
+    assert risk.finished_trades(ev) == [(t(2), -20)], "a half sale and the rest are one trade; 0DTE excluded"
+    calm = [100 * 1.001 ** i for i in range(260)]
+    assert risk.risk_read(calm)[0] == 1.0
+    falling = [100 * 0.999 ** i for i in range(260)]
+    assert risk.risk_read(falling)[0] == C.RISK_READ_MULT and "200-day" in risk.risk_read(falling)[1]
+    wild = calm[:-5] + [calm[-6] * (1 + 0.04 * (-1) ** i) for i in range(5)]
+    assert risk.risk_read(wild)[0] == C.RISK_READ_MULT and "volatility" in risk.risk_read(wild)[1]
+    assert risk.risk_read(calm[:50])[0] == 1.0, "too little history: no change"
+    # Trimming: a book grown past the limits comes back inside them; one inside is left alone.
+    grown = [_pos("NVDA", "call", 4, beta=2.0, delta=0.9), _pos("TSLA", "call", 2, beta=2.0, delta=0.9),
+             _pos("COIN", "put", 1, beta=2.0, delta=-0.5)]
+    m = risk.measure(grown, 100_000)
+    assert m["net"] > C.MAX_NET_BETA_DELTA_PCT
+    sells, still = risk.plan_trim(grown, 100_000)
+    after = [dict(p, qty=p["qty"] - sells.get(i, 0)) for i, p in enumerate(grown)]
+    m2 = risk.measure(after, 100_000)
+    assert not still and all(abs(m2[k]) <= cap + 1e-9 for k, cap in risk.limits().items()), m2
+    assert 2 not in sells, "the put lowers net exposure, so it is not the one sold"
+    assert risk.plan_trim(after, 100_000) == ({}, []), "inside the limits: nothing to sell"
+
+
+def test_phase1_brakes():
+    """Spec test 4 end to end: halve, stop new bets, then sell everything patiently, with
+    three confirmations and no reaction to garbage quotes."""
+    FakeAlpaca.NBARS = 300
+    try:
+        b, f, step = harness(trend=1)
+        f.growth.update(NVDA=0.004, TSLA=0.003, COIN=0.003)
+        led, _ = step("Phase 1: a normal first pass")
+        assert b.brake == 0 and b.size_mult == 1.0 and b.risk_capital == C.SLEEVE_START
+        base_cost = max(p.cost for p in led.pos.values())
+        # The account's high was $112k: now about 11% below it, so new bets are halved.
+        b.hwm_live = (112_000.0, f.now)
+        f.growth.update(AMZN=0.004)
+        led, _ = step("11% below the high: bets halved")
+        assert b.brake == 1 and b.size_mult == 0.5
+        assert b.sizing_base(100_000) == 50_000
+        # 16% below: no new bets at all.
+        b.hwm_live = (119_000.0, f.now)
+        n = len(led.events)
+        led, _ = step("16% below the high: no new bets", ticks=2)
+        assert b.brake == 2 and len([e for e in led.events if e["side"] == "buy"]) == \
+            len([e for e in led.events[:n] if e["side"] == "buy"]), "nothing bought"
+        assert led.pos, "exits run as usual, but nothing is sold just for the brake"
+        # Garbage quotes (zero bids) cannot fake a drawdown: positions keep their last good marks.
+        b.hwm_live = (101_000.0, f.now)
+        f.glitch = set(p.und for p in led.pos.values())
+        led, _ = step("every option quote is garbage for three passes: no brake", ticks=3)
+        assert b.brake == 0 and led.pos, "bad quotes never trigger the brake"
+        f.glitch = set()
+        # 26% below: sell everything, after three passes, at limit prices only.
+        b.hwm_live = (135_000.0, f.now)
+        led, _ = step("26% below the high, first two passes: not yet", ticks=2)
+        assert led.pos and b.brake == 3, "it needs three passes in a row"
+        led, _ = step("third pass: sell everything")
+        assert not led.pos, "everything sold"
+        brake_sales = [o for o in f.o if "x_brake" in o["client_order_id"]]
+        assert brake_sales and all(o["limit_price"] is not None for o in brake_sales), "never at market"
+        led, _ = step("afterwards: nothing new", ticks=2)
+        assert not led.pos
+        b.hwm_live = (100_000.0, f.now)
+        assert base_cost > 0
+    finally:
+        FakeAlpaca.NBARS = 60
+
+
+def test_phase1_trim_and_capital():
+    """Spec tests 5 and 7: monthly risk capital; the 3 pm trim, once a day, tagged x_rebalance."""
+    FakeAlpaca.NBARS = 300
+    saved = use({"MAX_NET_BETA_DELTA_PCT": 0.30})
+    try:
+        b, f, step = harness(trend=1)
+        f.growth.update(NVDA=0.004, TSLA=0.003, COIN=0.003, AMD=0.003, META=0.002)
+        led, _ = step("Phase 1: positions on")
+        held = sum(p.qty for p in led.pos.values())
+        assert held
+        # The limit tightens (as if the book had grown past it): nothing happens before 3 pm...
+        C.MAX_NET_BETA_DELTA_PCT = 0.05
+        led, _ = step("2:50 pm: no trim yet")
+        assert sum(p.qty for p in led.pos.values()) == held
+        f.now = f.now.replace(hour=15, minute=1)
+        b.trimmed_day = None
+        led, _ = step("3:02 pm: trimmed back inside the limits")
+        assert [o for o in f.o if "x_rebalance" in o["client_order_id"]], "sales are tagged x_rebalance"
+        m = risk_measure(b, led, f)
+        assert abs(m["net"]) <= C.MAX_NET_BETA_DELTA_PCT + 1e-9, m["net"]
+        n = len(f.o)
+        led, _ = step("later the same afternoon: once a day only", ticks=2)
+        assert not [o for o in f.o[n:] if "x_rebalance" in o["client_order_id"]]
+        # Monthly risk capital: the first trading day's starting value, all month.
+        C.START_DATE = "2026-11-02"
+        f.closes = {"2026-11-27": 90_000.0, "2026-11-30": 120_000.0, "2026-12-01": 150_000.0}
+        b.hwm_day = None
+        f.now = f.now.replace(year=2026, month=12, day=1, hour=10)
+        b.refresh_risk_state(f.now, led, 150_000.0)
+        assert b.risk_capital == 120_000.0, "December sizes off Nov 30's close, not today's value"
+        assert b.high_water()[0] == 150_000.0
+    finally:
+        C.START_DATE = "2026-12-02"
+        use(saved)
+        FakeAlpaca.NBARS = 60
+
+
+def risk_measure(b, led, f):
+    import risk
+    return risk.measure(b.risk_book(led, b.market_view(f.now)[0], f.now), C.SLEEVE_START)
 
 
 def test_mom12_1_signal():
