@@ -35,14 +35,18 @@ never looser.
     "STRESS_MARKET_MAX_LOSS": 0.05,
     "STRESS_SINGLE_MAX_LOSS": 0.02,
     "MAX_POSITIONS_PER_CLUSTER": 2,
-    "MAX_POSITIONS_SAME_DIRECTION": 5
+    "MAX_POSITIONS_SAME_DIRECTION": 5,
+    "STREAK_LOSSES": 4
   },
   "min": {
     "KILL_FLOOR_PCT": 0.75,
     "STRESS_MARKET_MOVE": 0.05,
     "STRESS_SINGLE_MOVE": 0.15,
     "CORE_DTE_MIN": 30,
-    "CORE_MIN_DTE_EXIT": 21
+    "CORE_MIN_DTE_EXIT": 21,
+    "DD_HALVE": -0.10,
+    "DD_STOP_NEW": -0.15,
+    "DD_FLATTEN": -0.25
   },
   "equals": {
     "LOCK_ENABLED": false,
@@ -67,7 +71,16 @@ What they mean, in plain words:
   any one stock at most 2%. Checked before every entry.
 - **Concentration:** at most 2 positions in a group of related stocks and 5
   betting the same way.
-- **Floor:** at a 25% loss Midas sells everything and stops.
+- **Brakes, from the account's high-water mark:** -10% halves new bets, -15%
+  stops new bets, -25% sells everything (patiently, with limit orders) and
+  stops. Only a person can resume, by setting `RISK_RESUME_DATE` and logging why.
+- **Losing streak:** 4 losing three-week trades in a row halve new bets until 2
+  winners close or the account sets a new high.
+- **Bet size is fixed for the month:** a percentage of the account's value at
+  the start of the month, not of today's value.
+- **Daily trim:** from 3 pm, the book is sold back inside the exposure, premium
+  and stress limits before the overnight gap.
+- **Floor:** at a 25% loss from the start Midas also sells everything and stops.
 - **Expiry:** options at least 30 days out, sold with 21 days left.
 - **Off:** the contest's final bet, lead lock, dip calls and put switching, and
   any say for Dionysus over orders, sizes or settings.

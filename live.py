@@ -213,15 +213,27 @@ def blotter(led, now):
 
 
 def _risk_status(bot):
-    """The book's risk numbers against Run 2's limits, as percentages of equity."""
+    """The book's risk numbers against Run 2's limits, as percentages of equity, and
+    the Phase 1 state: drawdown from the high, brake, streak, risk read, bet size."""
+    import risk
     r = getattr(bot, "risk_now", None) or {}
-    if not r:
+    if "net" not in r:
         return {}
     pct = lambda x: round(x * 100, 1)
+    used = {k: abs(r[k]) / cap * 100 for k, cap in risk.limits().items() if cap}
+    tight = max(used, key=used.get) if used else None
+    read = r.get("read") or (1.0, "")
     return {
         "net_pct": pct(r["net"]), "gross_pct": pct(r["gross"]), "premium_pct": pct(r["premium"]),
         "spy_up5_pct": pct(r["stress_up"]), "spy_down5_pct": pct(r["stress_down"]),
         "worst_single_pct": pct(-r["stress_single"]),
+        "closest_limit": risk.LABELS.get(tight, tight), "closest_used_pct": round(used[tight], 1) if tight else 0.0,
+        "hwm": round(r["hwm"], 2) if r.get("hwm") else None,
+        "drawdown_pct": pct(r.get("drawdown") or 0.0),
+        "brake": r.get("brake", 0), "brake_text": risk.BRAKES.get(r.get("brake", 0)),
+        "streak_halved": bool(r.get("streak")), "read_mult": read[0], "read_why": read[1],
+        "size_mult": r.get("size_mult", 1.0), "risk_capital": r.get("risk_capital"),
+        "bet_dollars": round((r.get("risk_capital") or 0) * r.get("size_mult", 1.0) * C.CORE_SLOT_PCT, 2),
         "limits": {"net_pct": pct(C.MAX_NET_BETA_DELTA_PCT), "gross_pct": pct(C.MAX_GROSS_BETA_DELTA_PCT),
                    "premium_pct": pct(C.MAX_PREMIUM_AT_RISK_PCT),
                    "stress_market_pct": pct(C.STRESS_MARKET_MAX_LOSS),
@@ -638,12 +650,12 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
   <section class="panel"><div class="ph">INTRADAY <span class="sub">whole account, minute by minute</span></div><div class="pb">
     <div class="legend"><span><span class="key" style="border-color:var(--acc)"></span>Account value</span></div>
     <div id="chart-intraday"><p class="empty">Builds up while the market is open.</p></div></div></section>
-  <section class="panel"><div class="ph">RISK <span class="sub">lead lock and next bets</span></div><div class="pb">
+  <section class="panel"><div class="ph">RISK <span class="sub">limits, brakes and next bets</span></div><div class="pb">
     <dl class="kvlist" id="risk"><dt>STATUS</dt><dd>Waiting for data</dd></dl>
     <div class="meter" aria-hidden="true"><div id="lock-fill" style="width:0"></div></div>
-    <div class="cap"><span>options held</span><span id="lock-cap">of allowed</span></div>
+    <div class="cap"><span id="lock-name">closest limit</span><span id="lock-cap">used</span></div>
     <h3>NEXT IN LINE</h3><div class="sigs" id="signals"><span class="mut">None</span></div>
-    <p class="foot" style="margin:10px 0 0">The account must stay 5 points ahead of SPY. The bot may hold options worth up to twice the cushion above that floor; no cushion closes everything.</p>
+    <p class="foot" style="margin:10px 0 0">Every new bet must fit: market exposure at most 30% of the account net and 60% gross, options worth at most 20%, a 5% SPY move costing at most 5%, a 15% move in one stock at most 2%. At 3 pm the book is trimmed back inside. From the account's high: &minus;10% halves bets, &minus;15% stops new ones, &minus;25% sells everything. Full rules: POLICY.md.</p>
   </div></section>
 </div>
 
@@ -839,7 +851,26 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
 
     var lk = s.lock, exposure = s.positions.reduce(function (t, p) { return t + (p.value || 0); }, 0);
     var end = new Date(s.end_date + "T12:00:00"), daysLeft = Math.max(0, Math.round((end - new Date(s.as_of.slice(0, 10) + "T12:00:00")) / 864e5));
-    if (lk.enabled && lk.floor) {
+    var rk = s.risk || {};
+    if (rk.net_pct !== undefined) {
+      var lim = rk.limits || {}, pc = function (x) { return (x > 0 ? "+" : "") + x.toFixed(1) + "%"; };
+      facts($("risk"), [
+        ["BRAKE", rk.brake ? rk.brake_text.toUpperCase() : "none", rk.brake ? "warn" : ""],
+        ["HIGH", rk.hwm ? money(rk.hwm) : "-"],
+        ["FROM THE HIGH", pc(rk.drawdown_pct), rk.drawdown_pct < 0 ? "dn" : ""],
+        ["NET EXPOSURE", pc(rk.net_pct) + " / " + lim.net_pct + "%"],
+        ["GROSS EXPOSURE", rk.gross_pct.toFixed(1) + "% / " + lim.gross_pct + "%"],
+        ["OPTIONS HELD", rk.premium_pct.toFixed(1) + "% / " + lim.premium_pct + "%"],
+        ["SPY +5% / -5%", pc(rk.spy_up5_pct) + " / " + pc(rk.spy_down5_pct)],
+        ["ONE STOCK 15%", pc(rk.worst_single_pct) + " / -" + lim.stress_single_pct + "%"],
+        ["NEXT BET", money(rk.bet_dollars) + (rk.size_mult < 1 ? " (x" + rk.size_mult + ")" : ""), rk.size_mult < 1 ? "warn" : ""],
+        ["RISK READ", rk.read_mult < 1 ? "x" + rk.read_mult + (/200-day/.test(rk.read_why) ? " below 200-day" : " volatile") : "normal", rk.read_mult < 1 ? "warn" : ""],
+        ["LOSING STREAK", rk.streak_halved ? "bets halved" : "no"]]);
+      var u = Math.min(100, rk.closest_used_pct || 0);
+      $("lock-fill").style.width = u.toFixed(1) + "%"; $("lock-fill").style.background = u > 90 ? "var(--warn)" : "";
+      set("lock-name", "closest limit: " + (rk.closest_limit || "none"));
+      $("lock-cap").textContent = u.toFixed(0) + "% used";
+    } else if (lk.enabled && lk.floor) {
       var cushion = a.value - lk.floor, allowed = Math.max(0, lk.multiplier * cushion), used = allowed ? exposure / allowed * 100 : 100;
       facts($("risk"), [["FLOOR", money(lk.floor)], ["ACCOUNT", money(a.value)], ["CUSHION", signed(cushion), cls(cushion)],
         ["OPTIONS HELD", money(exposure)], ["ALLOWED", money(allowed)], ["ROOM FOR NEW", money(lk.room || 0), lk.room > 0 ? "" : "warn"],

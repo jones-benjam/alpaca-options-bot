@@ -229,6 +229,27 @@ STRESS_SINGLE_MAX_LOSS = _env("STRESS_SINGLE_MAX_LOSS", 0.02, float)
 MAX_POSITIONS_PER_CLUSTER = 2
 MAX_POSITIONS_SAME_DIRECTION = 5
 BETA_DAYS = 60
+# Drawdown brakes, from the high-water mark (the account's highest value since the
+# run started, or since RISK_RESUME_DATE). Phase 1 of Run 2.
+DD_HALVE = -0.10        # bets halved
+DD_STOP_NEW = -0.15     # no new bets; exits run as usual
+DD_FLATTEN = -0.25      # sell everything and stop
+# After a brake, normal sizing resumes only when a person sets RISK_RESUME_DATE
+# (the high-water mark then counts from that day) and logs why in STRATEGY_LOG.md.
+RISK_RESUME_DATE = _env("RISK_RESUME_DATE", "")
+# Losing streak: this many losing three-week trades in a row halve the bets, until
+# this many winners close or the account sets a new high (the Nov 11 backtest).
+STREAK_LOSSES = 4
+STREAK_RESET_WINS = 2
+# The daily risk read (size only, never direction): bets are multiplied by
+# RISK_READ_MULT when SPY is below its 200-day average or its last 5 days were
+# more volatile than RISK_READ_VOL (annualised).
+RISK_READ_VOL = 0.25
+RISK_READ_MULT = 0.5
+# Each day from this time the book is trimmed back inside the exposure, premium and
+# stress limits (sales tagged x_rebalance), before the overnight gap.
+TRIM_AT = "15:00"
+TRIM_MIN_TO_CLOSE = 60   # on half days, this many minutes before the close
 # Stocks that tend to move together; anything not listed is its own group.
 CLUSTERS = {
     "crypto": {"COIN", "MSTR"},

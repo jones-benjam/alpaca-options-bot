@@ -81,12 +81,12 @@ class Alpaca:
     def positions(self):
         return self._req("GET", f"{PAPER}/v2/positions")
 
-    def official_closes(self):
+    def official_closes(self, period="1M"):
         """Alpaca's own end-of-day account values, {YYYY-MM-DD: equity}. Each
         point is stamped at midnight Eastern at the END of its trading day."""
         import datetime as dt
 
-        h = self._req("GET", f"{PAPER}/v2/account/portfolio/history", {"period": "1M", "timeframe": "1D"})
+        h = self._req("GET", f"{PAPER}/v2/account/portfolio/history", {"period": period, "timeframe": "1D"})
         out = {}
         for ts, equity in zip(h.get("timestamp") or [], h.get("equity") or []):
             if equity:

@@ -121,9 +121,10 @@ account.
 - The contest found no edge in the momentum signal: over five years its picks
   were right about as often as random names. Run 2 treats it as the control
   to beat, not as a working strategy.
-- Phase 0's risk checks run before each entry only. Trimming a book that has
-  grown past the limits, and the drawdown brakes, come in Phase 1; until then
-  the only automatic sale on losses is the -25% floor (plus each bet's stop).
+- The risk numbers use Black-Scholes at each option's quoted implied
+  volatility, and betas from 60 days of prices: estimates, not guarantees. A
+  gap bigger than the stress test's 5% (SPY) or 15% (one stock) can still cost
+  more than its limit.
 - A same-day option is about 37% SPY-equivalent per contract, so the 30% net
   cap blocks almost every same-day bet.
 - Single options on high-priced stocks (AMD, AVGO) cost more than one bet's

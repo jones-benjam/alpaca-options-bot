@@ -57,6 +57,7 @@ EXIT_CODES = {
     "take profit on half": "half", "expiry-day time exit": "exp", "flatten": "flat",
     "switched to a call": "swap",
     "freed cash for Dionysus's pick": "fund",
+    "rebalance": "rebalance", "drawdown brake": "brake",
 }
 try:  # reasons for orders placed before ids carried them, reconstructed from the logs
     LEGACY = json.loads(LEGACY_PATH.read_text()) if LEGACY_PATH.exists() else {}
@@ -326,6 +327,18 @@ class Bot:
         self.ai_said = set()  # (day, symbol, direction, reason) already logged
         self.risk_said = set()  # (day, entry, limit) risk cuts already logged
         self.risk_now = {}      # the book's risk numbers, for the dashboard
+        # Phase 1: high-water mark, brakes, monthly risk capital, streak, risk read
+        self.hwm_day = None          # the day the history below was last read
+        self.hwm_hist = (None, None)  # (equity, date) highest official close since the start
+        self.hwm_live = (0.0, None)  # (equity, time) highest value seen while running
+        self.risk_capital = None     # sizing base for the month
+        self.read = (1.0, "")        # the day's risk read: (multiplier, why)
+        self.brake = 0
+        self.streak = False
+        self.size_mult = 1.0
+        self.trimmed_day = None
+        self.flatten_reason = "flatten"
+        self.said_state = {}         # last logged brake / streak / read / halt, to log changes once
         self.fu = {"for": "", "at": 0.0, "list": []}  # bets Dionysus said may be sold to fund a pick
         self.freed = {}       # day -> [(pick symbol, kind, what was sold)], at most AI_FREE_UP_MAX_PER_DAY
         self.fu_said = set()  # (day, symbol, direction, reason) already logged for free-up checks
@@ -633,13 +646,22 @@ class Bot:
         if self.dry or qty <= 0:
             return 0
         why = "x_" + EXIT_CODES.get(reason, "other")
+        # The drawdown brake sells patiently: at the mid, then at the bid, never at
+        # market (an open after a gap has almost no buyers); what is left is
+        # tried again on the next pass.
+        patient = reason == "drawdown brake"
         done, left = 0, qty
-        for attempt in range(3):  # at the bid, one tick lower, then market
+        for attempt in range(2 if patient else 3):  # at the bid, one tick lower, then market
             q = read_quote(self.api.option_snapshots([p.symbol]).get(p.symbol))
             bid = q[0] if q else 0
             tick = tick_for(p.und, bid or 1)
             try:
-                if attempt < 2 and bid > 0:
+                if patient and bid > 0:
+                    price = round_to(q[2] if attempt == 0 else bid, tick, up=False)
+                    order = self.api.submit(p.symbol, left, "sell", self.cid(p.tag, why), limit_price=price)
+                elif patient:
+                    break
+                elif attempt < 2 and bid > 0:
                     price = round_to(bid - attempt * tick, tick, up=False)
                     order = self.api.submit(p.symbol, left, "sell", self.cid(p.tag, why), limit_price=price)
                 else:
@@ -725,7 +747,7 @@ class Bot:
             reason, qty = None, p.qty
             sane = quote_ok(q)  # price rules only act on a believable quote
             if flatten and not (p.tag == "final" and not self.end_flat):
-                reason = "flatten"
+                reason = self.flatten_reason
             elif p.tag == "final":  # the final bet rides, with no stop, until END_DATE's afternoon
                 if dte <= 0 and (hhmm >= C.ODTE_EXIT_AT or self.to_close <= C.ODTE_EXIT_MIN_TO_CLOSE):
                     reason = "expiry-day time exit"
@@ -802,7 +824,7 @@ class Bot:
         if delta is None:
             delta = est_delta(v["px"], strike, days, iv, kind)
         return {"und": und, "kind": kind, "qty": qty, "strike": strike, "days": days,
-                "px": v["px"], "iv": iv, "beta": v.get("beta") or 1.0, "delta": delta}
+                "px": v["px"], "iv": iv, "beta": v.get("beta") or 1.0, "delta": delta, "symbol": symbol}
 
     def risk_book(self, led, view, now, quotes=None):
         """The open positions as the risk engine sees them."""
@@ -824,6 +846,89 @@ class Bot:
             log(f"x_risk_{why}: {what} {'cut to ' + str(fit) if fit else 'skipped'} "
                 f"(of {qty}) by the limit on {risk.LABELS[why]}")
         return fit
+
+    def say_once(self, key, value, message):
+        """Log `message` only when `value` changes (state changes, not every pass)."""
+        if self.said_state.get(key) != value:
+            self.said_state[key] = value
+            log(message)
+
+    def high_water(self):
+        """(equity, when) of the account's highest value since the run began (or since
+        RISK_RESUME_DATE): official closes, and what this process has seen since."""
+        (h, hd), (l, lt) = self.hwm_hist, self.hwm_live
+        if h is None or l > h:
+            return l, lt
+        return h, dt.datetime.combine(dt.date.fromisoformat(hd), dt.time(16), tzinfo=lt.tzinfo if lt else None)
+
+    def refresh_risk_state(self, now, led, equity):
+        """Phase 1: the high-water mark, drawdown brake, monthly risk capital, losing
+        streak and the day's risk read, which together set the size of new bets."""
+        today = now.date().isoformat()
+        if self.hwm_day != today:            # once a day, from Alpaca's own records
+            try:
+                closes = self.api.official_closes("1A")
+            except Exception as err:
+                closes = {}
+                log(f"could not read the account's history: {err}")
+            since = max(C.START_DATE, C.RISK_RESUME_DATE or "")
+            hist = {d: v for d, v in closes.items() if since <= d < today}
+            if hist:
+                d = max(hist, key=hist.get)
+                self.hwm_hist = (hist[d], d)
+            elif not C.RISK_RESUME_DATE:
+                self.hwm_hist = (C.SLEEVE_START, C.START_DATE)
+            month = today[:7] + "-01"
+            before = [d for d in closes if d < month and d >= C.START_DATE]
+            self.risk_capital = closes[max(before)] if before and C.START_DATE < month else C.SLEEVE_START
+            spy = self.closes.get("SPY") or []
+            self.read = risk.risk_read(spy) if C.SIGNAL == "mom12_1" else (1.0, "")
+            self.hwm_day = today
+        if equity > self.hwm_live[0]:
+            self.hwm_live = (equity, now)
+        hwm, hwm_at = self.high_water()
+        self.brake = risk.brake_level(equity, hwm)
+        self.streak = risk.streak_halved(risk.finished_trades(led.events), hwm_at)
+        self.size_mult = (0.5 if self.brake >= 1 else 1.0) * (0.5 if self.streak else 1.0) * self.read[0]
+        dd = equity / hwm - 1 if hwm else 0.0
+        self.say_once("brake", self.brake, f"DRAWDOWN BRAKE: {risk.BRAKES[self.brake]} "
+                      f"(account {dd:+.1%} from its high of ${hwm:,.0f})")
+        self.say_once("streak", self.streak, "LOSING STREAK: bets halved" if self.streak
+                      else "losing-streak halving: off")
+        self.say_once("read", self.read, f"risk read: x{self.read[0]:g} ({self.read[1] or 'n/a'})")
+        return hwm, dd
+
+    def sizing_base(self, equity):
+        """What bet sizes are a percentage of: the month's risk capital, times the
+        brake, streak and risk-read multipliers. Profits do not grow it mid-month."""
+        return (self.risk_capital or equity) * self.size_mult
+
+    def trim(self, now, led, view, equity):
+        """Once a day from TRIM_AT: sell back inside the exposure, premium and stress
+        limits, before the overnight gap. Each sale is tagged x_rebalance."""
+        today, hhmm = now.date(), now.strftime("%H:%M")
+        if self.trimmed_day == today or not led.pos:
+            return False
+        if not (hhmm >= C.TRIM_AT or self.to_close <= C.TRIM_MIN_TO_CLOSE):
+            return False
+        self.trimmed_day = today
+        quotes = self.api.option_snapshots(list(led.pos))
+        book = self.risk_book(led, view, now, quotes)
+        sells, still = risk.plan_trim(book, equity)
+        if not sells:
+            log("3 pm check: the book is inside every limit")
+            return False
+        for i, n in sells.items():
+            p = led.pos[book[i]["symbol"]]
+            q = read_quote(quotes.get(p.symbol))
+            log(f"3 pm check: selling {n} of {p.qty} {p.label()} to get back inside the limits")
+            try:
+                self.sell(p, n, "rebalance", q[2] if q else None)
+            except ApiError as err:
+                log(f"     rebalance sale of {p.symbol} failed: {err}")
+        if still:
+            log(f"3 pm check: still over {', '.join(still)} after trimming")
+        return True
 
     # ---- entries -------------------------------------------------------------
     def lead_lock(self, view, equity, cash):
@@ -983,9 +1088,10 @@ class Bot:
         return max(0.0, need - min(limits)) * 1.05
 
     def core_money(self, equity, cash):
-        money = self.budget(C.CORE_SLOT_PCT, equity, cash)
+        base = self.sizing_base(equity)
+        money = self.budget(C.CORE_SLOT_PCT, base, cash)
         if C.ODTE_ENABLED:  # always keep enough back for one same-day bet
-            money = min(money, max(0.0, cash - C.ODTE_RISK_PCT * equity))
+            money = min(money, max(0.0, cash - C.ODTE_RISK_PCT * base))
         return money
 
     def short_of(self, equity):
@@ -1189,14 +1295,14 @@ class Bot:
                     self.ai_note(today, und, kind, "no option contract passed the spread and delta checks")
                 continue
             money = self.core_money(equity, cash)
-            need = C.CORE_MIN_BET_SHARE * C.CORE_SLOT_PCT * equity
+            need = C.CORE_MIN_BET_SHARE * C.CORE_SLOT_PCT * self.sizing_base(equity)
             gap = self.money_gap(need, equity, cash) if money < need and conv else None
             if gap and self.free_up(today, led, und, kind, conv, gap) and not self.dry:
                 # Part of a winner Dionysus named was sold for this pick: look again.
                 led = self.build_ledger(now)
                 equity, cash = self.sleeve(led, self.api.option_snapshots(led.pos))
                 self.lead_lock(view, equity, cash)
-                money, need = self.core_money(equity, cash), C.CORE_MIN_BET_SHARE * C.CORE_SLOT_PCT * equity
+                money, need = self.core_money(equity, cash), C.CORE_MIN_BET_SHARE * C.CORE_SLOT_PCT * self.sizing_base(equity)
             if money < need:
                 if conv:
                     self.ai_note(today, und, kind, self.short_of(equity))
@@ -1257,7 +1363,7 @@ class Bot:
             pick = self.pick_odte(und, kind, px, today)
             if not pick:
                 continue
-            qty = int(self.budget(C.ODTE_RISK_PCT, equity, cash) // (pick["ask"] * 100))
+            qty = int(self.budget(C.ODTE_RISK_PCT, self.sizing_base(equity), cash) // (pick["ask"] * 100))
             if qty >= 1:
                 qty = self.risk_size(led, view, now, pick["symbol"], qty, pick.get("snap"), equity, f"0DTE {und} {kind}")
             if qty < 1:
@@ -1297,6 +1403,9 @@ class Bot:
         except Exception as err:  # the numbers are for display; entries re-check for themselves
             self.risk_now = {}
             log(f"risk measure failed: {err}")
+        hwm, dd = self.refresh_risk_state(now, led, equity)
+        self.risk_now.update(hwm=hwm, drawdown=dd, brake=self.brake, streak=self.streak,
+                             read=self.read, size_mult=self.size_mult, risk_capital=self.risk_capital)
 
         if time.time() - self.last_beat >= C.HEARTBEAT_SECONDS:
             self.last_beat = time.time()
@@ -1315,7 +1424,8 @@ class Bot:
 
         # The kill switch needs the breach on consecutive passes before it
         # sells, but new entries stop on the first sign of it.
-        breach = equity <= C.KILL_FLOOR_PCT * C.SLEEVE_START or lock_breach
+        braked = self.brake >= 3
+        breach = equity <= C.KILL_FLOOR_PCT * C.SLEEVE_START or lock_breach or braked
         self.halt_hits = self.halt_hits + 1 if breach else 0
         halted = self.halt_hits >= C.KILL_CONFIRMATIONS
         last_day = bool(C.END_DATE) and today >= C.END_DATE
@@ -1325,9 +1435,14 @@ class Bot:
         )
         flatten = halted or end_flat
         self.end_flat = end_flat  # the final bet is closed only by the end of the contest
-        if halted and led.pos:
-            why = "the lead over SPY is nearly gone" if lock_breach else f"sleeve at ${equity:,.0f}"
-            log(f"KILL SWITCH: {why}, closing everything and standing down")
+        self.flatten_reason = "drawdown brake" if halted and braked and not end_flat else "flatten"
+        if halted:   # logged once when it starts, and again only if the reason changes
+            why = ("the lead over SPY is nearly gone" if lock_breach else
+                   f"account {dd:+.1%} from its high" if braked else f"sleeve at ${equity:,.0f}")
+            self.say_once("halt", why.split(" ")[0], f"KILL SWITCH: {why}; selling what it can and standing down"
+                          + (f" ({len(led.pos)} position(s) still open)" if led.pos else ""))
+        else:
+            self.said_state.pop("halt", None)
         if self.manage(now, led, quotes, view, flatten) and not self.dry:
             led = self.build_ledger(now)
             equity, cash = self.sleeve(led, self.api.option_snapshots(led.pos) if led.pos else {})
@@ -1335,10 +1450,17 @@ class Bot:
             led, equity, cash = self.final_bet(now, led, view, regime, equity, cash)
         elif not last_day and C.FINAL_TOPUP_DATE and today == C.FINAL_TOPUP_DATE:
             led, equity, cash = self.final_topup(now, led)   # the kill switch does not apply to the final bet
-        elif not (breach or last_day):
-            led, equity, cash = self.switch_puts(now, led, view, regime, equity, cash)
-            led, equity, cash = self.core_entries(now, led, view, regime, equity, cash)
-            led = self.odte_entries(now, led, view, regime, equity, cash)
+        else:
+            if market_open and not flatten and self.trim(now, led, view, equity) and not self.dry:
+                led = self.build_ledger(now)
+                equity, cash = self.sleeve(led, self.api.option_snapshots(led.pos) if led.pos else {})
+            if self.brake == 2:
+                self.say_once("entries", "off", "no new bets: the account is 15% or more below its high")
+            elif not (breach or last_day):
+                self.said_state.pop("entries", None)
+                led, equity, cash = self.switch_puts(now, led, view, regime, equity, cash)
+                led, equity, cash = self.core_entries(now, led, view, regime, equity, cash)
+                led = self.odte_entries(now, led, view, regime, equity, cash)
         live.publish(self, now, market_open, led, view, regime)
         return any(p.tag == "odte" for p in led.pos.values())
 
