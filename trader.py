@@ -1218,8 +1218,15 @@ def chat(cfg):
 
 
 def selftest():
-    """Exercise everything except the real model, using a stand-in server."""
-    global TRADES
+    """Exercise everything except the real model, using a stand-in server.
+
+    Its inputs are the frozen contest records in contest_2026/, so the test
+    gives the same result whatever the live run has recorded so far."""
+    global TRADES, MARKET, LESSONS, CANDIDATES, NEWS, SCORES, REVIEW, LOG
+    fixture = ROOT / "contest_2026"
+    LOG, REVIEW = fixture / "STRATEGY_LOG.md", fixture / "memory" / "REVIEW.md"
+    TRADES, MARKET, LESSONS = (fixture / "memory" / n for n in ("trades.csv", "market.csv", "LESSONS.md"))
+    CANDIDATES, NEWS, SCORES = (fixture / "memory" / n for n in ("candidates.csv", "news.csv", "shadow_scores.csv"))
     import tempfile
     import threading
     from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -1320,7 +1327,7 @@ def selftest():
     threading.Thread(target=server.serve_forever, daemon=True).start()
     cfg = {"name": "Dionysus", "aliases": ["Midas"], "model": "stub-model", "url": f"http://127.0.0.1:{server.server_port}",
            "live": f"http://127.0.0.1:{server.server_port}"}
-    global DIARY, NOTES, PICKS, LAST, PROPOSALS, DESK, FREE_UP, DIALS_FILE, LOG
+    global DIARY, NOTES, PICKS, LAST, PROPOSALS, DESK, FREE_UP, DIALS_FILE
     tmp = Path(tempfile.mkdtemp())
     DIARY, NOTES, PICKS, LAST = tmp / "DIARY.md", tmp / "NOTES.md", tmp / "picks.csv", tmp / "last.txt"
     PROPOSALS, DESK, FREE_UP = tmp / "PROPOSALS.md", tmp / "desk.json", tmp / "free_up.csv"

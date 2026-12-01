@@ -1,0 +1,3525 @@
+{
+    "as_of": "2026-12-01T14:59:36-05:00",
+    "as_of_text": "Tue Dec 1, 2:59:36 PM ET",
+    "market_open": true,
+    "regime": "bull",
+    "account": {
+        "value": 61464.26,
+        "start": 100000.0,
+        "return_pct": -38.54,
+        "today_pct": -26.55,
+        "spy_return_pct": 0.5,
+        "lead_pts": -39.0
+    },
+    "sleeve": {
+        "value": 14641.0,
+        "cash": 9538.0,
+        "profit": -35359.0,
+        "capital": 50000.0,
+        "realized": -13309.0,
+        "unrealized": -22050
+    },
+    "trades": [
+        {
+            "at": "2026-11-30T19:50:26+00:00",
+            "when": "Nov 30 14:50",
+            "day": "2026-11-30",
+            "side": "buy",
+            "symbol": "SPY261202P00733000",
+            "label": "SPY 12/02 733P",
+            "und": "SPY",
+            "kind": "put",
+            "engine": "final bet",
+            "qty": 63,
+            "px": 4.31,
+            "notional": 27153,
+            "reason": "Final bet: one large bet held to the end of the contest"
+        },
+        {
+            "at": "2026-11-30T15:49:26+00:00",
+            "when": "Nov 30 10:49",
+            "day": "2026-11-30",
+            "side": "sell",
+            "symbol": "SPY261130P00729000",
+            "label": "SPY 11/30 729P",
+            "und": "SPY",
+            "kind": "put",
+            "engine": "same-day",
+            "qty": 71,
+            "px": 0.87,
+            "notional": 6177,
+            "reason": "Stop loss",
+            "pnl": -6532.0,
+            "pnl_pct": -51.4,
+            "basis": 12709,
+            "held": "34m",
+            "result": "loss"
+        },
+        {
+            "at": "2026-11-30T15:15:16+00:00",
+            "when": "Nov 30 10:15",
+            "day": "2026-11-30",
+            "side": "buy",
+            "symbol": "SPY261130P00729000",
+            "label": "SPY 11/30 729P",
+            "und": "SPY",
+            "kind": "put",
+            "engine": "same-day",
+            "qty": 71,
+            "px": 1.79,
+            "notional": 12709,
+            "reason": "Broke the opening range by 0.10%, market falling"
+        },
+        {
+            "at": "2026-11-25T14:32:38+00:00",
+            "when": "Nov 25 09:32",
+            "day": "2026-11-25",
+            "side": "sell",
+            "symbol": "QQQ261208C00660000",
+            "label": "QQQ 12/08 660C",
+            "und": "QQQ",
+            "kind": "call",
+            "engine": "three-week",
+            "qty": 13,
+            "px": 2.58,
+            "notional": 3354,
+            "reason": "Closed out",
+            "pnl": -7579.0,
+            "pnl_pct": -69.3,
+            "basis": 10933,
+            "held": "23h 47m",
+            "result": "loss"
+        },
+        {
+            "at": "2026-11-25T14:32:28+00:00",
+            "when": "Nov 25 09:32",
+            "day": "2026-11-25",
+            "side": "sell",
+            "symbol": "AVGO261204C00330000",
+            "label": "AVGO 12/04 330C",
+            "und": "AVGO",
+            "kind": "call",
+            "engine": "three-week",
+            "qty": 24,
+            "px": 1.61,
+            "notional": 3864,
+            "reason": "Closed out",
+            "pnl": -16176.0,
+            "pnl_pct": -80.7,
+            "basis": 20040,
+            "held": "1d 17h",
+            "result": "loss"
+        },
+        {
+            "at": "2026-11-25T14:32:26+00:00",
+            "when": "Nov 25 09:32",
+            "day": "2026-11-25",
+            "side": "sell",
+            "symbol": "AMD261204C00487500",
+            "label": "AMD 12/04 487.5C",
+            "und": "AMD",
+            "kind": "call",
+            "engine": "three-week",
+            "qty": 8,
+            "px": 1.01,
+            "notional": 808,
+            "reason": "Closed out",
+            "pnl": -11912.0,
+            "pnl_pct": -93.6,
+            "basis": 12720,
+            "held": "1d 17h",
+            "result": "loss"
+        },
+        {
+            "at": "2026-11-25T14:32:19+00:00",
+            "when": "Nov 25 09:32",
+            "day": "2026-11-25",
+            "side": "sell",
+            "symbol": "COIN261204C00116000",
+            "label": "COIN 12/04 116C",
+            "und": "COIN",
+            "kind": "call",
+            "engine": "three-week",
+            "qty": 68,
+            "px": 0.54,
+            "notional": 3672,
+            "reason": "Closed out",
+            "pnl": -17748.0,
+            "pnl_pct": -82.9,
+            "basis": 21420,
+            "held": "1d 17h",
+            "result": "loss"
+        },
+        {
+            "at": "2026-11-25T14:32:19+00:00",
+            "when": "Nov 25 09:32",
+            "day": "2026-11-25",
+            "side": "sell",
+            "symbol": "META261207C00625000",
+            "label": "META 12/07 625C",
+            "und": "META",
+            "kind": "call",
+            "engine": "three-week",
+            "qty": 8,
+            "px": 2.71,
+            "notional": 2168,
+            "reason": "Closed out",
+            "pnl": -6792.0,
+            "pnl_pct": -75.8,
+            "basis": 8960,
+            "held": "1d 17h",
+            "result": "loss"
+        },
+        {
+            "at": "2026-11-25T14:32:08+00:00",
+            "when": "Nov 25 09:32",
+            "day": "2026-11-25",
+            "side": "sell",
+            "symbol": "PLTR261204C00165000",
+            "label": "PLTR 12/04 165C",
+            "und": "PLTR",
+            "kind": "call",
+            "engine": "three-week",
+            "qty": 16,
+            "px": 2.36,
+            "notional": 3776,
+            "reason": "Closed out",
+            "pnl": -2464.0,
+            "pnl_pct": -39.5,
+            "basis": 6240,
+            "held": "1d 19h",
+            "result": "loss"
+        },
+        {
+            "at": "2026-11-25T14:32:06+00:00",
+            "when": "Nov 25 09:32",
+            "day": "2026-11-25",
+            "side": "sell",
+            "symbol": "NFLX261204P00063000",
+            "label": "NFLX 12/04 63P",
+            "und": "NFLX",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 23,
+            "px": 4.85,
+            "notional": 11155,
+            "reason": "Closed out",
+            "pnl": 6647.0,
+            "pnl_pct": 147.4,
+            "basis": 4508,
+            "held": "12d 23h",
+            "result": "win"
+        },
+        {
+            "at": "2026-11-25T14:32:04+00:00",
+            "when": "Nov 25 09:32",
+            "day": "2026-11-25",
+            "side": "sell",
+            "symbol": "MSTR261204P00125000",
+            "label": "MSTR 12/04 125P",
+            "und": "MSTR",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 1,
+            "px": 48.25,
+            "notional": 4825,
+            "reason": "Closed out",
+            "pnl": 3735.0,
+            "pnl_pct": 342.7,
+            "basis": 1090,
+            "held": "13d 23h",
+            "result": "win"
+        },
+        {
+            "at": "2026-11-24T17:07:07+00:00",
+            "when": "Nov 24 12:07",
+            "day": "2026-11-24",
+            "side": "sell",
+            "symbol": "QQQ261124P00634000",
+            "label": "QQQ 11/24 634P",
+            "und": "QQQ",
+            "kind": "put",
+            "engine": "same-day",
+            "qty": 2,
+            "px": 1.73,
+            "notional": 346,
+            "reason": "Stop loss",
+            "pnl": -350.0,
+            "pnl_pct": -50.3,
+            "basis": 696,
+            "held": "1h 38m",
+            "result": "loss"
+        },
+        {
+            "at": "2026-11-24T15:28:56+00:00",
+            "when": "Nov 24 10:28",
+            "day": "2026-11-24",
+            "side": "buy",
+            "symbol": "QQQ261124P00634000",
+            "label": "QQQ 11/24 634P",
+            "und": "QQQ",
+            "kind": "put",
+            "engine": "same-day",
+            "qty": 2,
+            "px": 3.48,
+            "notional": 696,
+            "reason": "Broke the opening range by 0.11%, market falling"
+        },
+        {
+            "at": "2026-11-24T14:45:20+00:00",
+            "when": "Nov 24 09:45",
+            "day": "2026-11-24",
+            "side": "buy",
+            "symbol": "QQQ261208C00660000",
+            "label": "QQQ 12/08 660C",
+            "und": "QQQ",
+            "kind": "call",
+            "engine": "three-week",
+            "qty": 13,
+            "px": 8.41,
+            "notional": 10933,
+            "reason": "Buying the dip, weakness 6.1%, market falling, Dionysus's pick 5/5"
+        },
+        {
+            "at": "2026-11-24T14:45:19+00:00",
+            "when": "Nov 24 09:45",
+            "day": "2026-11-24",
+            "side": "sell",
+            "symbol": "MSTR261204P00125000",
+            "label": "MSTR 12/04 125P",
+            "und": "MSTR",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 2,
+            "px": 42.45,
+            "notional": 8490,
+            "reason": "Sold to fund Dionysus's pick",
+            "pnl": 6310.0,
+            "pnl_pct": 289.4,
+            "basis": 2180,
+            "held": "12d 23h",
+            "result": "win"
+        },
+        {
+            "at": "2026-11-23T20:44:22+00:00",
+            "when": "Nov 23 15:44",
+            "day": "2026-11-23",
+            "side": "buy",
+            "symbol": "AVGO261204C00330000",
+            "label": "AVGO 12/04 330C",
+            "und": "AVGO",
+            "kind": "call",
+            "engine": "three-week",
+            "qty": 24,
+            "px": 8.35,
+            "notional": 20040,
+            "reason": "Buying the dip, weakness 5.6%, market falling"
+        },
+        {
+            "at": "2026-11-23T20:44:10+00:00",
+            "when": "Nov 23 15:44",
+            "day": "2026-11-23",
+            "side": "sell",
+            "symbol": "MSFT261211P00487500",
+            "label": "MSFT 12/11 487.5P",
+            "und": "MSFT",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 21,
+            "px": 10.5,
+            "notional": 22050,
+            "reason": "Switched to a call",
+            "pnl": -1575.0,
+            "pnl_pct": -6.7,
+            "basis": 23625,
+            "held": "5h 58m",
+            "result": "loss"
+        },
+        {
+            "at": "2026-11-23T20:43:08+00:00",
+            "when": "Nov 23 15:43",
+            "day": "2026-11-23",
+            "side": "buy",
+            "symbol": "AMD261204C00487500",
+            "label": "AMD 12/04 487.5C",
+            "und": "AMD",
+            "kind": "call",
+            "engine": "three-week",
+            "qty": 8,
+            "px": 15.9,
+            "notional": 12720,
+            "reason": "Buying the dip, weakness 11.8%, market falling"
+        },
+        {
+            "at": "2026-11-23T20:42:58+00:00",
+            "when": "Nov 23 15:42",
+            "day": "2026-11-23",
+            "side": "sell",
+            "symbol": "AVGO261211P00297500",
+            "label": "AVGO 12/11 297.5P",
+            "und": "AVGO",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 10,
+            "px": 13.65,
+            "notional": 13650,
+            "reason": "Switched to a call",
+            "pnl": -1900.0,
+            "pnl_pct": -12.2,
+            "basis": 15550,
+            "held": "5h 19m",
+            "result": "loss"
+        },
+        {
+            "at": "2026-11-23T20:41:46+00:00",
+            "when": "Nov 23 15:41",
+            "day": "2026-11-23",
+            "side": "buy",
+            "symbol": "COIN261204C00116000",
+            "label": "COIN 12/04 116C",
+            "und": "COIN",
+            "kind": "call",
+            "engine": "three-week",
+            "qty": 68,
+            "px": 3.15,
+            "notional": 21420,
+            "reason": "Buying the dip, weakness 18.1%, market falling"
+        },
+        {
+            "at": "2026-11-23T20:41:46+00:00",
+            "when": "Nov 23 15:41",
+            "day": "2026-11-23",
+            "side": "sell",
+            "symbol": "COIN261211P00105000",
+            "label": "COIN 12/11 105P",
+            "und": "COIN",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 38,
+            "px": 5.5,
+            "notional": 20900,
+            "reason": "Switched to a call",
+            "pnl": -2850.0,
+            "pnl_pct": -12.0,
+            "basis": 23750,
+            "held": "5h 55m",
+            "result": "loss"
+        },
+        {
+            "at": "2026-11-23T20:40:45+00:00",
+            "when": "Nov 23 15:40",
+            "day": "2026-11-23",
+            "side": "buy",
+            "symbol": "META261207C00625000",
+            "label": "META 12/07 625C",
+            "und": "META",
+            "kind": "call",
+            "engine": "three-week",
+            "qty": 8,
+            "px": 11.2,
+            "notional": 8960,
+            "reason": "Buying the dip, weakness 4.3%, market falling"
+        },
+        {
+            "at": "2026-11-23T20:39:55+00:00",
+            "when": "Nov 23 15:39",
+            "day": "2026-11-23",
+            "side": "sell",
+            "symbol": "AMD261211P00430000",
+            "label": "AMD 12/11 430P",
+            "und": "AMD",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 4,
+            "px": 24.2,
+            "notional": 9680,
+            "reason": "Switched to a call",
+            "pnl": -1480.0,
+            "pnl_pct": -13.3,
+            "basis": 11160,
+            "held": "5h 53m",
+            "result": "loss"
+        },
+        {
+            "at": "2026-11-23T19:14:39+00:00",
+            "when": "Nov 23 14:14",
+            "day": "2026-11-23",
+            "side": "buy",
+            "symbol": "PLTR261204C00165000",
+            "label": "PLTR 12/04 165C",
+            "und": "PLTR",
+            "kind": "call",
+            "engine": "three-week",
+            "qty": 16,
+            "px": 3.9,
+            "notional": 6240,
+            "reason": "Buying the dip, weakness 9.2%, market falling"
+        },
+        {
+            "at": "2026-11-23T15:23:54+00:00",
+            "when": "Nov 23 10:23",
+            "day": "2026-11-23",
+            "side": "buy",
+            "symbol": "AVGO261211P00297500",
+            "label": "AVGO 12/11 297.5P",
+            "und": "AVGO",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 10,
+            "px": 15.55,
+            "notional": 15550,
+            "reason": "Momentum signal 5.8%, market falling, Dionysus's pick 4/5"
+        },
+        {
+            "at": "2026-11-23T15:22:51+00:00",
+            "when": "Nov 23 10:22",
+            "day": "2026-11-23",
+            "side": "sell",
+            "symbol": "META261211P00625000",
+            "label": "META 12/11 625P",
+            "und": "META",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 5,
+            "px": 41.55,
+            "notional": 20775,
+            "reason": "Trailing stop",
+            "pnl": 5775.0,
+            "pnl_pct": 38.5,
+            "basis": 15000,
+            "held": "5d 18h",
+            "result": "win"
+        },
+        {
+            "at": "2026-11-23T14:46:28+00:00",
+            "when": "Nov 23 09:46",
+            "day": "2026-11-23",
+            "side": "buy",
+            "symbol": "AMD261211P00430000",
+            "label": "AMD 12/11 430P",
+            "und": "AMD",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 4,
+            "px": 27.9,
+            "notional": 11160,
+            "reason": "Momentum signal 12.2%, market falling"
+        },
+        {
+            "at": "2026-11-23T14:46:17+00:00",
+            "when": "Nov 23 09:46",
+            "day": "2026-11-23",
+            "side": "buy",
+            "symbol": "COIN261211P00105000",
+            "label": "COIN 12/11 105P",
+            "und": "COIN",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 38,
+            "px": 6.25,
+            "notional": 23750,
+            "reason": "Momentum signal 18.2%, market falling"
+        },
+        {
+            "at": "2026-11-23T14:45:37+00:00",
+            "when": "Nov 23 09:45",
+            "day": "2026-11-23",
+            "side": "buy",
+            "symbol": "MSFT261211P00487500",
+            "label": "MSFT 12/11 487.5P",
+            "und": "MSFT",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 21,
+            "px": 11.25,
+            "notional": 23625,
+            "reason": "Momentum signal 4.0%, market falling, Dionysus's pick 5/5"
+        },
+        {
+            "at": "2026-11-23T14:32:20+00:00",
+            "when": "Nov 23 09:32",
+            "day": "2026-11-23",
+            "side": "sell",
+            "symbol": "NVDA261211P00145000",
+            "label": "NVDA 12/11 145P",
+            "und": "NVDA",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 10,
+            "px": 2.38,
+            "notional": 2380,
+            "reason": "Stop loss",
+            "pnl": -2570.0,
+            "pnl_pct": -51.9,
+            "basis": 4950,
+            "held": "3d 22h",
+            "result": "loss"
+        },
+        {
+            "at": "2026-11-23T14:31:17+00:00",
+            "when": "Nov 23 09:31",
+            "day": "2026-11-23",
+            "side": "sell",
+            "symbol": "SPY261211P00685000",
+            "label": "SPY 12/11 685P",
+            "und": "SPY",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 16,
+            "px": 5.52,
+            "notional": 8832,
+            "reason": "Stop loss",
+            "pnl": -10016.0,
+            "pnl_pct": -53.1,
+            "basis": 18848,
+            "held": "2d 21h",
+            "result": "loss"
+        },
+        {
+            "at": "2026-11-23T14:31:14+00:00",
+            "when": "Nov 23 09:31",
+            "day": "2026-11-23",
+            "side": "sell",
+            "symbol": "AMD261211P00455000",
+            "label": "AMD 12/11 455P",
+            "und": "AMD",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 3,
+            "px": 30.2,
+            "notional": 9060,
+            "reason": "Breakeven stop",
+            "pnl": 45.0,
+            "pnl_pct": 0.5,
+            "basis": 9015,
+            "held": "3d 22h",
+            "result": "win"
+        },
+        {
+            "at": "2026-11-23T14:31:13+00:00",
+            "when": "Nov 23 09:31",
+            "day": "2026-11-23",
+            "side": "sell",
+            "symbol": "QQQ261204P00673000",
+            "label": "QQQ 12/04 673P",
+            "und": "QQQ",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 3,
+            "px": 24.11,
+            "notional": 7233,
+            "reason": "Trailing stop",
+            "pnl": 2022.0,
+            "pnl_pct": 38.8,
+            "basis": 5211,
+            "held": "6d 23h",
+            "result": "win"
+        },
+        {
+            "at": "2026-11-23T14:30:10+00:00",
+            "when": "Nov 23 09:30",
+            "day": "2026-11-23",
+            "side": "sell",
+            "symbol": "COIN261127P00140000",
+            "label": "COIN 11/27 140P",
+            "und": "COIN",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 4,
+            "px": 27.1,
+            "notional": 10840,
+            "reason": "Time stop",
+            "pnl": 7080.0,
+            "pnl_pct": 188.3,
+            "basis": 3760,
+            "held": "13d 17h",
+            "result": "win"
+        },
+        {
+            "at": "2026-11-23T14:30:08+00:00",
+            "when": "Nov 23 09:30",
+            "day": "2026-11-23",
+            "side": "sell",
+            "symbol": "PLTR261127P00172500",
+            "label": "PLTR 11/27 172.5P",
+            "und": "PLTR",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 4,
+            "px": 13.35,
+            "notional": 5340,
+            "reason": "Time stop",
+            "pnl": 1880.0,
+            "pnl_pct": 54.3,
+            "basis": 3460,
+            "held": "13d 17h",
+            "result": "win"
+        },
+        {
+            "at": "2026-11-20T19:10:36+00:00",
+            "when": "Nov 20 14:10",
+            "day": "2026-11-20",
+            "side": "sell",
+            "symbol": "NVDA261211P00145000",
+            "label": "NVDA 12/11 145P",
+            "und": "NVDA",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 10,
+            "px": 14.9,
+            "notional": 14900,
+            "reason": "Took profit on half",
+            "pnl": 9950.0,
+            "pnl_pct": 201.0,
+            "basis": 4950,
+            "held": "1d 3h",
+            "result": "win"
+        },
+        {
+            "at": "2026-11-20T16:45:06+00:00",
+            "when": "Nov 20 11:45",
+            "day": "2026-11-20",
+            "side": "buy",
+            "symbol": "SPY261211P00685000",
+            "label": "SPY 12/11 685P",
+            "und": "SPY",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 16,
+            "px": 11.78,
+            "notional": 18848,
+            "reason": "Momentum signal 7.1%, market falling, Dionysus's pick 4/5"
+        },
+        {
+            "at": "2026-11-20T16:45:04+00:00",
+            "when": "Nov 20 11:45",
+            "day": "2026-11-20",
+            "side": "sell",
+            "symbol": "QQQ261204P00673000",
+            "label": "QQQ 12/04 673P",
+            "und": "QQQ",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 3,
+            "px": 51.57,
+            "notional": 15471,
+            "reason": "Took profit on half",
+            "pnl": 10260.0,
+            "pnl_pct": 196.9,
+            "basis": 5211,
+            "held": "4d 1h",
+            "result": "win"
+        },
+        {
+            "at": "2026-11-20T16:12:23+00:00",
+            "when": "Nov 20 11:12",
+            "day": "2026-11-20",
+            "side": "sell",
+            "symbol": "QQQ261120P00633000",
+            "label": "QQQ 11/20 633P",
+            "und": "QQQ",
+            "kind": "put",
+            "engine": "same-day",
+            "qty": 3,
+            "px": 5.85,
+            "notional": 1755,
+            "reason": "Trailing stop",
+            "pnl": 441.0,
+            "pnl_pct": 33.6,
+            "basis": 1314,
+            "held": "52m",
+            "result": "win"
+        },
+        {
+            "at": "2026-11-20T16:02:50+00:00",
+            "when": "Nov 20 11:02",
+            "day": "2026-11-20",
+            "side": "sell",
+            "symbol": "QQQ261120P00633000",
+            "label": "QQQ 11/20 633P",
+            "und": "QQQ",
+            "kind": "put",
+            "engine": "same-day",
+            "qty": 3,
+            "px": 8.82,
+            "notional": 2646,
+            "reason": "Took profit on half",
+            "pnl": 1332.0,
+            "pnl_pct": 101.4,
+            "basis": 1314,
+            "held": "43m",
+            "result": "win"
+        },
+        {
+            "at": "2026-11-20T15:19:35+00:00",
+            "when": "Nov 20 10:19",
+            "day": "2026-11-20",
+            "side": "buy",
+            "symbol": "QQQ261120P00633000",
+            "label": "QQQ 11/20 633P",
+            "und": "QQQ",
+            "kind": "put",
+            "engine": "same-day",
+            "qty": 6,
+            "px": 4.38,
+            "notional": 2628,
+            "reason": "Broke the opening range by 0.05%, market falling"
+        },
+        {
+            "at": "2026-11-19T15:50:20+00:00",
+            "when": "Nov 19 10:50",
+            "day": "2026-11-19",
+            "side": "buy",
+            "symbol": "AMD261211P00455000",
+            "label": "AMD 12/11 455P",
+            "und": "AMD",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 3,
+            "px": 30.05,
+            "notional": 9015,
+            "reason": "Momentum signal 13.1%, market falling"
+        },
+        {
+            "at": "2026-11-19T15:49:59+00:00",
+            "when": "Nov 19 10:49",
+            "day": "2026-11-19",
+            "side": "buy",
+            "symbol": "NVDA261211P00145000",
+            "label": "NVDA 12/11 145P",
+            "und": "NVDA",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 20,
+            "px": 4.95,
+            "notional": 9900,
+            "reason": "Momentum signal 16.5%, market falling, Dionysus's pick 5/5"
+        },
+        {
+            "at": "2026-11-19T15:43:53+00:00",
+            "when": "Nov 19 10:43",
+            "day": "2026-11-19",
+            "side": "sell",
+            "symbol": "SPY261119P00728000",
+            "label": "SPY 11/19 728P",
+            "und": "SPY",
+            "kind": "put",
+            "engine": "same-day",
+            "qty": 18,
+            "px": 3.02,
+            "notional": 5436,
+            "reason": "Breakeven stop",
+            "pnl": -72.0,
+            "pnl_pct": -1.3,
+            "basis": 5508,
+            "held": "10m",
+            "result": "loss"
+        },
+        {
+            "at": "2026-11-19T15:32:55+00:00",
+            "when": "Nov 19 10:32",
+            "day": "2026-11-19",
+            "side": "buy",
+            "symbol": "SPY261119P00728000",
+            "label": "SPY 11/19 728P",
+            "und": "SPY",
+            "kind": "put",
+            "engine": "same-day",
+            "qty": 18,
+            "px": 3.06,
+            "notional": 5508,
+            "reason": "Broke the opening range by 0.90%, market falling"
+        },
+        {
+            "at": "2026-11-19T14:32:07+00:00",
+            "when": "Nov 19 09:32",
+            "day": "2026-11-19",
+            "side": "sell",
+            "symbol": "GOOGL261211P00280000",
+            "label": "GOOGL 12/11 280P",
+            "und": "GOOGL",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 15,
+            "px": 4.1,
+            "notional": 6150,
+            "reason": "Stop loss",
+            "pnl": -9975.0,
+            "pnl_pct": -61.9,
+            "basis": 16125,
+            "held": "1d 17h",
+            "result": "loss"
+        },
+        {
+            "at": "2026-11-19T14:31:04+00:00",
+            "when": "Nov 19 09:31",
+            "day": "2026-11-19",
+            "side": "sell",
+            "symbol": "MSFT261204P00540000",
+            "label": "MSFT 12/04 540P",
+            "und": "MSFT",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 2,
+            "px": 22.35,
+            "notional": 4470,
+            "reason": "Trailing stop",
+            "pnl": 470.0,
+            "pnl_pct": 11.8,
+            "basis": 4000,
+            "held": "7d 23h",
+            "result": "win"
+        },
+        {
+            "at": "2026-11-18T20:31:08+00:00",
+            "when": "Nov 18 15:31",
+            "day": "2026-11-18",
+            "side": "sell",
+            "symbol": "AMD261211P00505000",
+            "label": "AMD 12/11 505P",
+            "und": "AMD",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 3,
+            "px": 29.6,
+            "notional": 8880,
+            "reason": "Trend flipped",
+            "pnl": -5595.0,
+            "pnl_pct": -38.7,
+            "basis": 14475,
+            "held": "23h 47m",
+            "result": "loss"
+        },
+        {
+            "at": "2026-11-18T17:04:19+00:00",
+            "when": "Nov 18 12:04",
+            "day": "2026-11-18",
+            "side": "sell",
+            "symbol": "SPY261118P00727000",
+            "label": "SPY 11/18 727P",
+            "und": "SPY",
+            "kind": "put",
+            "engine": "same-day",
+            "qty": 23,
+            "px": 0.98,
+            "notional": 2254,
+            "reason": "Stop loss",
+            "pnl": -2300.0,
+            "pnl_pct": -50.5,
+            "basis": 4554,
+            "held": "46m",
+            "result": "loss"
+        },
+        {
+            "at": "2026-11-18T16:18:08+00:00",
+            "when": "Nov 18 11:18",
+            "day": "2026-11-18",
+            "side": "buy",
+            "symbol": "SPY261118P00727000",
+            "label": "SPY 11/18 727P",
+            "und": "SPY",
+            "kind": "put",
+            "engine": "same-day",
+            "qty": 23,
+            "px": 1.98,
+            "notional": 4554,
+            "reason": "Broke the opening range by 0.09%, market falling"
+        },
+        {
+            "at": "2026-11-17T20:43:56+00:00",
+            "when": "Nov 17 15:43",
+            "day": "2026-11-17",
+            "side": "buy",
+            "symbol": "AMD261211P00505000",
+            "label": "AMD 12/11 505P",
+            "und": "AMD",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 3,
+            "px": 48.25,
+            "notional": 14475,
+            "reason": "Momentum signal 5.9%, market falling"
+        },
+        {
+            "at": "2026-11-17T20:43:45+00:00",
+            "when": "Nov 17 15:43",
+            "day": "2026-11-17",
+            "side": "buy",
+            "symbol": "META261211P00625000",
+            "label": "META 12/11 625P",
+            "und": "META",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 5,
+            "px": 30.0,
+            "notional": 15000,
+            "reason": "Momentum signal 6.2%, market falling"
+        },
+        {
+            "at": "2026-11-17T20:43:33+00:00",
+            "when": "Nov 17 15:43",
+            "day": "2026-11-17",
+            "side": "buy",
+            "symbol": "GOOGL261211P00280000",
+            "label": "GOOGL 12/11 280P",
+            "und": "GOOGL",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 15,
+            "px": 10.75,
+            "notional": 16125,
+            "reason": "Momentum signal 8.6%, market falling"
+        },
+        {
+            "at": "2026-11-17T18:19:11+00:00",
+            "when": "Nov 17 13:19",
+            "day": "2026-11-17",
+            "side": "sell",
+            "symbol": "NFLX261204P00063000",
+            "label": "NFLX 12/04 63P",
+            "und": "NFLX",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 23,
+            "px": 3.7,
+            "notional": 8510,
+            "reason": "Took profit on half",
+            "pnl": 4002.0,
+            "pnl_pct": 88.8,
+            "basis": 4508,
+            "held": "5d 3h",
+            "result": "win"
+        },
+        {
+            "at": "2026-11-17T15:58:06+00:00",
+            "when": "Nov 17 10:58",
+            "day": "2026-11-17",
+            "side": "sell",
+            "symbol": "SPY261117P00735000",
+            "label": "SPY 11/17 735P",
+            "und": "SPY",
+            "kind": "put",
+            "engine": "same-day",
+            "qty": 15,
+            "px": 5.34,
+            "notional": 8010,
+            "reason": "Trailing stop",
+            "pnl": 5190.0,
+            "pnl_pct": 184.0,
+            "basis": 2820,
+            "held": "47m",
+            "result": "win"
+        },
+        {
+            "at": "2026-11-17T15:44:05+00:00",
+            "when": "Nov 17 10:44",
+            "day": "2026-11-17",
+            "side": "sell",
+            "symbol": "PLTR261127P00172500",
+            "label": "PLTR 11/27 172.5P",
+            "und": "PLTR",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 4,
+            "px": 16.3,
+            "notional": 6520,
+            "reason": "Took profit on half",
+            "pnl": 3060.0,
+            "pnl_pct": 88.4,
+            "basis": 3460,
+            "held": "7d 19h",
+            "result": "win"
+        },
+        {
+            "at": "2026-11-17T15:41:39+00:00",
+            "when": "Nov 17 10:41",
+            "day": "2026-11-17",
+            "side": "sell",
+            "symbol": "MSFT261204P00540000",
+            "label": "MSFT 12/04 540P",
+            "und": "MSFT",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 1,
+            "px": 38.65,
+            "notional": 3865,
+            "reason": "Took profit on half",
+            "pnl": 1865.0,
+            "pnl_pct": 93.2,
+            "basis": 2000,
+            "held": "6d 0h",
+            "result": "win"
+        },
+        {
+            "at": "2026-11-17T15:41:07+00:00",
+            "when": "Nov 17 10:41",
+            "day": "2026-11-17",
+            "side": "sell",
+            "symbol": "SPY261117P00735000",
+            "label": "SPY 11/17 735P",
+            "und": "SPY",
+            "kind": "put",
+            "engine": "same-day",
+            "qty": 15,
+            "px": 3.84,
+            "notional": 5760,
+            "reason": "Took profit on half",
+            "pnl": 2940.0,
+            "pnl_pct": 104.3,
+            "basis": 2820,
+            "held": "30m",
+            "result": "win"
+        },
+        {
+            "at": "2026-11-17T15:10:18+00:00",
+            "when": "Nov 17 10:10",
+            "day": "2026-11-17",
+            "side": "buy",
+            "symbol": "SPY261117P00735000",
+            "label": "SPY 11/17 735P",
+            "und": "SPY",
+            "kind": "put",
+            "engine": "same-day",
+            "qty": 30,
+            "px": 1.88,
+            "notional": 5640,
+            "reason": "Broke the opening range by 0.13%, market falling"
+        },
+        {
+            "at": "2026-11-16T15:31:55+00:00",
+            "when": "Nov 16 10:31",
+            "day": "2026-11-16",
+            "side": "sell",
+            "symbol": "SPY261116P00745000",
+            "label": "SPY 11/16 745P",
+            "und": "SPY",
+            "kind": "put",
+            "engine": "same-day",
+            "qty": 25,
+            "px": 1.96,
+            "notional": 4900,
+            "reason": "Breakeven stop",
+            "pnl": -175.0,
+            "pnl_pct": -3.4,
+            "basis": 5075,
+            "held": "30m",
+            "result": "loss"
+        },
+        {
+            "at": "2026-11-16T15:01:06+00:00",
+            "when": "Nov 16 10:01",
+            "day": "2026-11-16",
+            "side": "buy",
+            "symbol": "SPY261116P00745000",
+            "label": "SPY 11/16 745P",
+            "und": "SPY",
+            "kind": "put",
+            "engine": "same-day",
+            "qty": 25,
+            "px": 2.03,
+            "notional": 5075,
+            "reason": "Broke the opening range by 0.09%, market falling"
+        },
+        {
+            "at": "2026-11-16T14:45:53+00:00",
+            "when": "Nov 16 09:45",
+            "day": "2026-11-16",
+            "side": "buy",
+            "symbol": "QQQ261204P00673000",
+            "label": "QQQ 12/04 673P",
+            "und": "QQQ",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 6,
+            "px": 17.37,
+            "notional": 10422,
+            "reason": "Momentum signal 3.3%, market falling"
+        },
+        {
+            "at": "2026-11-16T14:31:32+00:00",
+            "when": "Nov 16 09:31",
+            "day": "2026-11-16",
+            "side": "sell",
+            "symbol": "COIN261127P00140000",
+            "label": "COIN 11/27 140P",
+            "und": "COIN",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 3,
+            "px": 18.6,
+            "notional": 5580,
+            "reason": "Took profit on half",
+            "pnl": 2760.0,
+            "pnl_pct": 97.9,
+            "basis": 2820,
+            "held": "6d 18h",
+            "result": "win"
+        },
+        {
+            "at": "2026-11-16T14:30:21+00:00",
+            "when": "Nov 16 09:30",
+            "day": "2026-11-16",
+            "side": "sell",
+            "symbol": "MSTR261204P00125000",
+            "label": "MSTR 12/04 125P",
+            "und": "MSTR",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 3,
+            "px": 19.45,
+            "notional": 5835,
+            "reason": "Took profit on half",
+            "pnl": 2565.0,
+            "pnl_pct": 78.4,
+            "basis": 3270,
+            "held": "4d 23h",
+            "result": "win"
+        },
+        {
+            "at": "2026-11-13T15:52:10+00:00",
+            "when": "Nov 13 10:52",
+            "day": "2026-11-13",
+            "side": "sell",
+            "symbol": "QQQ261113P00679000",
+            "label": "QQQ 11/13 679P",
+            "und": "QQQ",
+            "kind": "put",
+            "engine": "same-day",
+            "qty": 9,
+            "px": 4.5,
+            "notional": 4050,
+            "reason": "Trailing stop",
+            "pnl": 1800.0,
+            "pnl_pct": 80.0,
+            "basis": 2250,
+            "held": "51m",
+            "result": "win"
+        },
+        {
+            "at": "2026-11-13T15:11:23+00:00",
+            "when": "Nov 13 10:11",
+            "day": "2026-11-13",
+            "side": "sell",
+            "symbol": "QQQ261113P00679000",
+            "label": "QQQ 11/13 679P",
+            "und": "QQQ",
+            "kind": "put",
+            "engine": "same-day",
+            "qty": 8,
+            "px": 5.22,
+            "notional": 4176,
+            "reason": "Took profit on half",
+            "pnl": 2176.0,
+            "pnl_pct": 108.8,
+            "basis": 2000,
+            "held": "10m",
+            "result": "win"
+        },
+        {
+            "at": "2026-11-13T15:00:32+00:00",
+            "when": "Nov 13 10:00",
+            "day": "2026-11-13",
+            "side": "buy",
+            "symbol": "QQQ261113P00679000",
+            "label": "QQQ 11/13 679P",
+            "und": "QQQ",
+            "kind": "put",
+            "engine": "same-day",
+            "qty": 17,
+            "px": 2.5,
+            "notional": 4250,
+            "reason": "Broke the opening range by 0.10%, market falling"
+        },
+        {
+            "at": "2026-11-13T14:38:06+00:00",
+            "when": "Nov 13 09:38",
+            "day": "2026-11-13",
+            "side": "sell",
+            "symbol": "AMD261204C00565000",
+            "label": "AMD 12/04 565C",
+            "und": "AMD",
+            "kind": "call",
+            "engine": "three-week",
+            "qty": 2,
+            "px": 31.0,
+            "notional": 6200,
+            "reason": "Breakeven stop",
+            "pnl": -50.0,
+            "pnl_pct": -0.8,
+            "basis": 6250,
+            "held": "1d 18h",
+            "result": "loss"
+        },
+        {
+            "at": "2026-11-12T16:26:42+00:00",
+            "when": "Nov 12 11:26",
+            "day": "2026-11-12",
+            "side": "sell",
+            "symbol": "QQQ261112C00690000",
+            "label": "QQQ 11/12 690C",
+            "und": "QQQ",
+            "kind": "call",
+            "engine": "same-day",
+            "qty": 10,
+            "px": 3.38,
+            "notional": 3380,
+            "reason": "Trailing stop",
+            "pnl": 1380.0,
+            "pnl_pct": 69.0,
+            "basis": 2000,
+            "held": "32m",
+            "result": "win"
+        },
+        {
+            "at": "2026-11-12T16:09:17+00:00",
+            "when": "Nov 12 11:09",
+            "day": "2026-11-12",
+            "side": "sell",
+            "symbol": "QQQ261112C00690000",
+            "label": "QQQ 11/12 690C",
+            "und": "QQQ",
+            "kind": "call",
+            "engine": "same-day",
+            "qty": 10,
+            "px": 4.07,
+            "notional": 4070,
+            "reason": "Took profit on half",
+            "pnl": 2070.0,
+            "pnl_pct": 103.5,
+            "basis": 2000,
+            "held": "14m",
+            "result": "win"
+        },
+        {
+            "at": "2026-11-12T15:54:34+00:00",
+            "when": "Nov 12 10:54",
+            "day": "2026-11-12",
+            "side": "buy",
+            "symbol": "QQQ261112C00690000",
+            "label": "QQQ 11/12 690C",
+            "und": "QQQ",
+            "kind": "call",
+            "engine": "same-day",
+            "qty": 20,
+            "px": 2.0,
+            "notional": 4000,
+            "reason": "Broke the opening range by 0.12%, market mixed"
+        },
+        {
+            "at": "2026-11-12T14:45:41+00:00",
+            "when": "Nov 12 09:45",
+            "day": "2026-11-12",
+            "side": "buy",
+            "symbol": "NFLX261204P00063000",
+            "label": "NFLX 12/04 63P",
+            "und": "NFLX",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 46,
+            "px": 1.96,
+            "notional": 9016,
+            "reason": "Momentum signal 7.5%, market falling"
+        },
+        {
+            "at": "2026-11-12T14:42:12+00:00",
+            "when": "Nov 12 09:42",
+            "day": "2026-11-12",
+            "side": "sell",
+            "symbol": "NVDA261127P00180000",
+            "label": "NVDA 11/27 180P",
+            "und": "NVDA",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 3,
+            "px": 21.45,
+            "notional": 6435,
+            "reason": "Trailing stop",
+            "pnl": 3165.0,
+            "pnl_pct": 96.8,
+            "basis": 3270,
+            "held": "2d 18h",
+            "result": "win"
+        },
+        {
+            "at": "2026-11-12T14:30:05+00:00",
+            "when": "Nov 12 09:30",
+            "day": "2026-11-12",
+            "side": "sell",
+            "symbol": "NVDA261127P00180000",
+            "label": "NVDA 11/27 180P",
+            "und": "NVDA",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 3,
+            "px": 28.55,
+            "notional": 8565,
+            "reason": "Took profit on half",
+            "pnl": 5295.0,
+            "pnl_pct": 161.9,
+            "basis": 3270,
+            "held": "2d 17h",
+            "result": "win"
+        },
+        {
+            "at": "2026-11-11T20:30:29+00:00",
+            "when": "Nov 11 15:30",
+            "day": "2026-11-11",
+            "side": "buy",
+            "symbol": "AMD261204C00565000",
+            "label": "AMD 12/04 565C",
+            "und": "AMD",
+            "kind": "call",
+            "engine": "three-week",
+            "qty": 2,
+            "px": 31.25,
+            "notional": 6250,
+            "reason": "Momentum signal 7.0%, market mixed"
+        },
+        {
+            "at": "2026-11-11T20:30:28+00:00",
+            "when": "Nov 11 15:30",
+            "day": "2026-11-11",
+            "side": "sell",
+            "symbol": "NFLX261204P00064000",
+            "label": "NFLX 12/04 64P",
+            "und": "NFLX",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 28,
+            "px": 1.85,
+            "notional": 5180,
+            "reason": "Trend flipped",
+            "pnl": -1568.0,
+            "pnl_pct": -23.2,
+            "basis": 6748,
+            "held": "5h 44m",
+            "result": "loss"
+        },
+        {
+            "at": "2026-11-11T19:07:50+00:00",
+            "when": "Nov 11 14:07",
+            "day": "2026-11-11",
+            "side": "sell",
+            "symbol": "SPY261111C00759000",
+            "label": "SPY 11/11 759C",
+            "und": "SPY",
+            "kind": "call",
+            "engine": "same-day",
+            "qty": 18,
+            "px": 2.15,
+            "notional": 3870,
+            "reason": "Exit",
+            "pnl": 2466.0,
+            "pnl_pct": 175.6,
+            "basis": 1404,
+            "held": "3h 11m",
+            "result": "win"
+        },
+        {
+            "at": "2026-11-11T16:58:15+00:00",
+            "when": "Nov 11 11:58",
+            "day": "2026-11-11",
+            "side": "sell",
+            "symbol": "SPY261111C00759000",
+            "label": "SPY 11/11 759C",
+            "und": "SPY",
+            "kind": "call",
+            "engine": "same-day",
+            "qty": 17,
+            "px": 1.55,
+            "notional": 2635,
+            "reason": "Exit",
+            "pnl": 1309.0,
+            "pnl_pct": 98.7,
+            "basis": 1326,
+            "held": "1h 02m",
+            "result": "win"
+        },
+        {
+            "at": "2026-11-11T15:55:59+00:00",
+            "when": "Nov 11 10:55",
+            "day": "2026-11-11",
+            "side": "buy",
+            "symbol": "SPY261111C00759000",
+            "label": "SPY 11/11 759C",
+            "und": "SPY",
+            "kind": "call",
+            "engine": "same-day",
+            "qty": 35,
+            "px": 0.78,
+            "notional": 2730,
+            "reason": "Entry"
+        },
+        {
+            "at": "2026-11-11T14:46:15+00:00",
+            "when": "Nov 11 09:46",
+            "day": "2026-11-11",
+            "side": "buy",
+            "symbol": "MSFT261204P00540000",
+            "label": "MSFT 12/04 540P",
+            "und": "MSFT",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 3,
+            "px": 20.0,
+            "notional": 6000,
+            "reason": "Entry"
+        },
+        {
+            "at": "2026-11-11T14:45:52+00:00",
+            "when": "Nov 11 09:45",
+            "day": "2026-11-11",
+            "side": "buy",
+            "symbol": "NFLX261204P00064000",
+            "label": "NFLX 12/04 64P",
+            "und": "NFLX",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 28,
+            "px": 2.41,
+            "notional": 6748,
+            "reason": "Entry"
+        },
+        {
+            "at": "2026-11-11T14:45:30+00:00",
+            "when": "Nov 11 09:45",
+            "day": "2026-11-11",
+            "side": "buy",
+            "symbol": "MSTR261204P00125000",
+            "label": "MSTR 12/04 125P",
+            "und": "MSTR",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 6,
+            "px": 10.9,
+            "notional": 6540,
+            "reason": "Entry"
+        },
+        {
+            "at": "2026-11-10T15:23:42+00:00",
+            "when": "Nov 10 10:23",
+            "day": "2026-11-10",
+            "side": "sell",
+            "symbol": "QQQ261110C00681000",
+            "label": "QQQ 11/10 681C",
+            "und": "QQQ",
+            "kind": "call",
+            "engine": "same-day",
+            "qty": 6,
+            "px": 1.15,
+            "notional": 690,
+            "reason": "Exit",
+            "pnl": -810.0,
+            "pnl_pct": -54.0,
+            "basis": 1500,
+            "held": "22m",
+            "result": "loss"
+        },
+        {
+            "at": "2026-11-10T15:23:29+00:00",
+            "when": "Nov 10 10:23",
+            "day": "2026-11-10",
+            "side": "sell",
+            "symbol": "SPY261110C00753000",
+            "label": "SPY 11/10 753C",
+            "und": "SPY",
+            "kind": "call",
+            "engine": "same-day",
+            "qty": 10,
+            "px": 0.71,
+            "notional": 710,
+            "reason": "Exit",
+            "pnl": -810.0,
+            "pnl_pct": -53.3,
+            "basis": 1520,
+            "held": "22m",
+            "result": "loss"
+        },
+        {
+            "at": "2026-11-10T15:01:25+00:00",
+            "when": "Nov 10 10:01",
+            "day": "2026-11-10",
+            "side": "buy",
+            "symbol": "QQQ261110C00681000",
+            "label": "QQQ 11/10 681C",
+            "und": "QQQ",
+            "kind": "call",
+            "engine": "same-day",
+            "qty": 6,
+            "px": 2.5,
+            "notional": 1500,
+            "reason": "Entry"
+        },
+        {
+            "at": "2026-11-10T15:01:22+00:00",
+            "when": "Nov 10 10:01",
+            "day": "2026-11-10",
+            "side": "buy",
+            "symbol": "SPY261110C00753000",
+            "label": "SPY 11/10 753C",
+            "und": "SPY",
+            "kind": "call",
+            "engine": "same-day",
+            "qty": 10,
+            "px": 1.52,
+            "notional": 1520,
+            "reason": "Entry"
+        },
+        {
+            "at": "2026-11-09T20:31:19+00:00",
+            "when": "Nov 9 15:31",
+            "day": "2026-11-09",
+            "side": "buy",
+            "symbol": "COIN261127P00140000",
+            "label": "COIN 11/27 140P",
+            "und": "COIN",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 7,
+            "px": 9.4,
+            "notional": 6580,
+            "reason": "Entry"
+        },
+        {
+            "at": "2026-11-09T20:31:07+00:00",
+            "when": "Nov 9 15:31",
+            "day": "2026-11-09",
+            "side": "buy",
+            "symbol": "PLTR261127P00172500",
+            "label": "PLTR 11/27 172.5P",
+            "und": "PLTR",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 8,
+            "px": 8.65,
+            "notional": 6920,
+            "reason": "Entry"
+        },
+        {
+            "at": "2026-11-09T20:31:04+00:00",
+            "when": "Nov 9 15:31",
+            "day": "2026-11-09",
+            "side": "buy",
+            "symbol": "NVDA261127P00180000",
+            "label": "NVDA 11/27 180P",
+            "und": "NVDA",
+            "kind": "put",
+            "engine": "three-week",
+            "qty": 6,
+            "px": 10.9,
+            "notional": 6540,
+            "reason": "Entry"
+        }
+    ],
+    "stats": {
+        "buys": 38,
+        "sales": 51,
+        "wins": 28,
+        "losses": 23,
+        "win_rate": 54.9,
+        "realized": -13309.0,
+        "gross_win": 97990.0,
+        "gross_loss": -111299.0,
+        "profit_factor": 0.88,
+        "avg_win": 3499.64,
+        "avg_loss": -4839.09,
+        "avg_win_pct": 116.9,
+        "avg_loss_pct": -42.6,
+        "best": {
+            "label": "QQQ 12/04 673P",
+            "pnl": 10260.0,
+            "pnl_pct": 196.9,
+            "when": "Nov 20 11:45"
+        },
+        "worst": {
+            "label": "COIN 12/04 116C",
+            "pnl": -17748.0,
+            "pnl_pct": -82.9,
+            "when": "Nov 25 09:32"
+        },
+        "streak": {
+            "result": "loss",
+            "n": 7
+        },
+        "trades_closed": 37,
+        "trades_won": 15,
+        "trade_win_rate": 40.5,
+        "bought": 380740,
+        "sold": 340278,
+        "by_ticker": [
+            {
+                "name": "NVDA",
+                "sales": 4,
+                "wins": 3,
+                "losses": 1,
+                "pnl": 15840.0
+            },
+            {
+                "name": "QQQ",
+                "sales": 11,
+                "wins": 8,
+                "losses": 3,
+                "pnl": 12742.0
+            },
+            {
+                "name": "MSTR",
+                "sales": 3,
+                "wins": 3,
+                "losses": 0,
+                "pnl": 12610.0
+            },
+            {
+                "name": "NFLX",
+                "sales": 3,
+                "wins": 2,
+                "losses": 1,
+                "pnl": 9081.0
+            },
+            {
+                "name": "PLTR",
+                "sales": 3,
+                "wins": 2,
+                "losses": 1,
+                "pnl": 2476.0
+            },
+            {
+                "name": "MSFT",
+                "sales": 3,
+                "wins": 2,
+                "losses": 1,
+                "pnl": 760.0
+            },
+            {
+                "name": "META",
+                "sales": 2,
+                "wins": 1,
+                "losses": 1,
+                "pnl": -1017.0
+            },
+            {
+                "name": "SPY",
+                "sales": 10,
+                "wins": 4,
+                "losses": 6,
+                "pnl": -8000.0
+            },
+            {
+                "name": "GOOGL",
+                "sales": 1,
+                "wins": 0,
+                "losses": 1,
+                "pnl": -9975.0
+            },
+            {
+                "name": "COIN",
+                "sales": 4,
+                "wins": 2,
+                "losses": 2,
+                "pnl": -10758.0
+            },
+            {
+                "name": "AVGO",
+                "sales": 2,
+                "wins": 0,
+                "losses": 2,
+                "pnl": -18076.0
+            },
+            {
+                "name": "AMD",
+                "sales": 5,
+                "wins": 1,
+                "losses": 4,
+                "pnl": -18992.0
+            }
+        ],
+        "by_engine": [
+            {
+                "name": "same-day",
+                "sales": 17,
+                "wins": 10,
+                "losses": 7,
+                "pnl": 10055.0
+            },
+            {
+                "name": "three-week",
+                "sales": 34,
+                "wins": 18,
+                "losses": 16,
+                "pnl": -23364.0
+            }
+        ],
+        "by_reason": [
+            {
+                "name": "Took profit on half",
+                "sales": 12,
+                "wins": 12,
+                "losses": 0,
+                "pnl": 48275.0
+            },
+            {
+                "name": "Trailing stop",
+                "sales": 8,
+                "wins": 8,
+                "losses": 0,
+                "pnl": 20243.0
+            },
+            {
+                "name": "Time stop",
+                "sales": 2,
+                "wins": 2,
+                "losses": 0,
+                "pnl": 8960.0
+            },
+            {
+                "name": "Sold to fund Dionysus's pick",
+                "sales": 1,
+                "wins": 1,
+                "losses": 0,
+                "pnl": 6310.0
+            },
+            {
+                "name": "Exit",
+                "sales": 4,
+                "wins": 2,
+                "losses": 2,
+                "pnl": 2155.0
+            },
+            {
+                "name": "Breakeven stop",
+                "sales": 4,
+                "wins": 1,
+                "losses": 3,
+                "pnl": -252.0
+            },
+            {
+                "name": "Trend flipped",
+                "sales": 2,
+                "wins": 0,
+                "losses": 2,
+                "pnl": -7163.0
+            },
+            {
+                "name": "Switched to a call",
+                "sales": 4,
+                "wins": 0,
+                "losses": 4,
+                "pnl": -7805.0
+            },
+            {
+                "name": "Stop loss",
+                "sales": 6,
+                "wins": 0,
+                "losses": 6,
+                "pnl": -31743.0
+            },
+            {
+                "name": "Closed out",
+                "sales": 8,
+                "wins": 2,
+                "losses": 6,
+                "pnl": -52289.0
+            }
+        ]
+    },
+    "market": [
+        {
+            "symbol": "SPY",
+            "px": 739.11,
+            "chg_pct": 0.95,
+            "r5_pct": 2.3,
+            "above_trend": true
+        },
+        {
+            "symbol": "QQQ",
+            "px": 669.71,
+            "chg_pct": 1.77,
+            "r5_pct": 2.8,
+            "above_trend": true
+        },
+        {
+            "symbol": "IWM",
+            "px": 275.81,
+            "chg_pct": 0.82,
+            "r5_pct": 3.8,
+            "above_trend": true
+        },
+        {
+            "symbol": "NVDA",
+            "px": 157.32,
+            "chg_pct": 3.24,
+            "r5_pct": -4.8,
+            "above_trend": false
+        },
+        {
+            "symbol": "TSLA",
+            "px": 422.38,
+            "chg_pct": 2.16,
+            "r5_pct": 9.7,
+            "above_trend": true
+        },
+        {
+            "symbol": "AMD",
+            "px": 463.45,
+            "chg_pct": 8.37,
+            "r5_pct": 2.3,
+            "above_trend": false
+        },
+        {
+            "symbol": "META",
+            "px": 650.0,
+            "chg_pct": 2.77,
+            "r5_pct": 8.7,
+            "above_trend": true
+        },
+        {
+            "symbol": "AMZN",
+            "px": 259.94,
+            "chg_pct": 0.7,
+            "r5_pct": 1.9,
+            "above_trend": true
+        },
+        {
+            "symbol": "AAPL",
+            "px": 351.24,
+            "chg_pct": -0.38,
+            "r5_pct": 0.5,
+            "above_trend": true
+        },
+        {
+            "symbol": "MSFT",
+            "px": 475.98,
+            "chg_pct": -2.09,
+            "r5_pct": -3.4,
+            "above_trend": false
+        },
+        {
+            "symbol": "GOOGL",
+            "px": 299.67,
+            "chg_pct": 1.62,
+            "r5_pct": 6.2,
+            "above_trend": true
+        },
+        {
+            "symbol": "AVGO",
+            "px": 345.11,
+            "chg_pct": 6.36,
+            "r5_pct": 10.1,
+            "above_trend": true
+        },
+        {
+            "symbol": "NFLX",
+            "px": 60.8,
+            "chg_pct": -1.18,
+            "r5_pct": 4.7,
+            "above_trend": false
+        },
+        {
+            "symbol": "PLTR",
+            "px": 181.88,
+            "chg_pct": 8.0,
+            "r5_pct": 14.1,
+            "above_trend": true
+        },
+        {
+            "symbol": "COIN",
+            "px": 110.94,
+            "chg_pct": 6.75,
+            "r5_pct": 2.0,
+            "above_trend": false
+        },
+        {
+            "symbol": "MSTR",
+            "px": 85.38,
+            "chg_pct": 7.27,
+            "r5_pct": 1.1,
+            "above_trend": false
+        }
+    ],
+    "lock": {
+        "enabled": false,
+        "floor": 105503.81,
+        "room": null,
+        "multiplier": 2.0
+    },
+    "positions": [
+        {
+            "label": "SPY 12/02 733P",
+            "symbol": "SPY261202P00733000",
+            "und": "SPY",
+            "engine": "final bet",
+            "kind": "put",
+            "qty": 63,
+            "paid": 4.31,
+            "cost": 27153,
+            "now": 0.81,
+            "value": 5103,
+            "upnl": -22050,
+            "pnl_pct": -81.2,
+            "expires": "2026-12-02",
+            "dte": 1,
+            "opened": "Nov 30 14:50"
+        }
+    ],
+    "closed": [
+        {
+            "when": "Nov 30 10:49",
+            "symbol": "SPY261130P00729000",
+            "qty": 71,
+            "price": 0.87,
+            "pnl": -6532
+        },
+        {
+            "when": "Nov 25 09:32",
+            "symbol": "QQQ261208C00660000",
+            "qty": 13,
+            "price": 2.58,
+            "pnl": -7579
+        },
+        {
+            "when": "Nov 25 09:32",
+            "symbol": "AVGO261204C00330000",
+            "qty": 24,
+            "price": 1.61,
+            "pnl": -16176
+        },
+        {
+            "when": "Nov 25 09:32",
+            "symbol": "AMD261204C00487500",
+            "qty": 8,
+            "price": 1.01,
+            "pnl": -11912
+        },
+        {
+            "when": "Nov 25 09:32",
+            "symbol": "COIN261204C00116000",
+            "qty": 68,
+            "price": 0.54,
+            "pnl": -17748
+        },
+        {
+            "when": "Nov 25 09:32",
+            "symbol": "META261207C00625000",
+            "qty": 8,
+            "price": 2.71,
+            "pnl": -6792
+        },
+        {
+            "when": "Nov 25 09:32",
+            "symbol": "PLTR261204C00165000",
+            "qty": 16,
+            "price": 2.36,
+            "pnl": -2464
+        },
+        {
+            "when": "Nov 25 09:32",
+            "symbol": "NFLX261204P00063000",
+            "qty": 23,
+            "price": 4.85,
+            "pnl": 6647
+        },
+        {
+            "when": "Nov 25 09:32",
+            "symbol": "MSTR261204P00125000",
+            "qty": 1,
+            "price": 48.25,
+            "pnl": 3735
+        },
+        {
+            "when": "Nov 24 12:07",
+            "symbol": "QQQ261124P00634000",
+            "qty": 2,
+            "price": 1.73,
+            "pnl": -350
+        },
+        {
+            "when": "Nov 24 09:45",
+            "symbol": "MSTR261204P00125000",
+            "qty": 2,
+            "price": 42.45,
+            "pnl": 6310
+        },
+        {
+            "when": "Nov 23 15:44",
+            "symbol": "MSFT261211P00487500",
+            "qty": 21,
+            "price": 10.5,
+            "pnl": -1575
+        }
+    ],
+    "signals": [
+        {
+            "symbol": "PLTR",
+            "kind": "call",
+            "strength_pct": 9.2
+        },
+        {
+            "symbol": "AVGO",
+            "kind": "call",
+            "strength_pct": 8.9
+        },
+        {
+            "symbol": "META",
+            "kind": "call",
+            "strength_pct": 8.1
+        },
+        {
+            "symbol": "TSLA",
+            "kind": "call",
+            "strength_pct": 7.6
+        },
+        {
+            "symbol": "GOOGL",
+            "kind": "call",
+            "strength_pct": 6.7
+        },
+        {
+            "symbol": "AMZN",
+            "kind": "call",
+            "strength_pct": 3.4
+        }
+    ],
+    "daily": [
+        {
+            "date": "start",
+            "account": 100000.0,
+            "account_pct": 0.0,
+            "spy_pct": 0.0
+        },
+        {
+            "date": "2026-11-09",
+            "account": 100006.14,
+            "account_pct": 0.01,
+            "spy_pct": 2.36
+        },
+        {
+            "date": "2026-11-10",
+            "account": 106492.77,
+            "account_pct": 6.49,
+            "spy_pct": 1.98
+        },
+        {
+            "date": "2026-11-11",
+            "account": 100053.62,
+            "account_pct": 0.05,
+            "spy_pct": 3.32
+        },
+        {
+            "date": "2026-11-12",
+            "account": 119090.38,
+            "account_pct": 19.09,
+            "spy_pct": 2.96
+        },
+        {
+            "date": "2026-11-13",
+            "account": 122912.41,
+            "account_pct": 22.91,
+            "spy_pct": 2.57
+        },
+        {
+            "date": "2026-11-16",
+            "account": 141024.26,
+            "account_pct": 41.02,
+            "spy_pct": 0.63
+        },
+        {
+            "date": "2026-11-17",
+            "account": 162718.61,
+            "account_pct": 62.72,
+            "spy_pct": -0.41
+        },
+        {
+            "date": "2026-11-18",
+            "account": 156697.47,
+            "account_pct": 56.7,
+            "spy_pct": -0.69
+        },
+        {
+            "date": "2026-11-19",
+            "account": 160684.89,
+            "account_pct": 60.68,
+            "spy_pct": -2.66
+        },
+        {
+            "date": "2026-11-20",
+            "account": 238173.0,
+            "account_pct": 138.17,
+            "spy_pct": -6.08
+        },
+        {
+            "date": "2026-11-23",
+            "account": 148528.37,
+            "account_pct": 48.53,
+            "spy_pct": -1.75
+        },
+        {
+            "date": "2026-11-24",
+            "account": 113840.8,
+            "account_pct": 13.84,
+            "spy_pct": -2.24
+        },
+        {
+            "date": "2026-11-25",
+            "account": 88317.22,
+            "account_pct": -11.68,
+            "spy_pct": -2.54
+        },
+        {
+            "date": "2026-11-27",
+            "account": 89256.92,
+            "account_pct": -10.74,
+            "spy_pct": -0.89
+        }
+    ],
+    "intraday": [
+        {
+            "t": "09:30",
+            "account": 72715.07
+        },
+        {
+            "t": "09:31",
+            "account": 72525.61
+        },
+        {
+            "t": "09:32",
+            "account": 70731.34
+        },
+        {
+            "t": "09:33",
+            "account": 70775.38
+        },
+        {
+            "t": "09:34",
+            "account": 71828.83
+        },
+        {
+            "t": "09:35",
+            "account": 72799.11
+        },
+        {
+            "t": "09:36",
+            "account": 73503.21
+        },
+        {
+            "t": "09:37",
+            "account": 73189.04
+        },
+        {
+            "t": "09:38",
+            "account": 74465.95
+        },
+        {
+            "t": "09:39",
+            "account": 73661.55
+        },
+        {
+            "t": "09:40",
+            "account": 74500.55
+        },
+        {
+            "t": "09:41",
+            "account": 72644.53
+        },
+        {
+            "t": "09:42",
+            "account": 71485.28
+        },
+        {
+            "t": "09:43",
+            "account": 71872.66
+        },
+        {
+            "t": "09:44",
+            "account": 70560.23
+        },
+        {
+            "t": "09:45",
+            "account": 69585.96
+        },
+        {
+            "t": "09:46",
+            "account": 68924.89
+        },
+        {
+            "t": "09:47",
+            "account": 69844.01
+        },
+        {
+            "t": "09:48",
+            "account": 68557.92
+        },
+        {
+            "t": "09:49",
+            "account": 67422.03
+        },
+        {
+            "t": "09:50",
+            "account": 66917.71
+        },
+        {
+            "t": "09:51",
+            "account": 67357.71
+        },
+        {
+            "t": "09:52",
+            "account": 67569.98
+        },
+        {
+            "t": "09:53",
+            "account": 67627.63
+        },
+        {
+            "t": "09:54",
+            "account": 67252.35
+        },
+        {
+            "t": "09:55",
+            "account": 66574.05
+        },
+        {
+            "t": "09:56",
+            "account": 66127.29
+        },
+        {
+            "t": "09:57",
+            "account": 66056.95
+        },
+        {
+            "t": "09:58",
+            "account": 66141.14
+        },
+        {
+            "t": "09:59",
+            "account": 65686.23
+        },
+        {
+            "t": "10:00",
+            "account": 67208.47
+        },
+        {
+            "t": "10:01",
+            "account": 67803.07
+        },
+        {
+            "t": "10:02",
+            "account": 67620.57
+        },
+        {
+            "t": "10:03",
+            "account": 69402.45
+        },
+        {
+            "t": "10:04",
+            "account": 69986.65
+        },
+        {
+            "t": "10:05",
+            "account": 68803.01
+        },
+        {
+            "t": "10:06",
+            "account": 69381.09
+        },
+        {
+            "t": "10:07",
+            "account": 67919.38
+        },
+        {
+            "t": "10:08",
+            "account": 68795.85
+        },
+        {
+            "t": "10:09",
+            "account": 70751.26
+        },
+        {
+            "t": "10:10",
+            "account": 71003.35
+        },
+        {
+            "t": "10:11",
+            "account": 69755.75
+        },
+        {
+            "t": "10:12",
+            "account": 69454.91
+        },
+        {
+            "t": "10:13",
+            "account": 71406.17
+        },
+        {
+            "t": "10:14",
+            "account": 75377.25
+        },
+        {
+            "t": "10:15",
+            "account": 77116.04
+        },
+        {
+            "t": "10:16",
+            "account": 74915.81
+        },
+        {
+            "t": "10:17",
+            "account": 74476.16
+        },
+        {
+            "t": "10:18",
+            "account": 72982.62
+        },
+        {
+            "t": "10:19",
+            "account": 73102.21
+        },
+        {
+            "t": "10:20",
+            "account": 73754.7
+        },
+        {
+            "t": "10:21",
+            "account": 74223.7
+        },
+        {
+            "t": "10:22",
+            "account": 72761.02
+        },
+        {
+            "t": "10:23",
+            "account": 73687.68
+        },
+        {
+            "t": "10:24",
+            "account": 72637.18
+        },
+        {
+            "t": "10:25",
+            "account": 71607.4
+        },
+        {
+            "t": "10:26",
+            "account": 71662.94
+        },
+        {
+            "t": "10:27",
+            "account": 70515.64
+        },
+        {
+            "t": "10:28",
+            "account": 71561.09
+        },
+        {
+            "t": "10:29",
+            "account": 72246.09
+        },
+        {
+            "t": "10:30",
+            "account": 71136.87
+        },
+        {
+            "t": "10:31",
+            "account": 69009.53
+        },
+        {
+            "t": "10:32",
+            "account": 67766.01
+        },
+        {
+            "t": "10:33",
+            "account": 68357.41
+        },
+        {
+            "t": "10:34",
+            "account": 68280.68
+        },
+        {
+            "t": "10:35",
+            "account": 68639.4
+        },
+        {
+            "t": "10:36",
+            "account": 67942.73
+        },
+        {
+            "t": "10:37",
+            "account": 67566.54
+        },
+        {
+            "t": "10:38",
+            "account": 66418.5
+        },
+        {
+            "t": "10:39",
+            "account": 66890.29
+        },
+        {
+            "t": "10:40",
+            "account": 66842.31
+        },
+        {
+            "t": "10:41",
+            "account": 67157.79
+        },
+        {
+            "t": "10:42",
+            "account": 66137.32
+        },
+        {
+            "t": "10:43",
+            "account": 65726.85
+        },
+        {
+            "t": "10:44",
+            "account": 65313.7
+        },
+        {
+            "t": "10:45",
+            "account": 65449.82
+        },
+        {
+            "t": "10:46",
+            "account": 65493.41
+        },
+        {
+            "t": "10:47",
+            "account": 65552.56
+        },
+        {
+            "t": "10:48",
+            "account": 66268.81
+        },
+        {
+            "t": "10:49",
+            "account": 65538.53
+        },
+        {
+            "t": "10:50",
+            "account": 66209.18
+        },
+        {
+            "t": "10:51",
+            "account": 66203.99
+        },
+        {
+            "t": "10:52",
+            "account": 66140.96
+        },
+        {
+            "t": "10:53",
+            "account": 65342.21
+        },
+        {
+            "t": "10:54",
+            "account": 65509.94
+        },
+        {
+            "t": "10:55",
+            "account": 63906.22
+        },
+        {
+            "t": "10:56",
+            "account": 63398.79
+        },
+        {
+            "t": "10:57",
+            "account": 63828.8
+        },
+        {
+            "t": "10:58",
+            "account": 63944.43
+        },
+        {
+            "t": "10:59",
+            "account": 64781.27
+        },
+        {
+            "t": "11:00",
+            "account": 65265.66
+        },
+        {
+            "t": "11:01",
+            "account": 65204.45
+        },
+        {
+            "t": "11:02",
+            "account": 65076.62
+        },
+        {
+            "t": "11:03",
+            "account": 64534.83
+        },
+        {
+            "t": "11:04",
+            "account": 64649.32
+        },
+        {
+            "t": "11:05",
+            "account": 64643.43
+        },
+        {
+            "t": "11:06",
+            "account": 63977.1
+        },
+        {
+            "t": "11:07",
+            "account": 64003.97
+        },
+        {
+            "t": "11:08",
+            "account": 64056.21
+        },
+        {
+            "t": "11:09",
+            "account": 64043.78
+        },
+        {
+            "t": "11:10",
+            "account": 64286.16
+        },
+        {
+            "t": "11:11",
+            "account": 64358.77
+        },
+        {
+            "t": "11:12",
+            "account": 64577.05
+        },
+        {
+            "t": "11:13",
+            "account": 64351.12
+        },
+        {
+            "t": "11:14",
+            "account": 64340.26
+        },
+        {
+            "t": "11:15",
+            "account": 64292.46
+        },
+        {
+            "t": "11:16",
+            "account": 64773.25
+        },
+        {
+            "t": "11:17",
+            "account": 64765.91
+        },
+        {
+            "t": "11:18",
+            "account": 65296.57
+        },
+        {
+            "t": "11:19",
+            "account": 65364.47
+        },
+        {
+            "t": "11:20",
+            "account": 65552.12
+        },
+        {
+            "t": "11:21",
+            "account": 65468.86
+        },
+        {
+            "t": "11:22",
+            "account": 65162.7
+        },
+        {
+            "t": "11:23",
+            "account": 64920.67
+        },
+        {
+            "t": "11:24",
+            "account": 65521.34
+        },
+        {
+            "t": "11:26",
+            "account": 64925.83
+        },
+        {
+            "t": "11:27",
+            "account": 64689.38
+        },
+        {
+            "t": "11:28",
+            "account": 63901.79
+        },
+        {
+            "t": "11:29",
+            "account": 63895.7
+        },
+        {
+            "t": "11:30",
+            "account": 64078.09
+        },
+        {
+            "t": "11:31",
+            "account": 64786.51
+        },
+        {
+            "t": "11:32",
+            "account": 64058.77
+        },
+        {
+            "t": "11:33",
+            "account": 64365.96
+        },
+        {
+            "t": "11:34",
+            "account": 64618.45
+        },
+        {
+            "t": "11:35",
+            "account": 63726.68
+        },
+        {
+            "t": "11:36",
+            "account": 64204.36
+        },
+        {
+            "t": "11:37",
+            "account": 65712.86
+        },
+        {
+            "t": "11:38",
+            "account": 65828.77
+        },
+        {
+            "t": "11:39",
+            "account": 65410.81
+        },
+        {
+            "t": "11:40",
+            "account": 65314.47
+        },
+        {
+            "t": "11:41",
+            "account": 65370.21
+        },
+        {
+            "t": "11:42",
+            "account": 65015.68
+        },
+        {
+            "t": "11:43",
+            "account": 64469.12
+        },
+        {
+            "t": "11:44",
+            "account": 64647.21
+        },
+        {
+            "t": "11:45",
+            "account": 64761.35
+        },
+        {
+            "t": "11:46",
+            "account": 64644.95
+        },
+        {
+            "t": "11:47",
+            "account": 64094.13
+        },
+        {
+            "t": "11:48",
+            "account": 64142.76
+        },
+        {
+            "t": "11:49",
+            "account": 63614.66
+        },
+        {
+            "t": "11:50",
+            "account": 63431.86
+        },
+        {
+            "t": "11:51",
+            "account": 63196.82
+        },
+        {
+            "t": "11:52",
+            "account": 63373.2
+        },
+        {
+            "t": "11:53",
+            "account": 63596.47
+        },
+        {
+            "t": "11:54",
+            "account": 63298.55
+        },
+        {
+            "t": "11:55",
+            "account": 63063.39
+        },
+        {
+            "t": "11:56",
+            "account": 63484.76
+        },
+        {
+            "t": "11:57",
+            "account": 63547.87
+        },
+        {
+            "t": "11:58",
+            "account": 63843.32
+        },
+        {
+            "t": "11:59",
+            "account": 63641.95
+        },
+        {
+            "t": "12:00",
+            "account": 64235.58
+        },
+        {
+            "t": "12:01",
+            "account": 64413.2
+        },
+        {
+            "t": "12:02",
+            "account": 63923.45
+        },
+        {
+            "t": "12:03",
+            "account": 63565.43
+        },
+        {
+            "t": "12:04",
+            "account": 63500.49
+        },
+        {
+            "t": "12:05",
+            "account": 63622.25
+        },
+        {
+            "t": "12:06",
+            "account": 64044.37
+        },
+        {
+            "t": "12:07",
+            "account": 64585.21
+        },
+        {
+            "t": "12:08",
+            "account": 63938.03
+        },
+        {
+            "t": "12:09",
+            "account": 64179.13
+        },
+        {
+            "t": "12:10",
+            "account": 64489.85
+        },
+        {
+            "t": "12:11",
+            "account": 64309.96
+        },
+        {
+            "t": "12:12",
+            "account": 64367.43
+        },
+        {
+            "t": "12:13",
+            "account": 64558.13
+        },
+        {
+            "t": "12:14",
+            "account": 64975.68
+        },
+        {
+            "t": "12:15",
+            "account": 65286.06
+        },
+        {
+            "t": "12:16",
+            "account": 64986.39
+        },
+        {
+            "t": "12:17",
+            "account": 64630.04
+        },
+        {
+            "t": "12:18",
+            "account": 64444.33
+        },
+        {
+            "t": "12:19",
+            "account": 65173.33
+        },
+        {
+            "t": "12:20",
+            "account": 65420.75
+        },
+        {
+            "t": "12:21",
+            "account": 65484.29
+        },
+        {
+            "t": "12:22",
+            "account": 65184.34
+        },
+        {
+            "t": "12:23",
+            "account": 64937.09
+        },
+        {
+            "t": "12:24",
+            "account": 64852.95
+        },
+        {
+            "t": "12:25",
+            "account": 64494.35
+        },
+        {
+            "t": "12:26",
+            "account": 63588.14
+        },
+        {
+            "t": "12:27",
+            "account": 63998.1
+        },
+        {
+            "t": "12:28",
+            "account": 64244.13
+        },
+        {
+            "t": "12:29",
+            "account": 63940.6
+        },
+        {
+            "t": "12:30",
+            "account": 63576.39
+        },
+        {
+            "t": "12:31",
+            "account": 63703.91
+        },
+        {
+            "t": "12:32",
+            "account": 63499.04
+        },
+        {
+            "t": "12:33",
+            "account": 63840.42
+        },
+        {
+            "t": "12:34",
+            "account": 64078.65
+        },
+        {
+            "t": "12:35",
+            "account": 63734.3
+        },
+        {
+            "t": "12:36",
+            "account": 63736.29
+        },
+        {
+            "t": "12:37",
+            "account": 63628.29
+        },
+        {
+            "t": "12:38",
+            "account": 63620.03
+        },
+        {
+            "t": "12:39",
+            "account": 63385.16
+        },
+        {
+            "t": "12:40",
+            "account": 63500.73
+        },
+        {
+            "t": "12:41",
+            "account": 63162.59
+        },
+        {
+            "t": "12:42",
+            "account": 63287.8
+        },
+        {
+            "t": "12:43",
+            "account": 63157.3
+        },
+        {
+            "t": "12:44",
+            "account": 63148.78
+        },
+        {
+            "t": "12:45",
+            "account": 63082.42
+        },
+        {
+            "t": "12:46",
+            "account": 63156.32
+        },
+        {
+            "t": "12:47",
+            "account": 62755.23
+        },
+        {
+            "t": "12:48",
+            "account": 63156.52
+        },
+        {
+            "t": "12:49",
+            "account": 63038.42
+        },
+        {
+            "t": "12:50",
+            "account": 62868.18
+        },
+        {
+            "t": "12:51",
+            "account": 62639.57
+        },
+        {
+            "t": "12:52",
+            "account": 62885.7
+        },
+        {
+            "t": "12:53",
+            "account": 62640.89
+        },
+        {
+            "t": "12:54",
+            "account": 62696.02
+        },
+        {
+            "t": "12:55",
+            "account": 62895.26
+        },
+        {
+            "t": "12:56",
+            "account": 63043.29
+        },
+        {
+            "t": "12:57",
+            "account": 63018.55
+        },
+        {
+            "t": "12:58",
+            "account": 63082.13
+        },
+        {
+            "t": "12:59",
+            "account": 63380.97
+        },
+        {
+            "t": "13:00",
+            "account": 63611.01
+        },
+        {
+            "t": "13:01",
+            "account": 63059.76
+        },
+        {
+            "t": "13:02",
+            "account": 63119.76
+        },
+        {
+            "t": "13:03",
+            "account": 62765.54
+        },
+        {
+            "t": "13:04",
+            "account": 63122.72
+        },
+        {
+            "t": "13:05",
+            "account": 62879.28
+        },
+        {
+            "t": "13:06",
+            "account": 62861.34
+        },
+        {
+            "t": "13:07",
+            "account": 62741.94
+        },
+        {
+            "t": "13:08",
+            "account": 62679.36
+        },
+        {
+            "t": "13:09",
+            "account": 62558.39
+        },
+        {
+            "t": "13:10",
+            "account": 62624.57
+        },
+        {
+            "t": "13:11",
+            "account": 62865.82
+        },
+        {
+            "t": "13:12",
+            "account": 63240.19
+        },
+        {
+            "t": "13:13",
+            "account": 63474.82
+        },
+        {
+            "t": "13:14",
+            "account": 63004.94
+        },
+        {
+            "t": "13:15",
+            "account": 63058.07
+        },
+        {
+            "t": "13:16",
+            "account": 62931.34
+        },
+        {
+            "t": "13:17",
+            "account": 62749.7
+        },
+        {
+            "t": "13:18",
+            "account": 62812.77
+        },
+        {
+            "t": "13:19",
+            "account": 62870.92
+        },
+        {
+            "t": "13:20",
+            "account": 63097.93
+        },
+        {
+            "t": "13:21",
+            "account": 63280.14
+        },
+        {
+            "t": "13:22",
+            "account": 63108.04
+        },
+        {
+            "t": "13:23",
+            "account": 62985.29
+        },
+        {
+            "t": "13:24",
+            "account": 63106.28
+        },
+        {
+            "t": "13:25",
+            "account": 63225.85
+        },
+        {
+            "t": "13:26",
+            "account": 63165.88
+        },
+        {
+            "t": "13:27",
+            "account": 63166.46
+        },
+        {
+            "t": "13:28",
+            "account": 62990.19
+        },
+        {
+            "t": "13:29",
+            "account": 63051.89
+        },
+        {
+            "t": "13:30",
+            "account": 62861.81
+        },
+        {
+            "t": "13:31",
+            "account": 62920.84
+        },
+        {
+            "t": "13:32",
+            "account": 62806.03
+        },
+        {
+            "t": "13:33",
+            "account": 62749.09
+        },
+        {
+            "t": "13:34",
+            "account": 62860.29
+        },
+        {
+            "t": "13:35",
+            "account": 62677.04
+        },
+        {
+            "t": "13:36",
+            "account": 62507.17
+        },
+        {
+            "t": "13:37",
+            "account": 62862.38
+        },
+        {
+            "t": "13:38",
+            "account": 63227.43
+        },
+        {
+            "t": "13:40",
+            "account": 62936.16
+        },
+        {
+            "t": "13:41",
+            "account": 63453.48
+        },
+        {
+            "t": "13:42",
+            "account": 63281.46
+        },
+        {
+            "t": "13:43",
+            "account": 62868.88
+        },
+        {
+            "t": "13:44",
+            "account": 62450.68
+        },
+        {
+            "t": "13:45",
+            "account": 62488.85
+        },
+        {
+            "t": "13:46",
+            "account": 62631.48
+        },
+        {
+            "t": "13:47",
+            "account": 62493.81
+        },
+        {
+            "t": "13:48",
+            "account": 62496.49
+        },
+        {
+            "t": "13:49",
+            "account": 62367.44
+        },
+        {
+            "t": "13:50",
+            "account": 62273.17
+        },
+        {
+            "t": "13:51",
+            "account": 62257.58
+        },
+        {
+            "t": "13:52",
+            "account": 62428.66
+        },
+        {
+            "t": "13:53",
+            "account": 62264.5
+        },
+        {
+            "t": "13:54",
+            "account": 62092.41
+        },
+        {
+            "t": "13:55",
+            "account": 62099.11
+        },
+        {
+            "t": "13:56",
+            "account": 62153.89
+        },
+        {
+            "t": "13:57",
+            "account": 62161.42
+        },
+        {
+            "t": "13:58",
+            "account": 62166.72
+        },
+        {
+            "t": "13:59",
+            "account": 62383.41
+        },
+        {
+            "t": "14:00",
+            "account": 61920.26
+        },
+        {
+            "t": "14:01",
+            "account": 61981.91
+        },
+        {
+            "t": "14:02",
+            "account": 61800.47
+        },
+        {
+            "t": "14:03",
+            "account": 61687.33
+        },
+        {
+            "t": "14:04",
+            "account": 61456.37
+        },
+        {
+            "t": "14:05",
+            "account": 61690.35
+        },
+        {
+            "t": "14:06",
+            "account": 61750.88
+        },
+        {
+            "t": "14:07",
+            "account": 61798.23
+        },
+        {
+            "t": "14:08",
+            "account": 61854.36
+        },
+        {
+            "t": "14:09",
+            "account": 61771.58
+        },
+        {
+            "t": "14:10",
+            "account": 61717.41
+        },
+        {
+            "t": "14:11",
+            "account": 61781.85
+        },
+        {
+            "t": "14:12",
+            "account": 61909.6
+        },
+        {
+            "t": "14:13",
+            "account": 61730.66
+        },
+        {
+            "t": "14:14",
+            "account": 61616.27
+        },
+        {
+            "t": "14:15",
+            "account": 61846.31
+        },
+        {
+            "t": "14:16",
+            "account": 61839.37
+        },
+        {
+            "t": "14:17",
+            "account": 61818.35
+        },
+        {
+            "t": "14:18",
+            "account": 61746.44
+        },
+        {
+            "t": "14:19",
+            "account": 61523.93
+        },
+        {
+            "t": "14:20",
+            "account": 61184.0
+        },
+        {
+            "t": "14:21",
+            "account": 61526.49
+        },
+        {
+            "t": "14:22",
+            "account": 61415.15
+        },
+        {
+            "t": "14:23",
+            "account": 61530.14
+        },
+        {
+            "t": "14:24",
+            "account": 61599.95
+        },
+        {
+            "t": "14:25",
+            "account": 61491.08
+        },
+        {
+            "t": "14:26",
+            "account": 61610.92
+        },
+        {
+            "t": "14:27",
+            "account": 61669.2
+        },
+        {
+            "t": "14:28",
+            "account": 61618.83
+        },
+        {
+            "t": "14:29",
+            "account": 61681.07
+        },
+        {
+            "t": "14:30",
+            "account": 61755.56
+        },
+        {
+            "t": "14:31",
+            "account": 61702.32
+        },
+        {
+            "t": "14:32",
+            "account": 61982.86
+        },
+        {
+            "t": "14:33",
+            "account": 61813.16
+        },
+        {
+            "t": "14:34",
+            "account": 61828.68
+        },
+        {
+            "t": "14:35",
+            "account": 61881.41
+        },
+        {
+            "t": "14:36",
+            "account": 62060.49
+        },
+        {
+            "t": "14:37",
+            "account": 61948.94
+        },
+        {
+            "t": "14:38",
+            "account": 61753.64
+        },
+        {
+            "t": "14:39",
+            "account": 61823.58
+        },
+        {
+            "t": "14:40",
+            "account": 61772.36
+        },
+        {
+            "t": "14:41",
+            "account": 61781.07
+        },
+        {
+            "t": "14:42",
+            "account": 61836.19
+        },
+        {
+            "t": "14:43",
+            "account": 61775.68
+        },
+        {
+            "t": "14:44",
+            "account": 61773.61
+        },
+        {
+            "t": "14:45",
+            "account": 61603.24
+        },
+        {
+            "t": "14:46",
+            "account": 61592.3
+        },
+        {
+            "t": "14:47",
+            "account": 61700.08
+        },
+        {
+            "t": "14:48",
+            "account": 61525.25
+        },
+        {
+            "t": "14:49",
+            "account": 61343.68
+        },
+        {
+            "t": "14:50",
+            "account": 61520.39
+        },
+        {
+            "t": "14:51",
+            "account": 61406.64
+        },
+        {
+            "t": "14:52",
+            "account": 61523.54
+        },
+        {
+            "t": "14:53",
+            "account": 61469.05
+        },
+        {
+            "t": "14:54",
+            "account": 61362.66
+        },
+        {
+            "t": "14:55",
+            "account": 61364.98
+        },
+        {
+            "t": "14:56",
+            "account": 61535.9
+        },
+        {
+            "t": "14:57",
+            "account": 61472.13
+        },
+        {
+            "t": "14:58",
+            "account": 61466.54
+        },
+        {
+            "t": "14:59",
+            "account": 61464.26
+        }
+    ],
+    "log": [
+        "2026-12-01 14:34:26 ET  KILL SWITCH: sleeve at $14,988, closing everything and standing down",
+        "2026-12-01 14:35:26 ET  KILL SWITCH: sleeve at $14,799, closing everything and standing down",
+        "2026-12-01 14:37:27 ET  sleeve $14,862 (-70.3% on $50,000) cash $9,538 | regime bull | holding: 63 SPY 12/02 733P -80% | signals: PLTR call +9.0%, AVGO call +8.7%, META call +8.0%, TSLA call +7.4%, GOOGL call +6.6%",
+        "2026-12-01 14:39:28 ET  KILL SWITCH: sleeve at $14,988, closing everything and standing down",
+        "2026-12-01 14:40:28 ET  KILL SWITCH: sleeve at $14,610, closing everything and standing down",
+        "2026-12-01 14:41:29 ET  KILL SWITCH: sleeve at $14,925, closing everything and standing down",
+        "2026-12-01 14:42:29 ET  sleeve $15,019 (-70.0% on $50,000) cash $9,538 | regime bull | holding: 63 SPY 12/02 733P -80% | signals: PLTR call +9.0%, AVGO call +8.7%, META call +8.1%, TSLA call +7.4%, GOOGL call +6.4%",
+        "2026-12-01 14:45:30 ET  KILL SWITCH: sleeve at $14,484, closing everything and standing down",
+        "2026-12-01 14:46:31 ET  KILL SWITCH: sleeve at $14,736, closing everything and standing down",
+        "2026-12-01 14:47:31 ET  sleeve $14,862 (-70.3% on $50,000) cash $9,538 | regime bull | holding: 63 SPY 12/02 733P -80% | signals: PLTR call +9.0%, AVGO call +8.7%, META call +8.1%, TSLA call +7.4%, GOOGL call +6.5%",
+        "2026-12-01 14:47:31 ET  KILL SWITCH: sleeve at $14,862, closing everything and standing down",
+        "2026-12-01 14:48:32 ET  KILL SWITCH: sleeve at $14,673, closing everything and standing down",
+        "2026-12-01 14:49:32 ET  KILL SWITCH: sleeve at $14,421, closing everything and standing down",
+        "2026-12-01 14:50:33 ET  KILL SWITCH: sleeve at $14,673, closing everything and standing down",
+        "2026-12-01 14:51:33 ET  KILL SWITCH: sleeve at $14,295, closing everything and standing down",
+        "2026-12-01 14:52:33 ET  sleeve $14,421 (-71.2% on $50,000) cash $9,538 | regime bull | holding: 63 SPY 12/02 733P -82% | signals: PLTR call +9.4%, AVGO call +8.8%, META call +8.3%, TSLA call +7.6%, GOOGL call +6.6%",
+        "2026-12-01 14:52:33 ET  KILL SWITCH: sleeve at $14,421, closing everything and standing down",
+        "2026-12-01 14:53:34 ET  KILL SWITCH: sleeve at $14,484, closing everything and standing down",
+        "2026-12-01 14:54:34 ET  KILL SWITCH: sleeve at $14,232, closing everything and standing down",
+        "2026-12-01 14:55:35 ET  KILL SWITCH: sleeve at $14,484, closing everything and standing down",
+        "2026-12-01 14:56:35 ET  KILL SWITCH: sleeve at $14,421, closing everything and standing down",
+        "2026-12-01 14:57:36 ET  sleeve $14,358 (-71.3% on $50,000) cash $9,538 | regime bull | holding: 63 SPY 12/02 733P -82% | signals: PLTR call +9.4%, AVGO call +9.0%, META call +8.1%, TSLA call +7.6%, GOOGL call +6.8%",
+        "2026-12-01 14:57:36 ET  KILL SWITCH: sleeve at $14,358, closing everything and standing down",
+        "2026-12-01 14:58:36 ET  KILL SWITCH: sleeve at $14,610, closing everything and standing down",
+        "2026-12-01 14:59:36 ET  KILL SWITCH: sleeve at $14,641, closing everything and standing down"
+    ],
+    "end_date": "2026-12-02",
+    "ai": {
+        "enabled": true,
+        "free_up": true,
+        "day": null,
+        "picks": [],
+        "may_sell": [],
+        "freed": [],
+        "tuning": true,
+        "settings": []
+    }
+}
