@@ -121,7 +121,7 @@ def settings():
         "aliases": os.environ.get("TRADER_ALIASES", "Midas").replace(",", " ").split(),
         "model": os.environ.get("MODEL", "gpt-oss:20b"),
         "url": os.environ.get("OLLAMA_URL", "http://localhost:11434").rstrip("/"),
-        "persona": os.environ.get("PERSONA_FILE", "PERSONA.md"),
+        "persona": os.environ.get("PERSONA_FILE", "personas/risk_officer.md"),  # contest: PERSONA.md
         "think": os.environ.get("THINK", ""),
         "live": os.environ.get("LIVE_URL", "https://msbc5220-optbot.fly.dev").rstrip("/"),
         "rivals": [tuple(r.split(":", 1)) for r in os.environ.get("RIVALS", "").split() if ":" in r],
@@ -142,7 +142,7 @@ def ollama(cfg, path, body=None, timeout=600):
         )
 
 
-def ask(cfg, messages, temperature=0.8, schema=None):
+def ask(cfg, messages, temperature=0.4, schema=None):
     body = {
         "model": cfg["model"], "messages": messages, "stream": False,
         "options": {"temperature": temperature, "num_ctx": 8192},
@@ -233,6 +233,14 @@ def section(path, heading):
     return m.group(1).strip() if m else ""
 
 
+def run_start():
+    try:
+        import config as C
+        return dt.date.fromisoformat(C.START_DATE).strftime("%b %-d, %Y")
+    except Exception:
+        return "its first day"
+
+
 def facts(day=None):
     """Everything he may talk about for one day, in plain text."""
     rows = daily_rows()
@@ -244,18 +252,18 @@ def facts(day=None):
     out = [
         f"DATE: {today['label']}",
         f"WHOLE ACCOUNT: {today['account']} (change today {today['account_day']}). It started at $100,000.",
-        f"MY SLEEVE (the money I manage): {today['sleeve']} (change today {today['sleeve_day']}).",
-        f"MY PROFIT SINCE I STARTED ON NOV 9: {today['profit']}.",
-        f"THE BENCHMARK, SPY: {today['spy_day']} today, {today['spy_total']} since the contest began.",
+        f"MIDAS'S TRADING MONEY: {today['sleeve']} (change today {today['sleeve_day']}).",
+        f"PROFIT SINCE THE RUN BEGAN ({run_start()}): {today['profit']}.",
+        f"THE BENCHMARK, SPY: {today['spy_day']} today, {today['spy_total']} since the run began.",
     ]
     if earlier:
-        out.append(f"YESTERDAY: sleeve {earlier[-1]['sleeve']}, profit since start {earlier[-1]['profit']}.")
+        out.append(f"YESTERDAY: trading money {earlier[-1]['sleeve']}, profit since start {earlier[-1]['profit']}.")
     market = next((m for m in read_csv(MARKET) if m["date"] == day), None)
     if market:
         mood = {"bull": "rising", "bear": "falling", "mixed": "mixed"}.get(market["regime"], market["regime"])
         out.append(f"MARKET MOOD: {mood}. Strongest signals: {market['strongest_signals']}.")
-    out.append(f"WHAT I HOLD: {today['holding']}.")
-    out.append(f"WHAT I TRADED TODAY: {today['trades']}.")
+    out.append(f"WHAT MIDAS HOLDS: {today['holding']}.")
+    out.append(f"WHAT MIDAS TRADED TODAY: {today['trades']}.")
     reasons = []
     for t in read_csv(TRADES):
         if t["opened"][:10] == day:
@@ -301,12 +309,26 @@ def unsupported_numbers(text, fact_text):
     return bad
 
 
+def ai_trades():
+    """True only if Midas acts on his picks (the contest). Off in Run 2."""
+    try:
+        import config as C
+        return bool(C.AI_PICKS)
+    except Exception:
+        return False
+
+
 def persona(cfg):
-    path = MEMORY / cfg.get("persona", "PERSONA.md")
-    text = path.read_text() if path.exists() else "You are {name}, an obsessive options trader."
+    path = MEMORY / cfg.get("persona", "personas/risk_officer.md")
+    text = path.read_text() if path.exists() else "You are {name}, the risk officer for Midas, a trading bot."
     text = text.replace("{name}", cfg["name"])
-    text += ("\n\nThe bot whose trades you suggest is called Midas. Midas follows fixed rules and "
-             "decides whether your picks are bought; you are not Midas.")
+    if ai_trades():
+        text += ("\n\nThe bot whose trades you suggest is called Midas. Midas follows fixed rules and "
+                 "decides whether your picks are bought; you are not Midas.")
+    else:
+        text += ("\n\nThe trading bot is called Midas; you are not Midas. Midas follows fixed rules "
+                 "and places every order. You never trade, and none of your picks are bought: they "
+                 "are only recorded and scored.")
     notes = recent_notes()
     if notes:
         text += "\n\n## Notes you wrote to yourself (your long-term memory)\n\n" + notes
@@ -333,18 +355,33 @@ def recent_entries(n=2):
 
 
 # ---- commands -----------------------------------------------------------------
+CLOSING = ("Biggest risk I see:", "I'll watch tomorrow:")
+
+
+def diary_task(label, fact_text):
+    if ai_trades():  # the contest's trader voice
+        return (f"Write your diary entry for {label}. About 150 words, in your own voice, as plain "
+                "paragraphs with no headings or bullet points. Cover what you did today and why, how "
+                "you feel about the result, and how you stand against the benchmark. Then finish with "
+                "exactly two short lines, each on its own line:\n"
+                "Tomorrow I want: <what you are itching to do>\n"
+                "The risk desk says: <the limit or warning standing in your way>\n\n"
+                "Use only the facts below. Every number you write must appear in them.\n\n"
+                f"FACTS\n{fact_text}")
+    return (f"Write your diary entry for {label} as Midas's risk officer. About 150 words, in your "
+            "own voice, as plain paragraphs with no headings or bullet points. Cover what Midas did "
+            "today and why, where the risk in its book sits now (bets that are really the same bet, "
+            "the nearest limit, events coming up), and how the account stands against SPY. Then "
+            "finish with exactly two short lines, each on its own line:\n"
+            f"{CLOSING[0]} <the one specific risk you would act on first>\n"
+            f"{CLOSING[1]} <what would change your view>\n\n"
+            "Use only the facts below. Every number you write must appear in them.\n\n"
+            f"FACTS\n{fact_text}")
 def diary(cfg, day=None):
     day, label, fact_text = facts(day)
     previous = recent_entries()
     task = (
-        f"Write your diary entry for {label}. About 150 words, in your own voice, as plain "
-        "paragraphs with no headings or bullet points. Cover what you did today and why, how "
-        "you feel about the result, and how you stand against the benchmark. Then finish with "
-        "exactly two short lines, each on its own line:\n"
-        "Tomorrow I want: <what you are itching to do>\n"
-        "The risk desk says: <the limit or warning standing in your way>\n\n"
-        "Use only the facts below. Every number you write must appear in them.\n\n"
-        f"FACTS\n{fact_text}"
+        diary_task(label, fact_text)
     )
     if previous:
         task += f"\n\nYOUR LAST ENTRIES (for continuity; do not repeat them)\n{previous}"
@@ -356,7 +393,7 @@ def diary(cfg, day=None):
         messages += [{"role": "assistant", "content": text},
                      {"role": "user", "content": "These figures are not in the facts: " + ", ".join(bad)
                       + ". Rewrite the entry using only numbers from the facts, or no numbers."}]
-        text = ask(cfg, messages, temperature=0.5)
+        text = ask(cfg, messages, temperature=0.3)
         bad = unsupported_numbers(text, fact_text)
     if not text:
         sys.exit("The model returned nothing. Run `python3 trader.py check`.")
@@ -439,17 +476,21 @@ def picks(cfg, day=None, main=True):
            f"{', '.join(off)}.\n" if off else "")
         + "OPEN TO YOU: " + ", ".join(f"{u} {d}" for u, d in sorted(menu)) + "\n"
         "Each signal's strength is in TODAY'S SIGNALS in the facts. "
-        "These are real now: tomorrow Midas, the bot, tries your picks of conviction 3 or more "
-        "before its own, if its rules still approve them in the morning, and they take the scarce "
-        "cash first. So be selective, and weigh what your notes say worked. Give each a conviction "
-        "from 1 (a punt) to 5 (you would bet the desk) and one sentence saying why, in your own "
-        "voice.\n"
+        + ("These are real now: tomorrow Midas, the bot, tries your picks of conviction 3 or more "
+           "before its own, if its rules still approve them in the morning, and they take the scarce "
+           "cash first. So be selective, and weigh what your notes say worked. " if ai_trades() else
+           "Midas never trades your picks. They are recorded and scored against the rules' own top "
+           "picks over the next 5 trading days, to measure whether your judgment adds anything. "
+           "Choose only what you genuinely expect to work, and choose none if nothing stands out. ")
+        + "Give each a conviction from 1 (a guess) to 5 (as sure as you get) and one sentence saying "
+        "why, in your own voice.\n"
         + ("Cash or the lead lock may stop even an approved pick. In 'free_up' you may name up to "
            "two of the bet(s) Midas holds now, listed below, that you would sell part of to fund a "
            "pick of conviction 4 or 5. Midas sells only if that is the one thing in the way, only "
            "if the bet is in profit, and only as much as needed. Name none if every open bet should "
            "keep running: the team's notes say the profit has come from letting winners run.\n"
-           "BETS MIDAS HOLDS NOW: " + ", ".join(f"{u} {d}" for u, d in held) + "\n" if main and held else "")
+           "BETS MIDAS HOLDS NOW: " + ", ".join(f"{u} {d}" for u, d in held) + "\n"
+           if main and held and frees_cash() else "")
         + "Answer in JSON only.\n\n"
         f"FACTS\n{fact_text}"
     )
@@ -459,7 +500,7 @@ def picks(cfg, day=None, main=True):
     if not menu:
         print(f"Every signal for {day} is a stock Midas already holds ({', '.join(off)}); nothing new to pick.")
     for attempt in range(2 if menu else 0):
-        raw = ask(cfg, messages, temperature=0.6, schema=PICK_SCHEMA)
+        raw = ask(cfg, messages, temperature=0.2, schema=PICK_SCHEMA)
         try:
             answer = json.loads(raw)
             chosen, sell = answer.get("picks", []), answer.get("free_up", []) or []
@@ -490,9 +531,18 @@ def picks(cfg, day=None, main=True):
         print(f"{cfg['name']} picked nothing for {day}.")
     if dropped:
         print(f"Ignored (not among the day's signals, or a stock Midas already holds): {', '.join(dropped)}")
-    if main:
+    if main and frees_cash():
         record_free_up(cfg, day, sell, held)
     return rows
+
+
+def frees_cash():
+    """True only if Midas may sell a winner to fund his pick (the contest). Off in Run 2."""
+    try:
+        import config as C
+        return bool(C.AI_FREE_UP)
+    except Exception:
+        return False
 
 
 def record_free_up(cfg, day, sell, held):
@@ -548,12 +598,12 @@ def reflect(cfg):
     task = (
         "Look back over the material below and write three to five notes to yourself: what you "
         "got right, what you got wrong, and what you will do differently. Be honest, including "
-        "about your own urge to bet bigger. One line each, each starting with '- ', no heading, "
+        "about where your warnings were wrong, missing or too late. One line each, each starting with '- ', no heading, "
         "under 30 words. Use no numbers that are not in the material.\n\n" + material
     )
     show_work("reflection", label, material)
     text = ask(cfg, [{"role": "system", "content": persona(cfg)}, {"role": "user", "content": task}],
-               temperature=0.6)
+               temperature=0.4)
     bullets = [line.strip() for line in text.splitlines() if line.strip().startswith("- ")][:5]
     bullets = [b for b in bullets if not unsupported_numbers(b, material)]
     if not bullets:
@@ -677,23 +727,36 @@ def live_facts(snap):
         out.append(f"WHOLE ACCOUNT: {money_text(a['value'])}, {pct_text(a.get('return_pct') or 0)} since the start"
                    + (f", {pct_text(a['today_pct'])} today" if a.get("today_pct") is not None else "") + ".")
     if a.get("spy_return_pct") is not None:
-        out.append(f"SPY SINCE THE START: {pct_text(a['spy_return_pct'])}. MY LEAD: {a.get('lead_pts')} points.")
+        out.append(f"SPY SINCE THE START: {pct_text(a['spy_return_pct'])}.")
     if s.get("value"):
-        out.append(f"MY SLEEVE: {money_text(s['value'])} on {money_text(s.get('capital') or 0)}, profit "
+        out.append(f"MIDAS'S TRADING MONEY: {money_text(s['value'])} on {money_text(s.get('capital') or 0)}, profit "
                    f"{money_text(s.get('profit') or 0)} (banked {money_text(s.get('realized') or 0)}, open "
                    f"{money_text(s.get('unrealized') or 0)}), cash {money_text(s.get('cash') or 0)}.")
     pos = snap.get("positions") or []
     if pos:
-        out.append("MY BOOK: " + "; ".join(
+        out.append("MIDAS'S BOOK: " + "; ".join(
             f"{p['label']} {pct_text(p['pnl_pct']) if p.get('pnl_pct') is not None else 'no quote'}"
             + (f" ({money_text(p['upnl'])})" if p.get("upnl") is not None else "") for p in pos) + ".")
     else:
-        out.append("MY BOOK: empty.")
+        out.append("MIDAS'S BOOK: empty.")
+    r = snap.get("risk") or {}
+    if "net_pct" in r:
+        lim = r.get("limits") or {}
+        out.append(
+            "MIDAS'S RISK NOW (share of the account): "
+            f"net market exposure {pct_text(r['net_pct'])} (limit {pct_text(lim.get('net_pct', 0))}), "
+            f"gross {pct_text(r['gross_pct'])} (limit {pct_text(lim.get('gross_pct', 0))}), "
+            f"options held {pct_text(r['premium_pct'])} (limit {pct_text(lim.get('premium_pct', 0))}); "
+            f"if SPY fell 5% {pct_text(r['spy_down5_pct'])}, if it rose 5% {pct_text(r['spy_up5_pct'])}, "
+            f"one stock moving 15% against it {pct_text(r['worst_single_pct'])}; "
+            f"closest limit: {r.get('closest_limit')}, {r.get('closest_used_pct')}% used; "
+            f"down {pct_text(r.get('drawdown_pct') or 0)} from its high; "
+            f"brake: {r.get('brake_text') or 'none'}.")
     sig = snap.get("signals") or []
     if sig:
         out.append("SIGNALS NOW: " + ", ".join(f"{g['symbol']} {g['kind']} {g['strength_pct']}%" for g in sig) + ".")
     ai = (snap.get("ai") or {}).get("picks") or []
-    if ai:
+    if ai and ai_trades():
         out.append("WHAT THE BOT DID WITH MY PICKS TODAY: " + "; ".join(
             f"{p['symbol']} {p['kind']} ({p['conviction']}/5): {p['status']}" for p in ai) + ".")
     moves = [line for line in (snap.get("log") or []) if re.search(r"\b(BUY|SELL|FREE UP|KILL)\b|Dionysus's pick", line)][-8:]
@@ -817,20 +880,22 @@ def desk(cfg):
     fact_text = live_facts(snap)
     task = (
         "Write a short live desk note, two to four sentences, as you sit at the desk right now: "
-        "what is moving in your book, how your picks are doing with the bot, and what you are "
-        "watching next. In your own voice, plain text, no heading or bullets. Every number you "
+        + ("what is moving in your book, how your picks are doing with the bot, and what you are "
+           "watching next." if ai_trades() else
+           "what is moving in Midas's book, where its risk sits against the limits, and what you "
+           "are watching next.") + " In your own voice, plain text, no heading or bullets. Every number you "
         "write must appear in the facts; when unsure, use no number.\n\n"
         f"FACTS (live from the bot)\n{fact_text}"
     )
     show_work("desk note", snap.get("as_of_text", ""), fact_text)
     messages = [{"role": "system", "content": persona(cfg)}, {"role": "user", "content": task}]
-    text = ask(cfg, messages, temperature=0.7)
+    text = ask(cfg, messages, temperature=0.4)
     bad = unsupported_numbers(text, fact_text)
     if bad:
         messages += [{"role": "assistant", "content": text},
                      {"role": "user", "content": "These figures are not in the facts: " + ", ".join(bad)
                       + ". Rewrite the note using only numbers from the facts, or no numbers."}]
-        text = ask(cfg, messages, temperature=0.5)
+        text = ask(cfg, messages, temperature=0.3)
         bad = unsupported_numbers(text, fact_text)
     text = "".join(ch for ch in text if ch.isprintable() or ch == "\n").strip()[:900]
     if not text or bad:
@@ -1167,14 +1232,7 @@ def diary_prompt(cfg, day=None):
     """The same request `diary` makes, without writing anything."""
     day, label, fact_text = facts(day)
     task = (
-        f"Write your diary entry for {label}. About 150 words, in your own voice, as plain "
-        "paragraphs with no headings or bullet points. Cover what you did today and why, how "
-        "you feel about the result, and how you stand against the benchmark. Then finish with "
-        "exactly two short lines, each on its own line:\n"
-        "Tomorrow I want: <what you are itching to do>\n"
-        "The risk desk says: <the limit or warning standing in your way>\n\n"
-        "Use only the facts below. Every number you write must appear in them.\n\n"
-        f"FACTS\n{fact_text}"
+        diary_task(label, fact_text)
     )
     return label, fact_text, [{"role": "system", "content": persona(cfg)}, {"role": "user", "content": task}]
 
@@ -1202,7 +1260,8 @@ def compare(cfg, models):
         bad = unsupported_numbers(text, fact_text)
         words = len(text.split())
         speed = f"{trial.get('_speed', 0):.0f} tokens/s, {trial.get('_seconds', 0):.0f}s in all"
-        closing = "Tomorrow I want" in text and "The risk desk says" in text
+        closing = (all(c in text for c in CLOSING) or
+                   ("Tomorrow I want" in text and "The risk desk says" in text))
         print(f"   {words} words, {speed}, invented figures: {', '.join(bad) or 'none'}, "
               f"followed the format: {'yes' if closing else 'no'}")
         out += [f"## {model}", "",
@@ -1276,8 +1335,8 @@ def selftest():
 
     diary_replies = iter([
         "Good day. My sleeve made $999,999 and I want more.",          # contains an invented figure
-        "Good day. The market fell and I was short. I want more.\nTomorrow I want: size.\n"
-        "The risk desk says: no.",
+        "Quiet day. Midas held its bets and the book leans one way.\n"
+        f"{CLOSING[0]} the book leans one way.\n{CLOSING[1]} the Fed.",
     ])
     menu = [(c["symbol"], c["direction"]) for c in read_csv(CANDIDATES)]
     open_bets = [(t["underlying"], t["direction"]) for t in read_csv(TRADES)
@@ -1305,6 +1364,10 @@ def selftest():
         "account": {"value": 155000.0, "return_pct": 55.0, "today_pct": 1.2, "spy_return_pct": -0.7, "lead_pts": 55.7},
         "sleeve": {"value": 106198.0, "capital": 50000.0, "profit": 56198.0, "realized": 30735.0,
                    "unrealized": 25463.0, "cash": 11229.0},
+        "risk": {"net_pct": -12.5, "gross_pct": 31.0, "premium_pct": 4.7, "spy_up5_pct": -1.2,
+                 "spy_down5_pct": 0.9, "worst_single_pct": -0.8, "closest_limit": "gross exposure",
+                 "closest_used_pct": 51.7, "drawdown_pct": -2.1, "brake": 0, "brake_text": None,
+                 "limits": {"net_pct": 30.0, "gross_pct": 60.0, "premium_pct": 20.0}},
         "positions": [{"label": "3 MSTR 12/04 125P", "pnl_pct": 211.0, "upnl": 4500.0}],
         "signals": [{"symbol": "NVDA", "kind": "put", "strength_pct": 21.1}],
         "ai": {"enabled": True, "day": "2026-11-18", "picks": [
@@ -1384,14 +1447,19 @@ def selftest():
 
     assert check(cfg), "check should find the stand-in model"
     day, label, fact_text = facts()
-    assert "MY SLEEVE" in fact_text and "$" in fact_text, "facts should carry the day's numbers"
+    assert "MIDAS'S TRADING MONEY" in fact_text and "$" in fact_text, "facts should carry the day's numbers"
+    assert "WHAT MIDAS HOLDS" in fact_text and "MY SLEEVE" not in fact_text, "the book is Midas's, not his"
+    assert "risk officer" in persona(cfg) and "bigger stake" not in persona(cfg), "Run 2's character by default"
+    assert "none of your picks are bought" in persona(cfg), "he knows his picks are only scored"
     assert unsupported_numbers("I made $999,999 today, up 12345%", fact_text) == ["$999,999", "12345%"]
     assert not unsupported_numbers(f"The account is at {daily_rows()[-1]['account']}.", fact_text)
 
     text = diary(cfg)
     assert "999,999" not in text, "an invented figure should trigger a rewrite"
     saved = DIARY.read_text()
-    assert saved.count(f"## {day}") == 1 and "Tomorrow I want" in saved, "one entry per day is written"
+    assert saved.count(f"## {day}") == 1 and CLOSING[0] in saved, "one entry per day is written"
+    assert CLOSING[0] in diary_task(label, "x") and "itching" not in diary_task(label, "x"), \
+        "in Run 2 he writes as Midas's risk officer, not as a trader"
     assert LAST.read_text().startswith("Facts given to the model"), "the facts behind an entry are kept"
 
     if menu:
@@ -1400,10 +1468,14 @@ def selftest():
             "only real signals can be picked, and not stocks Midas already holds"
         assert rows[0]["conviction"] == 5, "conviction is clamped to the 1-5 scale"
         named = [(r["symbol"], r["direction"]) for r in read_csv(FREE_UP)]
-        assert named == ([held_one] if open_bets else []), "only bets Midas really holds may be named to sell"
+        assert named == ([held_one] if open_bets and frees_cash() else []), \
+            "only bets Midas really holds may be named to sell, and only when cash-freeing is on"
         assert "you are not Midas" in persona(cfg), "he knows Midas is the bot, not him"
 
     note = desk(cfg)
+    seen = LAST.read_text()
+    assert "MIDAS'S RISK NOW" in seen and "gross exposure, 51.7% used" in seen and "MY LEAD" not in seen, \
+        "his live facts carry Midas's risk numbers, not the contest's lead"
     assert note and "9,999,999" not in note["text"] and "$106,198" in note["text"], \
         "a live note with an invented figure is rewritten"
     feed = json.loads(DESK.read_text())
