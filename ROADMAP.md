@@ -22,6 +22,18 @@ at the monthly review, with out-of-sample evidence ([POLICY.md](POLICY.md)).
 
 ## Next
 
+**Priority (Dec 2):** the research question needs about 1,000 data points,
+and live trading gives about 40 in six months (POLICY.md). So the order is:
+1. Phase 2's debit spreads, which carry less exposure per bet, so more bets
+   fit under the caps.
+2. Phase 3's shadow books, with many virtual trades a month under the same
+   risk engine.
+3. Per-trade attribution into market, sector and stock parts.
+4. A risk-matched SPY on the dashboard.
+
+Phase 1's open items and the rest follow.
+
+
 **Phase 1, still open**
 - VIX against VIX3M in the risk read (needs a data source outside Alpaca).
 - "Independent bets" on the dashboard (needs pairwise correlations).

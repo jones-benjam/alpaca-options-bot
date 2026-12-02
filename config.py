@@ -268,6 +268,13 @@ CLUSTERS = {
     "index": {"SPY", "QQQ", "IWM"},
 }
 
+# ---- Evidence (POLICY.md, "The research question") ----------------------------
+# About 1,000 scored trades are needed to see a +5% edge per trade (t = 2) with
+# 45-day debit spreads (contest review, error 4). Live trading gives about 40 in
+# six months; the shadow books and the lab must supply the rest.
+EVIDENCE_TARGET = 1000
+EVIDENCE_MIN_DAYS = 20      # no Sharpe or information ratio on fewer trading days
+
 # ---- Engine -----------------------------------------------------------------
 LOOP_SECONDS = _env("LOOP_SECONDS", 60, int)
 ODTE_LOOP_SECONDS = _env("ODTE_LOOP_SECONDS", 10, int)  # while a 0DTE position is open

@@ -10,10 +10,13 @@ the git tag `contest-final`. Nothing from it counts in Run 2's numbers.
 
 ## The goal
 
-Find out whether any strategy here has a real, out-of-sample edge, while
-running at a size where being wrong is survivable. Dionysus (the local LLM)
-is tested as a risk desk. The benchmark is risk-adjusted performance against
-SPY, not short-term raw return.
+**Run 2 is research, not a contest.** Can a rules-based options bot, with an
+AI risk desk, beat the market (SPY) **consistently**? That means on a
+risk-adjusted basis, out of sample, over months rather than weeks. Every
+trade, shadow trade and risk flag is a data point toward the answer. Success
+is a trustworthy answer, whether it turns out to be yes or no. The criteria
+for yes, no and inconclusive were written down before any results, in
+[POLICY.md](POLICY.md).
 
 Midas trades a new Alpaca paper account on its own, using the whole account
 value. The limits it must stay inside are in [POLICY.md](POLICY.md).
@@ -271,6 +274,39 @@ value. The limits it must stay inside are in [POLICY.md](POLICY.md).
   the 18 merged work branches on GitHub were removed.
 - **Why:** The project is shared with a professor for review.
 - **Effect on trading:** None.
+
+### Wed Dec 2, 2026, 4:00 pm: The goal restated as a research question (no rule change)
+
+- **What:** The same goal statement now appears in the README, POLICY.md, this
+  log, the dashboard's footer, the research overview page, the daily report
+  and Dionysus's persona. POLICY.md pre-registers how the answer will be judged:
+  - **Benchmarks:** SPY, and a risk-matched SPY scaled to Midas's actual
+    exposure.
+  - **Measures:** Sharpe ratio, deflated Sharpe, information ratio and worst
+    drop, plus a split of each trade into market, sector and stock parts.
+  - **Three sources that must agree:** the lab, the shadow books and live
+    trading.
+  - **Verdicts:** yes, no or inconclusive, each defined, at the final review
+    around June 1, 2027.
+
+  The dashboard's "lead over SPY" tile now reads "vs SPY". "Market mood"
+  became an "evidence" tile: data points against the ~1,000 target, trading
+  days, and from 20 days on, Sharpe against SPY's and the information ratio.
+  The dashboard's daily history now covers the whole run instead of the last
+  month. Dionysus's persona says why his notes matter: they are evidence, so
+  they must be accurate rather than hopeful.
+- **Why:** The pivot from the contest to research was in the docs but not on the
+  website, in the report, or in what the AI is told. Criteria written down
+  before results cannot drift with them (contest error 5).
+- **Effect:** No change to trading. Two findings are queued for the Jan 4
+  monthly review, as POLICY.md requires for rule changes:
+  1. **Same-day (0DTE) bets** never fit under the 30% net cap, so they produce
+     no data. Proposal: give them their own premium-only limit as an experiment,
+     or switch them off and say so.
+  2. **Data volume is the binding constraint.** On day one the caps allowed 5
+     single options; the trim then sold one. The roadmap now puts debit spreads
+     (Phase 2: less exposure per bet, so more bets fit) and shadow books
+     (Phase 3: many virtual trades a month) ahead of everything else.
 
 ## Daily record
 
