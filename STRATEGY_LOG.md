@@ -220,6 +220,32 @@ value. The limits it must stay inside are in [POLICY.md](POLICY.md).
   within 5 days gets no new bet and is sold before the report, now including
   stocks whose dates weren't entered by hand. Nothing else changes.
 
+### Tue Dec 1, 2026, 11:00 pm: Market news and data on the dashboard; how Dionysus runs (no rule change)
+
+- **What:**
+  - **Midas's dashboard:** a new MARKET section.
+    - A chart of each of Midas's stocks' change today, with a table of price,
+      5-day change, 12-1 momentum (Midas's signal), trend and next earnings.
+    - Upcoming events: the Fed, CPI and jobs reports, and earnings.
+    - Headlines for Midas's stocks from Alpaca's free news feed, refreshed
+      every 10 minutes.
+  - **Dionysus's page:** a new HIS MACHINE AND MODEL section.
+    - The model (gpt-oss:20b, 20.9B parameters, MXFP4), the Mac mini (Apple
+      M4 Pro, 24 GB) and his median speed.
+    - A chart of the speed of each model call, and one of what his calls were
+      for.
+    - A strip of his check-ins over the last 24 hours, and the size of his
+      memory.
+  - The page's introduction and "how he works" steps now describe his Run 2
+    role.
+  - **Where the data comes from:** the Mac mini's heartbeat now carries these
+    details, never prompts or replies. Each model call also records its
+    generation time.
+- **Why:** To see at a glance what could move the book, and whether Dionysus
+  is running well: speed, check-ins, and what the model is doing.
+- **Effect on trading:** None. Headlines are background only, and Midas's
+  rules don't read them.
+
 ## Daily record
 
 Written automatically after each close once Run 2 is trading.

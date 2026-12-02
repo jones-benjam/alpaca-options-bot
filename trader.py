@@ -86,6 +86,7 @@ SCORES = MEMORY / "shadow_scores.csv"
 DIALS_FILE = MEMORY / "dials.json"     # the settings changes he makes to Midas (see tune)
 PROPOSALS = MEMORY / "PROPOSALS.md"
 CALLS = MEMORY / "calls.jsonl"       # one line per model call; dionysus_memory.py moves them into his database
+NUM_CTX = 8192                       # the context window he is given (the model allows up to 131,072 tokens)
 # The rule settings he may suggest changing. The kill switch, the lead lock,
 # the end date and the safety checks are deliberately not on this list.
 DIALS = {
@@ -145,7 +146,7 @@ def ollama(cfg, path, body=None, timeout=600):
 def ask(cfg, messages, temperature=0.4, schema=None):
     body = {
         "model": cfg["model"], "messages": messages, "stream": False,
-        "options": {"temperature": temperature, "num_ctx": 8192},
+        "options": {"temperature": temperature, "num_ctx": NUM_CTX},
     }
     if schema:
         body["format"] = schema  # Ollama constrains the reply to this JSON shape
@@ -185,6 +186,7 @@ def record_call(cfg, messages, temperature, schema, reply, text):
                 "model": cfg["model"], "digest": model_digest(cfg), "prompt_hash": prompt_hash,
                 "temperature": temperature, "structured": bool(schema),
                 "seconds": round((reply.get("total_duration") or 0) / 1e9, 2), "tokens": reply.get("eval_count"),
+                "eval_seconds": round((reply.get("eval_duration") or 0) / 1e9, 2),
                 "reply": text}
         with CALLS.open("a") as f:
             f.write(json.dumps(line, ensure_ascii=False) + "\n")

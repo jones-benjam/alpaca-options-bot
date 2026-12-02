@@ -464,13 +464,100 @@ def push(kind, payload, url=None, token=None, timeout=20):
         return False
 
 
+def _local(path, body=None, timeout=3):
+    """A call to this Mac's Ollama server, or None. Never raises."""
+    url = (os.environ.get("OLLAMA_URL") or "http://localhost:11434").rstrip("/") + path
+    try:
+        req = urllib.request.Request(url, data=json.dumps(body).encode() if body is not None else None,
+                                     headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read())
+    except Exception:
+        return None
+
+
+def machine_info():
+    """What he runs on: the chip, its memory and the Ollama version. Best effort."""
+    import platform
+    import subprocess
+
+    def sysctl(key):
+        try:
+            return subprocess.run(["sysctl", "-n", key], capture_output=True, text=True, timeout=3).stdout.strip()
+        except Exception:
+            return ""
+    mem = sysctl("hw.memsize")
+    return {"chip": sysctl("machdep.cpu.brand_string") or platform.processor() or platform.machine(),
+            "ram_gb": round(int(mem) / 2 ** 30) if mem.isdigit() else None,
+            "os": f"macOS {platform.mac_ver()[0]}" if platform.mac_ver()[0] else platform.system(),
+            "ollama": (_local("/api/version") or {}).get("version")}
+
+
+def model_info(model):
+    """The model's make-up as Ollama reports it: size, quantization, context, build."""
+    out = {"name": model}
+    show = _local("/api/show", {"model": model}, timeout=5) or {}
+    d = show.get("details") or {}
+    out.update(family=d.get("family"), parameters=d.get("parameter_size"), quantization=d.get("quantization_level"),
+               format=d.get("format"))
+    for k, v in (show.get("model_info") or {}).items():
+        if k.endswith(".context_length"):
+            out["context"] = v
+    for m in (_local("/api/tags") or {}).get("models", []):
+        if m.get("name") == model:
+            out.update(size_gb=round((m.get("size") or 0) / 1e9, 1), digest=(m.get("digest") or "")[:12])
+    loaded = [m for m in (_local("/api/ps") or {}).get("models", []) if m.get("name") == model]
+    out["context_used"] = 8192   # trader.NUM_CTX: what each call is given
+    out["loaded"] = bool(loaded)
+    if loaded:
+        out["memory_gb"] = round((loaded[0].get("size_vram") or loaded[0].get("size") or 0) / 1e9, 1)
+    return out
+
+
+def recent_calls(con=None, hours=72, n=80, path=None):
+    """His latest model calls, from the database and from calls.jsonl (not yet loaded),
+    as small rows: when, what for, how long, how many tokens. Never the prompt or reply."""
+    path = Path(path or CALLS)
+    cutoff = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=hours)).isoformat(timespec="seconds")
+    rows = {}
+    if con is not None:
+        for r in con.execute("SELECT id, at, task, seconds, tokens, temperature FROM calls WHERE at >= ? ORDER BY at",
+                             (cutoff,)):
+            rows[r["id"]] = dict(r)
+    for line in path.read_text().splitlines() if path.exists() else []:
+        try:
+            c = json.loads(line)
+        except ValueError:
+            continue
+        if str(c.get("at", "")) >= cutoff:
+            rows[c["id"]] = {k: c.get(k) for k in ("id", "at", "task", "seconds", "tokens", "temperature", "eval_seconds")}
+    out = []
+    for r in sorted(rows.values(), key=lambda r: r["at"] or "")[-n:]:
+        busy = r.get("eval_seconds") or r.get("seconds") or 0
+        out.append({"at": r["at"], "task": r["task"], "seconds": r.get("seconds"), "tokens": r.get("tokens"),
+                    "temperature": r.get("temperature"),
+                    "tps": round(r["tokens"] / busy, 1) if r.get("tokens") and busy else None})
+    return out
+
+
 def heartbeat(con=None):
+    """Proof he is alive, plus what the /dionysus page shows about how he runs."""
     beat = {"at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
             "model": os.environ.get("MODEL", "gpt-oss:20b")}
+    try:
+        beat["machine"] = machine_info()
+        beat["model_info"] = model_info(beat["model"])
+        beat["calls"] = recent_calls(con)
+        beat["schedule"] = {"desk": "every 30 minutes; a note while the market is open",
+                            "nightly": "6:00 pm on weekdays and 6:30 am Tuesday to Saturday (Mac mini time)"}
+    except Exception as err:
+        beat["error"] = f"details unavailable: {err}"[:200]
     if con is not None:
         beat["memory"] = stats(con)
         last = con.execute("SELECT max(at) AS at FROM calls").fetchone()
         beat["last_model_call"] = last["at"] if last else None
+        if beat.get("calls"):
+            beat["last_model_call"] = max(beat["last_model_call"] or "", beat["calls"][-1]["at"] or "") or None
     return beat
 
 
@@ -533,6 +620,23 @@ def selftest():
     b1 = backup(con, tmp / "backup", keep=1)
     assert sqlite3.connect(b1).execute("SELECT count(*) FROM notes").fetchone()[0] == n_notes + 1
     assert push("heartbeat", {}, url="http://127.0.0.1:9", token="") is False, "no token, no push"
+    now_at = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    con.execute("INSERT OR IGNORE INTO calls VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                ("dbcall", now_at, RUN, "diary", "m", "d", "h", 0.4, 0, 20.0, 600, "secret reply"))
+    pending = tmp / "pending.jsonl"
+    pending.write_text(json.dumps({"id": "new", "at": now_at, "task": "desk", "seconds": 9.0, "tokens": 300,
+                                   "eval_seconds": 6.0, "temperature": 0.4, "reply": "secret"}) + "\n")
+    rc = recent_calls(con, path=pending)
+    assert {r["task"] for r in rc} >= {"diary", "desk"} and all("reply" not in r for r in rc), \
+        "recent calls merge the database and the pending file, and never carry his replies"
+    assert next(r for r in rc if r["task"] == "desk")["tps"] == 50.0, "speed uses generation time when known"
+    os.environ["OLLAMA_URL"], old_url = "http://127.0.0.1:9", os.environ.get("OLLAMA_URL")
+    beat = heartbeat(con)
+    if old_url is None:
+        os.environ.pop("OLLAMA_URL")
+    else:
+        os.environ["OLLAMA_URL"] = old_url
+    assert beat["model_info"]["name"] and "memory" in beat and "machine" in beat, "a heartbeat works even if Ollama is down"
     assert push("heartbeat", {}, url="http://127.0.0.1:9", token="x", timeout=2) is False, "an unreachable inbox is not fatal"
     print(f"MEMORY SELFTEST PASSED: contest loaded ({s}), recall looks back and stays short, "
           "search works, calls and flags stored once, export repeatable, backup and push safe")

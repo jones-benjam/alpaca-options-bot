@@ -42,6 +42,9 @@ INBOX_KINDS = {"heartbeat", "desk", "risk_review", "picks", "sentiment"}
 INBOX_MAX_BYTES = 512 * 1024
 _inbox = {}                          # kind -> {"received": ISO time, "body": the document}
 _inbox_lock = threading.Lock()
+_beats = deque(maxlen=200)           # when the Mac mini checked in (any post), newest last; empty after a restart
+_news = {"at": 0.0, "items": []}     # recent headlines for Midas's stocks, refreshed every 10 minutes
+NEWS_EVERY = 600
 
 
 def remember(line):
@@ -60,10 +63,55 @@ def dionysus_status(now=None):
     now = now or dt.datetime.now(dt.timezone.utc)
     with _inbox_lock:
         seen = {k: v["received"] for k, v in _inbox.items()}
+        beats = [b for b in _beats if (now - dt.datetime.fromisoformat(b)).total_seconds() <= 26 * 3600]
     beat = seen.get("heartbeat")
     age = (now - dt.datetime.fromisoformat(beat)).total_seconds() if beat else None
     return {"last_seen": beat, "age_seconds": round(age) if age is not None else None,
-            "quiet": age is None or age > 90 * 60, "received": seen}
+            "quiet": age is None or age > 90 * 60, "received": seen, "beats": beats}
+
+
+def _news_items(bot, now):
+    """Recent headlines for Midas's stocks from Alpaca's free news feed, at most every
+    10 minutes. Text only: the page shows them with textContent, and links must be https."""
+    import time
+
+    if time.time() - _news["at"] < NEWS_EVERY:
+        return _news["items"]
+    _news["at"] = time.time()
+    try:
+        start = (now - dt.timedelta(days=2)).astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        raw = bot.api.news(C.UNIVERSE, start, limit=30)
+    except Exception as err:
+        LOG_LINES.append(f"(dashboard) news not refreshed: {err}")
+        return _news["items"]
+    items = []
+    for n in raw or []:
+        url = str(n.get("url") or "")
+        items.append({"time": str(n.get("created_at") or n.get("updated_at") or "")[:25],
+                      "symbols": [x for x in (n.get("symbols") or []) if x in C.UNIVERSE][:6],
+                      "headline": str(n.get("headline") or "")[:220],
+                      "source": str(n.get("source") or n.get("author") or "")[:40],
+                      "url": url if url.startswith("https://") else ""})
+    _news["items"] = [i for i in items if i["headline"]][:25]
+    return _news["items"]
+
+
+def _events(now, days=21):
+    """Scheduled releases and earnings reports in the next few weeks, soonest first."""
+    import bot as B   # late import: bot imports this module
+
+    today, end = now.date().isoformat(), (now.date() + dt.timedelta(days=days)).isoformat()
+    out = [{"date": e["date"], "what": e["name"], "time": e["time"], "kind": e["kind"], "tentative": e["tentative"]}
+           for e in B.MACRO_EVENTS if today <= e["date"] <= end]
+    reports = {s: i.get("report") for s, i in B.EARNINGS_INFO.items()}
+    for s, d in C.EARNINGS_EXIT_BY.items():
+        reports.setdefault(s, d)
+    when = {"post-market": "after the close", "pre-market": "before the open"}
+    for s, d in reports.items():
+        if d and today <= d <= end:
+            out.append({"date": d, "what": f"{s} earnings", "kind": "earnings", "tentative": False,
+                        "time": when.get((B.EARNINGS_INFO.get(s) or {}).get("time"), "")})
+    return sorted(out, key=lambda e: (e["date"], e["what"]))
 
 
 def _daily_history(bot, today):
@@ -319,11 +367,14 @@ def publish(bot, now, market_open, led, view, regime, quotes=None, min_gap=15):
             })
         unrealized = sum(p["upnl"] for p in positions if p["upnl"] is not None)
         market = []
+        import bot as B   # late import: bot imports this module
         for s in C.UNIVERSE:
             v, hist = view.get(s), bot.closes.get(s) or []
             if v and hist:
                 market.append({"symbol": s, "px": round(v["px"], 2), "chg_pct": round((v["px"] / hist[-1] - 1) * 100, 2),
-                               "r5_pct": round(v["r5"] * 100, 1), "above_trend": v["px"] > v["ema20"]})
+                               "r5_pct": round(v["r5"] * 100, 1), "above_trend": v["px"] > v["ema20"],
+                               "mom_pct": round(v["mom"] * 100, 1) if v.get("mom") is not None else None,
+                               "earnings": (B.EARNINGS_INFO.get(s) or {}).get("report") or C.EARNINGS_EXIT_BY.get(s)})
         closed = [{"when": w.astimezone(now.tzinfo).strftime("%b %-d %H:%M"), "symbol": s, "qty": q,
                    "price": round(px, 2), "pnl": round(pnl)} for w, s, q, px, pnl in led.closed[-12:]][::-1]
 
@@ -359,6 +410,8 @@ def publish(bot, now, market_open, led, view, regime, quotes=None, min_gap=15):
             "ai": _ai_status(bot, led, now),
             "dionysus": dionysus_status(),
             "risk": _risk_status(bot),
+            "news": _news_items(bot, now),
+            "events": _events(now),
         }
     except Exception as err:
         LOG_LINES.append(f"(dashboard) snapshot failed: {err}")
@@ -430,6 +483,8 @@ class _Handler(BaseHTTPRequestHandler):
         received = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
         with _inbox_lock:
             _inbox[kind] = {"received": received, "body": body}
+            if not _beats or _beats[-1] != received:
+                _beats.append(received)
             if kind != "heartbeat":       # any post shows he is alive
                 _inbox.setdefault("heartbeat", {"received": received, "body": {}})["received"] = received
         if kind not in ("heartbeat", "desk"):     # the routine ones would crowd the trading log
@@ -559,6 +614,15 @@ svg { width:100%; height:auto; display:block; overflow:visible; }
 .area { fill:var(--wash); } .enddot { stroke:var(--panel); stroke-width:2; }
 .endlabel { fill:var(--ink); font-size:17px; font-family:var(--tx); }
 .barw { fill:var(--gain); } .barl { fill:var(--loss); }
+.valtext { fill:var(--ink2); font-size:15px; font-family:var(--tx); } .symtext { fill:var(--ink); font-size:16px; font-family:var(--tx); }
+ul.feed { list-style:none; margin:0; padding:0; } ul.feed li { padding:6px 0 7px; border-bottom:1px solid var(--line); font-size:19px; line-height:1.2; }
+ul.feed li:last-child { border-bottom:0; } ul.feed time { color:var(--gold); font:8.5px/1.8 var(--px); margin-right:8px; white-space:nowrap; }
+ul.feed .chip { display:inline-block; font:8px/1 var(--px); color:var(--ink); border:2px solid var(--frame); padding:3px 4px; margin-right:5px; }
+ul.feed .src { color:var(--muted); font-size:16px; margin-left:6px; } ul.feed a { color:var(--ink); text-decoration:none; }
+ul.feed a:hover, ul.feed a:focus-visible { color:var(--gold); text-decoration:underline; }
+ul.feed .tent { color:var(--warn); font-size:16px; margin-left:6px; }
+.news-scroll { max-height:520px; overflow:auto; }
+#e-facts dd { white-space:normal; } #engine .kpi .ks, #engine .ks { white-space:normal !important; overflow:visible !important; text-overflow:clip !important; }
 .kvlist { display:grid; grid-template-columns:auto 1fr; gap:6px 12px; margin:0; align-items:baseline; }
 .kvlist dt { color:var(--gold); font:8.5px/1.6 var(--px); }
 .kvlist dd { margin:0; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:19px; }
@@ -619,7 +683,7 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
   <span class="logo">MIDAS</span>
   <span class="cmd">MSBC 5220 <b>OPTIONS QUEST</b><span class="go">GO</span></span>
   <nav class="fkeys" aria-label="Sections">
-    <a href="#mon"><b>1</b>MON</a><a href="#pos"><b>2</b>POS</a><a href="#wl"><b>3</b>W/L</a><a href="#blt"><b>4</b>BLOTTER</a><a href="#log"><b>5</b>LOG</a><a href="dionysus"><b>6</b>DIONYSUS (AI)</a>
+    <a href="#mon"><b>1</b>MON</a><a href="#mkt"><b>2</b>MARKET</a><a href="#pos"><b>3</b>POS</a><a href="#wl"><b>4</b>W/L</a><a href="#blt"><b>5</b>BLOTTER</a><a href="#log"><b>6</b>LOG</a><a href="dionysus"><b>7</b>DIONYSUS (AI)</a>
   </nav>
   <span class="status"><span class="dot" id="statusdot"></span><span id="statustext">CONNECTING</span><span id="clock"></span></span>
 </header>
@@ -656,6 +720,23 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
     <div class="cap"><span id="lock-name">closest limit</span><span id="lock-cap">used</span></div>
     <h3>NEXT IN LINE</h3><div class="sigs" id="signals"><span class="mut">None</span></div>
     <p class="foot" style="margin:10px 0 0">Every new bet must fit: market exposure at most 30% of the account net and 60% gross, options worth at most 20%, a 5% SPY move costing at most 5%, a 15% move in one stock at most 2%. At 3 pm the book is trimmed back inside. From the account's high: &minus;10% halves bets, &minus;15% stops new ones, &minus;25% sells everything. Full rules: POLICY.md.</p>
+  </div></section>
+</div>
+
+<div class="row r2" id="mkt">
+  <section class="panel"><div class="ph">MARKET TODAY <span class="sub" id="mkt-sub">Midas's stocks, change since yesterday's close</span></div><div class="pb">
+    <div id="chart-moves"><p class="empty">Waiting for prices.</p></div>
+    <details style="margin-top:8px"><summary>TABLE: PRICE, MOMENTUM, TREND, EARNINGS</summary>
+    <div class="scroll"><table><thead><tr><th>STOCK</th><th class="n">PRICE</th><th class="n">TODAY</th><th class="n">5 DAYS</th><th class="n">12-1 MOM.</th><th>TREND</th><th>NEXT EARNINGS</th></tr></thead>
+    <tbody id="mkt-table"><tr><td colspan="7" class="empty">Waiting for prices.</td></tr></tbody></table></div></details>
+    <p class="foot" style="margin:8px 0 0">12-1 momentum, Midas's signal, is the return from about a year ago to a month ago: up means a call, down a put. TREND compares today's price with its 20-day average.</p>
+  </div></section>
+  <section class="panel"><div class="ph">NEWS AND EVENTS <span class="sub">what could move the book</span></div><div class="pb">
+    <h3 style="margin-top:0">COMING UP <span class="mut" style="letter-spacing:0">next 3 weeks · Eastern time</span></h3>
+    <ul class="feed" id="events"><li class="mut">Waiting for data.</li></ul>
+    <h3>HEADLINES <span class="mut" style="letter-spacing:0">Midas's stocks, newest first</span></h3>
+    <div class="news-scroll"><ul class="feed" id="news"><li class="mut">Waiting for data.</li></ul></div>
+    <p class="foot" style="margin:8px 0 0">Headlines come from Alpaca's free news feed, refreshed every 10 minutes. They are background only: Midas's rules don't read them. Event dates: the Fed, the Bureau of Labor Statistics and a weekly earnings calendar.</p>
   </div></section>
 </div>
 
@@ -779,6 +860,76 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
     var l = document.createElement("div"); l.className = "l"; l.style.flex = String(b); l.textContent = b ? lb : ""; box.appendChild(l);
   }
 
+  function movesChart(box, m) {
+    box.textContent = "";
+    if (!m.length) { var p0 = document.createElement("p"); p0.className = "empty"; p0.textContent = "Waiting for prices."; box.appendChild(p0); return; }
+    var rows = m.slice().sort(function (a, b) { return b.chg_pct - a.chg_pct; });
+    var RH = 20, W = 520, L = 58, R = 58, T = 6, B = 22, H = T + B + RH * rows.length, pw = W - L - R;
+    var vals = rows.map(function (r) { return r.chg_pct; });
+    var tk = ticks(Math.min(0, Math.min.apply(null, vals)), Math.max(0, Math.max.apply(null, vals)), 4), lo = tk[0], hi = tk[tk.length - 1];
+    var x = function (v) { return L + pw * (v - lo) / ((hi - lo) || 1); };
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Each stock's change today, biggest rise first" }, box);
+    tk.forEach(function (t) { el("line", { "class": t === 0 ? "zero" : "gridline", x1: x(t), x2: x(t), y1: T, y2: H - B }, svg);
+      el("text", { "class": "tick", x: x(t), y: H - 5, "text-anchor": "middle" }, svg).textContent = pct(t, Math.abs(hi - lo) < 4 ? 1 : 0); });
+    rows.forEach(function (r, i) {
+      var cy = T + RH * i + RH / 2, x0 = x(0), x1 = x(r.chg_pct), bh = RH - 6;
+      el("text", { "class": "symtext", x: L - 8, y: cy + 5, "text-anchor": "end" }, svg).textContent = r.symbol;
+      var g = el("g", {}, svg);
+      el("rect", { x: L, y: cy - RH / 2, width: pw, height: RH, fill: "transparent" }, g);   // hover target: the whole row
+      el("rect", { "class": r.chg_pct >= 0 ? "barw" : "barl", x: Math.min(x0, x1).toFixed(1), y: (cy - bh / 2).toFixed(1),
+        width: Math.max(1, Math.abs(x1 - x0)).toFixed(1), height: bh, rx: 2 }, g);
+      var tx = r.chg_pct >= 0 ? Math.max(x0, x1) + 5 : Math.min(x0, x1) - 5;
+      el("text", { "class": "valtext", x: tx.toFixed(1), y: cy + 5, "text-anchor": r.chg_pct >= 0 ? "start" : "end" }, svg).textContent = arrow(r.chg_pct) + pct(r.chg_pct, 2);
+      el("title", {}, g).textContent = r.symbol + "  $" + r.px.toFixed(2) + "  today " + pct(r.chg_pct, 2) + "  5 days " + pct(r.r5_pct) +
+        (r.mom_pct !== null && r.mom_pct !== undefined ? "  12-1 momentum " + pct(r.mom_pct) : "");
+    });
+  }
+
+  function renderMarket(m) {
+    movesChart($("chart-moves"), m);
+    var up = m.filter(function (r) { return r.chg_pct > 0; }).length;
+    if (m.length) $("mkt-sub").textContent = up + " of " + m.length + " up today";
+    var tb = $("mkt-table"); tb.textContent = "";
+    if (!m.length) { var tr0 = document.createElement("tr"); cell(tr0, "Waiting for prices.", "empty").colSpan = 7; tb.appendChild(tr0); return; }
+    m.forEach(function (r) {
+      var tr = document.createElement("tr");
+      cell(tr, r.symbol); cell(tr, "$" + r.px.toFixed(2), "n");
+      cell(tr, arrow(r.chg_pct) + pct(r.chg_pct, 2), "n " + cls(r.chg_pct)); cell(tr, pct(r.r5_pct), "n " + cls(r.r5_pct));
+      cell(tr, r.mom_pct === null || r.mom_pct === undefined ? "–" : pct(r.mom_pct), "n " + cls(r.mom_pct));
+      cell(tr, r.above_trend ? "above 20-day" : "below 20-day", "mut");
+      cell(tr, r.earnings ? new Date(r.earnings + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "–", r.earnings ? "" : "mut");
+      tb.appendChild(tr);
+    });
+  }
+
+  function renderNews(news, events) {
+    var ev = $("events"); ev.textContent = "";
+    if (!events.length) { var e0 = document.createElement("li"); e0.className = "mut"; e0.textContent = "Nothing scheduled in the next 3 weeks."; ev.appendChild(e0); }
+    events.forEach(function (e) {
+      var li = document.createElement("li"), t = document.createElement("time");
+      t.textContent = new Date(e.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }).toUpperCase();
+      li.appendChild(t);
+      var c = document.createElement("span"); c.className = "chip"; c.textContent = ({ fomc: "FED", cpi: "CPI", jobs: "JOBS", earnings: "EARNINGS" })[e.kind] || "EVENT"; li.appendChild(c);
+      li.appendChild(document.createTextNode(e.what + (e.time ? " · " + e.time : "")));
+      if (e.tentative) { var tn = document.createElement("span"); tn.className = "tent"; tn.textContent = "(date tentative)"; li.appendChild(tn); }
+      ev.appendChild(li);
+    });
+    var ul = $("news"); ul.textContent = "";
+    if (!news.length) { var n0 = document.createElement("li"); n0.className = "mut"; n0.textContent = "No headlines in the last two days."; ul.appendChild(n0); return; }
+    news.forEach(function (n) {
+      var li = document.createElement("li"), t = document.createElement("time"), d = new Date(n.time);
+      t.textContent = isNaN(d) ? "" : d.toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).toUpperCase();
+      li.appendChild(t);
+      (n.symbols || []).forEach(function (sym) { var c = document.createElement("span"); c.className = "chip"; c.textContent = sym; li.appendChild(c); });
+      var h;
+      if (n.url && n.url.indexOf("https://") === 0) { h = document.createElement("a"); h.href = n.url; h.target = "_blank"; h.rel = "noopener noreferrer"; }
+      else h = document.createElement("span");
+      h.textContent = n.headline; li.appendChild(h);
+      if (n.source) { var src = document.createElement("span"); src.className = "src"; src.textContent = n.source; li.appendChild(src); }
+      ul.appendChild(li);
+    });
+  }
+
   function renderTape(m) {
     var tape = $("tape"); tape.textContent = "";
     if (!m || !m.length) { span(tape, "No prices yet", "tk"); return; }
@@ -848,6 +999,7 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
     set("hud-day", "DAY " + (played.length + (tradedToday ? 1 : 0)));
     set("hud-w", st.wins || 0); set("hud-l", st.losses || 0); set("hud-p", signed(sl.profit), cls(sl.profit));
     renderTape(s.market);
+    renderMarket(s.market || []); renderNews(s.news || [], s.events || []);
 
     var lk = s.lock, exposure = s.positions.reduce(function (t, p) { return t + (p.value || 0); }, 0);
     var end = new Date(s.end_date + "T12:00:00"), daysLeft = Math.max(0, Math.round((end - new Date(s.as_of.slice(0, 10) + "T12:00:00")) / 864e5));
@@ -1094,22 +1246,45 @@ details[open] summary { margin-bottom:10px; }
         <div class="stagebox"><canvas id="booth-cv" width="160" height="100" role="img" aria-label="Dionysus, an old trader with a long grey beard, at his desk"></canvas>
           <div class="closed-sign" id="booth-sign" hidden>CLOSED · OPENS 9:30 ET</div></div>
         <div class="speech"><b>DIONYSUS:</b> <span id="booth-line">…</span></div>
-        <p class="explain">Chalkboard: the account since the start, its lead over SPY in points, and today. The calendar crosses off the contest's trading days and the clock shows Eastern time. He toasts when Midas buys one of his picks.</p>
+        <p class="explain">Chalkboard: the account since the start, its lead over SPY in points, and today. The calendar crosses off the trading days and the clock shows Eastern time. He toasts when Midas buys one of his picks.</p>
       </div></section>
-    <section class="panel" id="today"><div class="ph">HIS TRADE REQUESTS <span class="sub" id="today-sub"></span></div>
+    <section class="panel" id="today"><div class="ph">HIS PICKS <span class="sub" id="today-sub">scored, never traded</span></div>
       <div class="pb" id="today-body"><p class="empty">Loading…</p></div></section>
   </div>
 
-  <p class="lede"><i>Dionysus</i> is an AI trader running on the team's Mac mini. He suggests trades;
-    <b>Midas</b>, the bot, decides. Midas only buys a suggestion its own fixed rules approve, and it controls
-    every limit on risk. This page shows what Dionysus said, what Midas did about it, and how he is doing.</p>
+  <p class="lede"><i>Dionysus</i> is Midas's risk officer: an AI model running on the team's Mac mini. He watches
+    <b>Midas</b>'s book and says plainly where the risk is. He never trades: Midas, the bot, places every order under
+    fixed limits. This page shows his notes, his practice picks, and how the model itself is running.</p>
 
-  <section class="panel" aria-labelledby="how-h"><div class="ph" id="how-h">HOW A SUGGESTION BECOMES A TRADE</div>
+  <section class="panel" id="engine" aria-labelledby="engine-h"><div class="ph" id="engine-h">HIS MACHINE AND MODEL <span class="sub" id="engine-sub">from the Mac mini's latest check-in</span></div>
+    <div class="pb">
+      <div class="kpis k5" aria-label="The model and its machine">
+        <div class="kpi"><div class="kl">MODEL</div><div class="kv sm" id="e-model">–</div><div class="ks" id="e-model-s"></div></div>
+        <div class="kpi"><div class="kl">SIZE</div><div class="kv sm" id="e-size">–</div><div class="ks" id="e-size-s"></div></div>
+        <div class="kpi"><div class="kl">MACHINE</div><div class="kv sm" id="e-mach">–</div><div class="ks" id="e-mach-s"></div></div>
+        <div class="kpi"><div class="kl">SPEED</div><div class="kv sm" id="e-speed">–</div><div class="ks" id="e-speed-s"></div></div>
+        <div class="kpi"><div class="kl">LAST CHECK-IN</div><div class="kv sm" id="e-beat">–</div><div class="ks" id="e-beat-s"></div></div>
+      </div>
+      <div class="row r2" style="margin-top:14px">
+        <div><h3 style="margin-top:0">SPEED OF EACH MODEL CALL <span class="mut" style="letter-spacing:0">tokens a second, last 3 days</span></h3>
+          <div id="chart-speed"><p class="empty">No model calls recorded yet.</p></div></div>
+        <div><h3 style="margin-top:0">WHAT HIS CALLS WERE FOR <span class="mut" style="letter-spacing:0">last 3 days</span></h3>
+          <div id="chart-tasks"><p class="empty">No model calls recorded yet.</p></div></div>
+      </div>
+      <h3>CHECK-INS, LAST 24 HOURS <span class="mut" id="beats-sub" style="letter-spacing:0"></span></h3>
+      <div id="chart-beats"><p class="empty">No check-ins recorded since Midas last restarted.</p></div>
+      <dl class="kvlist" id="e-facts" style="margin-top:12px"></dl>
+      <p class="explain">A token is about three-quarters of a word. The model runs entirely on the Mac mini, with no cloud service and no cost.
+        Each call's prompt is never sent anywhere; only its timing and size are shown here.</p>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="how-h"><div class="ph" id="how-h">HOW HE WORKS</div>
     <div class="pb"><div class="steps">
-      <div class="step"><div class="when">1 · EACH EVENING</div><div class="what"><i>Dionysus</i> studies the day and suggests up to 3 trades, each rated 1 to 5.</div></div>
-      <div class="step"><div class="when">2 · 9:45 AM ET</div><div class="what"><b>Midas</b> checks each rated 3 or more against its rules. Approved ones go first.</div></div>
-      <div class="step"><div class="when">3 · IF CASH IS SHORT</div><div class="what">For a 4 or 5, Midas may sell part of a winning bet Dionysus named, just enough to pay for it.</div></div>
-      <div class="step"><div class="when">4 · EACH NIGHT</div><div class="what"><i>Dionysus</i> reads how it went, writes lessons, and may change one of Midas's settings for the next day.</div></div>
+      <div class="step"><div class="when">1 · EVERY 30 MINUTES</div><div class="what"><i>Dionysus</i> reads Midas's live book and its risk numbers and writes a desk note.</div></div>
+      <div class="step"><div class="when">2 · EACH EVENING</div><div class="what">He writes his diary as risk officer and picks up to 3 trades. They are scored, never traded.</div></div>
+      <div class="step"><div class="when">3 · EACH NIGHT</div><div class="what">Everything goes into his memory. He writes lessons that are read back to him next time.</div></div>
+      <div class="step"><div class="when">4 · NEXT (PHASE 4)</div><div class="what">Reduce-only risk flags that <b>Midas</b> checks itself, logged only for the first 2 weeks.</div></div>
     </div></div>
   </section>
 
@@ -1383,8 +1558,101 @@ window.Booth = (function () {
 (function () {
   "use strict";
   var API = window.OPTBOT_API || "", DESK = window.MIDAS_DESK || API + """ + json.dumps(DESK_URL) + r""";
-  var desk = null, snap = null;
+  var desk = null, snap = null, beat = null;
   function $(id) { return document.getElementById(id); }
+  var SVG = "http://www.w3.org/2000/svg";
+  function sv(name, attrs, parent) { var e = document.createElementNS(SVG, name); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  var TASKS = { desk: "desk notes", diary: "diary", picks: "picks", reflect: "lessons", propose: "proposals",
+    tune: "settings changes", second_look: "second looks", risk: "risk reviews", chat: "chat" };
+  function hm(d) { return d.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }); }
+
+  function speedChart(box, calls) {
+    clear(box);
+    var pts = calls.filter(function (c) { return c.tps; });
+    if (pts.length < 2) { el("p", "empty", box, pts.length ? "One call so far; the chart starts at two." : "No model calls recorded yet."); return; }
+    var W = 520, H = 200, L = 44, R = 74, T = 10, B = 24, pw = W - L - R, ph = H - T - B;
+    var vals = pts.map(function (c) { return c.tps; }), top = Math.max.apply(null, vals);
+    var step = top > 80 ? 20 : top > 40 ? 10 : 5, hi = Math.ceil(top / step) * step || step;
+    var x = function (i) { return L + pw * (pts.length < 2 ? 0.5 : i / (pts.length - 1)); }, y = function (v) { return T + ph * (1 - v / hi); };
+    var svg = sv("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Tokens a second for each of his recent model calls" }, box);
+    for (var t = 0; t <= hi; t += step) { sv("line", { "class": t === 0 ? "zero" : "gridline", x1: L, x2: L + pw, y1: y(t), y2: y(t) }, svg);
+      sv("text", { "class": "tick", x: L - 6, y: y(t) + 4, "text-anchor": "end" }, svg).textContent = t; }
+    var sorted = vals.slice().sort(function (a, b) { return a - b; }), med = sorted[Math.floor(sorted.length / 2)];
+    sv("line", { x1: L, x2: L + pw, y1: y(med), y2: y(med), stroke: "var(--gold)", "stroke-width": 1.5, "stroke-dasharray": "5 4" }, svg);
+    sv("text", { "class": "valtext", x: L + pw + 6, y: y(med) + 5 }, svg).textContent = "median " + med.toFixed(0);
+    var d = ""; pts.forEach(function (c, i) { d += (i ? "L" : "M") + x(i).toFixed(1) + "," + y(c.tps).toFixed(1); });
+    sv("path", { d: d, fill: "none", stroke: "var(--buy)", "stroke-width": 1.5, "stroke-opacity": 0.45 }, svg);
+    pts.forEach(function (c, i) {
+      var g = sv("g", {}, svg);
+      sv("circle", { cx: x(i), cy: y(c.tps), r: 10, fill: "transparent" }, g);   // a bigger hover target than the dot
+      sv("circle", { cx: x(i), cy: y(c.tps), r: 4, fill: "var(--buy)", stroke: "var(--panel)", "stroke-width": 2 }, g);
+      sv("title", {}, g).textContent = new Date(c.at).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) +
+        " ET  " + (TASKS[c.task] || c.task) + "  " + c.tps + " tokens/s, " + (c.tokens || "?") + " tokens in " + (c.seconds || "?") + "s";
+    });
+    var f = new Date(pts[0].at), l = new Date(pts[pts.length - 1].at);
+    sv("text", { "class": "tick", x: L, y: H - 5 }, svg).textContent = f.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " " + hm(f);
+    sv("text", { "class": "tick", x: L + pw, y: H - 5, "text-anchor": "end" }, svg).textContent = l.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " " + hm(l);
+  }
+
+  function tasksChart(box, calls) {
+    clear(box);
+    if (!calls.length) { el("p", "empty", box, "No model calls recorded yet."); return; }
+    var by = {}; calls.forEach(function (c) { var k = TASKS[c.task] || c.task || "other"; by[k] = by[k] || { n: 0, s: 0 }; by[k].n++; by[k].s += c.seconds || 0; });
+    var rows = Object.keys(by).map(function (k) { return { k: k, n: by[k].n, s: by[k].s }; }).sort(function (a, b) { return b.n - a.n; });
+    var RH = 24, W = 520, L = 120, R = 120, T = 4, H = T + RH * rows.length + 4, pw = W - L - R, top = rows[0].n;
+    var svg = sv("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "How many model calls went to each task" }, box);
+    rows.forEach(function (r, i) {
+      var cy = T + RH * i + RH / 2, w = Math.max(2, pw * r.n / top);
+      sv("text", { "class": "symtext", x: L - 8, y: cy + 5, "text-anchor": "end" }, svg).textContent = r.k;
+      var g = sv("g", {}, svg);
+      sv("rect", { x: L, y: cy - RH / 2, width: pw + R, height: RH, fill: "transparent" }, g);
+      sv("rect", { x: L, y: cy - 8, width: w.toFixed(1), height: 16, rx: 2, fill: "var(--buy)" }, g);
+      sv("text", { "class": "valtext", x: L + w + 6, y: cy + 5 }, svg).textContent = r.n + (r.n === 1 ? " call" : " calls") + " · " + Math.round(r.s / 60) + " min";
+      sv("title", {}, g).textContent = r.k + ": " + r.n + " calls, " + Math.round(r.s) + " seconds of model time";
+    });
+  }
+
+  function beatsChart(box, beats) {
+    clear(box);
+    var now = Date.now(), slot = 30 * 60000, n = 48, filled = 0, times = (beats || []).map(function (b) { return new Date(b).getTime(); });
+    if (!times.length) { el("p", "empty", box, "No check-ins recorded since Midas last restarted."); $("beats-sub").textContent = ""; return; }
+    var W = 520, H = 46, L = 4, R = 4, cw = (W - L - R) / n;
+    var svg = sv("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Half-hours in the last day when the Mac mini checked in" }, box);
+    for (var i = 0; i < n; i++) {
+      var end = now - (n - 1 - i) * slot, start = end - slot;
+      var hit = times.some(function (t) { return t > start && t <= end; }); if (hit) filled++;
+      var g = sv("g", {}, svg);
+      sv("rect", { x: (L + i * cw + 1).toFixed(1), y: 4, width: (cw - 2).toFixed(1), height: 24, rx: 2,
+        fill: hit ? "var(--buy)" : "transparent", stroke: hit ? "none" : "var(--frame)", "stroke-width": 1.5 }, g);
+      sv("title", {}, g).textContent = hm(new Date(start)) + "–" + hm(new Date(end)) + " ET: " + (hit ? "checked in" : "no check-in");
+    }
+    sv("text", { "class": "tick", x: L, y: H - 2 }, svg).textContent = "24h ago";
+    sv("text", { "class": "tick", x: W - R, y: H - 2, "text-anchor": "end" }, svg).textContent = "now";
+    $("beats-sub").textContent = filled + " of 48 half-hours · last " + hm(new Date(Math.max.apply(null, times))) + " ET";
+  }
+
+  function renderEngine() {
+    var b = beat || {}, m = b.model_info || {}, mc = b.machine || {}, calls = b.calls || [], st = (snap && snap.dionysus) || {};
+    set("e-model", m.name || b.model || "–"); set("e-model-s", [m.family, m.format].filter(Boolean).join(" · ") + (m.digest ? " · build " + m.digest : ""));
+    set("e-size", m.parameters || "–");
+    set("e-size-s", ["parameters", m.quantization, m.size_gb ? m.size_gb + " GB on disk" : ""].filter(Boolean).join(" · "));
+    set("e-mach", mc.chip || "–"); set("e-mach-s", [mc.ram_gb ? mc.ram_gb + " GB memory" : "", mc.os].filter(Boolean).join(" · "));
+    var tps = calls.map(function (c) { return c.tps; }).filter(Boolean).sort(function (a, b) { return a - b; });
+    set("e-speed", tps.length ? Math.round(tps[Math.floor(tps.length / 2)]) + " tokens/s" : "–");
+    set("e-speed-s", tps.length ? "median of his last " + tps.length + " calls" + (m.loaded ? " · model in memory" + (m.memory_gb ? " (" + m.memory_gb + " GB)" : "") : " · model asleep, loads on the next call") : "no calls yet");
+    set("e-beat", st.last_seen ? ago(st.age_seconds || 0) : "never", st.quiet ? "kv sm dn" : "kv sm");
+    set("e-beat-s", st.quiet ? "quiet: the Mac mini may be off or asleep" : "checks in every 30 minutes");
+    speedChart($("chart-speed"), calls); tasksChart($("chart-tasks"), calls); beatsChart($("chart-beats"), st.beats);
+    var f = clear($("e-facts")), mem = b.memory || {}, r2 = mem.run2 || {}, ct = mem.contest || {};
+    function kv(k, v) { el("dt", "", f, k); el("dd", "", f, v); }
+    kv("MEMORY", "Run 2: " + (r2.facts || 0) + " days of facts, " + (r2.picks || 0) + " picks, " + (r2.notes || 0) + " notes, " + (r2.calls || 0) + " model calls. Contest (kept, never counted): " +
+      (ct.facts || 0) + " days, " + (ct.picks || 0) + " picks, " + (ct.notes || 0) + " notes.");
+    if (m.context) kv("CONTEXT", "He is given " + Number(m.context_used || 8192).toLocaleString("en-US") + " tokens per call (about 6,000 words); the model can take up to " +
+      Number(m.context).toLocaleString("en-US") + ".");
+    if (mc.ollama) kv("RUNS ON", "Ollama " + mc.ollama + ", on the Mac mini itself: no cloud service, no cost.");
+    if (b.schedule) kv("SCHEDULE", "Desk " + b.schedule.desk + ". Nightly run " + b.schedule.nightly + ".");
+    if (b.last_model_call) kv("LAST MODEL CALL", ago((Date.now() - new Date(b.last_model_call).getTime()) / 1000));
+  }
   function el(tag, cls, parent, text) {
     var e = document.createElement(tag); if (cls) e.className = cls;
     if (text != null) e.textContent = String(text); if (parent) parent.appendChild(e); return e; }
@@ -1632,7 +1900,7 @@ window.Booth = (function () {
       dot.className = fresh ? "dot live" : "dot stale"; text.textContent = fresh ? "AT THE DESK" : "DESK QUIET"; }
     else { dot.className = "dot"; text.textContent = "MARKET CLOSED"; }
   }
-  function render() { renderTiles(); renderToday(); renderBooth(); renderNotes(); renderRecord(); renderRules(); renderJournal(); status();
+  function render() { renderTiles(); renderToday(); renderBooth(); renderEngine(); renderNotes(); renderRecord(); renderRules(); renderJournal(); status();
     if (desk && desk.updated) $("foot").textContent = "Dionysus runs on " + (desk.model || "a local model") +
       " on the team's Mac mini; every figure in his notes is checked against Midas's records. Updated " +
       ago((Date.now() - new Date(desk.updated).getTime()) / 1000) + "; this page checks every minute."; }
@@ -1641,7 +1909,9 @@ window.Booth = (function () {
       .then(function (d) { desk = d; }).catch(function () {});
     var b = fetch(API + "/api/state", { cache: "no-store" }).then(function (r) { return r.json(); })
       .then(function (s) { snap = s; }).catch(function () {});
-    Promise.all([a, b]).then(render);
+    var c = fetch(API + "/api/dionysus/heartbeat", { cache: "no-store" }).then(function (r) { if (!r.ok) throw r; return r.json(); })
+      .then(function (h) { beat = h; }).catch(function () {});
+    Promise.all([a, b, c]).then(render);
   }
   function clock() { try { $("clock").textContent = new Date().toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false }) + " ET"; } catch (e) {} }
   poll(); clock(); setInterval(poll, 60000); setInterval(boothTick, REDUCE ? 30000 : 120); boothTick(); setInterval(function () { clock(); if (desk) status(); }, 1000);

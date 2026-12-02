@@ -98,6 +98,10 @@ EARNINGS_URL = _env(
     "EARNINGS_URL",
     "https://raw.githubusercontent.com/jones-benjam/alpaca-options-bot/main/data/earnings.json",
 )
+MACRO_URL = _env(   # Fed, CPI and jobs-report dates, shown on the dashboard
+    "MACRO_URL",
+    "https://raw.githubusercontent.com/jones-benjam/alpaca-options-bot/main/data/macro_calendar.json",
+)
 EARNINGS_BLACKOUT_DAYS = 5       # no new bet this many calendar days before
 HOLD_THROUGH_EARNINGS = _env("HOLD_THROUGH_EARNINGS", False, bool)
 
