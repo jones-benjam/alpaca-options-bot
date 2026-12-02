@@ -47,3 +47,18 @@ jobs:
         run: |
           python3 events.py selftest
           python3 watchdog.py selftest
+
+  # The web pages' JavaScript, checked with Node. Kept apart from the job above, whose
+  # slim Python containers have no Node; here it is required, so it cannot skip quietly.
+  page-scripts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Every page's scripts parse, and the race scene is in place
+        env:
+          REQUIRE_NODE: "1"
+        run: |
+          node --version
+          python3 -c "import sim_test; sim_test.test_page_scripts()"

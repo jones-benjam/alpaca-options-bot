@@ -1006,7 +1006,9 @@ def test_page_scripts():
                 r = subprocess.run([node, "--check", str(f)], capture_output=True, text=True)
                 assert r.returncode == 0, f"{name} script {i} does not parse:\n{r.stderr[:600]}"
     if not node:
-        print("   (node not installed here: syntax not checked; CI checks it)")
+        import os as _os
+        assert not _os.environ.get("REQUIRE_NODE"), "REQUIRE_NODE is set but node is not installed"
+        print("   (node not installed here: syntax not checked; the page-scripts CI job checks it)")
     page = live.PAGE
     for piece in ('id="ghost"', 'id="hero-tag"', 'id="cameo"', "function scene(", "function nextSign(",
                   "function watchHurdles(", "scene(s, played.length", "prefers-reduced-motion"):
