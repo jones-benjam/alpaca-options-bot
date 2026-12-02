@@ -260,6 +260,18 @@ value. The limits it must stay inside are in [POLICY.md](POLICY.md).
   (`memory/log/`).
 - **Effect on trading:** None.
 
+### Tue Dec 1, 2026, 11:45 pm: A research overview for reviewers, and a tidier repository (no rule change)
+
+- **What:** A new page, `/about`, linked from every dashboard page. It covers
+  the research questions, the system design (with a diagram), the
+  experimental design and evidence gates, the risk controls, the model's role
+  and safeguards, the contest post-mortem with its measurements,
+  reproducibility, and the limitations. It links into the code and shows live
+  status. The README and roadmap now describe what is actually running, and
+  the 18 merged work branches on GitHub were removed.
+- **Why:** The project is shared with a professor for review.
+- **Effect on trading:** None.
+
 ## Daily record
 
 Written automatically after each close once Run 2 is trading.

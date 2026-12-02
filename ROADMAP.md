@@ -27,9 +27,10 @@ at the monthly review, with out-of-sample evidence ([POLICY.md](POLICY.md)).
 - "Independent bets" on the dashboard (needs pairwise correlations).
 
 **Phase 1b: operations (error 7)**
-- Tests on every PR (GitHub Actions); branch protection, with your OK.
-- A daily watchdog that opens a GitHub issue if Fly is down or stale, the Mac
-  mini is quiet, the live code is not `main`, or a setting changed unlogged.
+- Done Dec 1: tests on every PR (Python 3.9 and 3.12), and a watchdog every
+  30 minutes that opens a GitHub issue if Midas is down or stale, the Mac mini
+  is quiet, or a brake fires. Still open: branch protection (with your OK),
+  and alerting when the live code is not `main` or a setting changed unlogged.
 - The live git commit shown in `/api/state`; state changes logged once.
 - `memory/config_changes.csv`: every setting that differs from the last run.
 
@@ -37,7 +38,8 @@ at the monthly review, with out-of-sample evidence ([POLICY.md](POLICY.md)).
 - 45-day debit spreads (buy at the money, sell 0.25 delta) as one multi-leg
   order and one trade. The account is approved for level 3. Exits: 60% of
   max value, -50% stop, 21 days left, the signal turning.
-- `data/earnings.json` and `data/macro_calendar.json`, updated weekly.
+- Done Dec 1: `data/earnings.json` (weekly, Alpha Vantage) and
+  `data/macro_calendar.json` (official Fed, CPI and jobs dates).
 
 **Phase 3: the lab (error 1)**
 - Strategy interface; momentum ported as the control.
@@ -56,7 +58,7 @@ at the monthly review, with out-of-sample evidence ([POLICY.md](POLICY.md)).
   cut a position by up to 50% a day. Nothing he outputs can add risk.
 - He covers what the caps cannot measure: events, linked stories, bad data.
   Every flag cites a fact Midas re-checks.
-- Log-only for 2 weeks, then live with a person's veto. Scored monthly by
+- Log-only for 2 weeks, then applied automatically; a person can still veto. Scored monthly by
   what the blocked trades or trimmed positions would have made.
 - Picks recorded and scored only, until 400+ beat the rules at p < 0.05.
 - Sentiment scores and a weekly letter, every number checked.

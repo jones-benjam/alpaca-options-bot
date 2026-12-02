@@ -7,8 +7,14 @@ here can reach a live account.
 
 **Live dashboard: [msbc5220-optbot.fly.dev](https://msbc5220-optbot.fly.dev)**, served
 by the bot itself on Fly.io. Dionysus's desk is at
-[/dionysus](https://msbc5220-optbot.fly.dev/dionysus), and the raw data at
-[/api/state](https://msbc5220-optbot.fly.dev/api/state). A copy on GitHub Pages,
+[/dionysus](https://msbc5220-optbot.fly.dev/dionysus), his memory at
+[/dionysus/memory](https://msbc5220-optbot.fly.dev/dionysus/memory), and the raw data at
+[/api/state](https://msbc5220-optbot.fly.dev/api/state).
+
+**Reviewing this project?** Start with the
+[research overview](https://msbc5220-optbot.fly.dev/about): the research
+questions, system design, experimental design, risk controls, the contest
+post-mortem, reproducibility and limitations, with links into the code. A copy on GitHub Pages,
 [jones-benjam.github.io/alpaca-options-bot](https://jones-benjam.github.io/alpaca-options-bot/),
 reads the same live data and adds the daily report.
 
@@ -20,7 +26,7 @@ reads the same live data and adds the daily report.
 | Account | $50k sleeve of a shared $100k paper account | A new paper account, the bot's alone, sized off the whole account value |
 | Goal | Beat SPY in three weeks | Find out whether any strategy has a real out-of-sample edge, at a survivable size |
 | Dionysus | Suggested picks, could tune settings | Risk desk: may recommend reducing risk, never increasing it |
-| Result | Account -38.5% vs SPY +0.5% at the halt | Not started |
+| Result | Account -38.5% vs SPY +0.5% at the halt | Running since Dec 2, 2026 |
 | Where | [contest_2026/](contest_2026/) and git tag `contest-final` | Everything else in this repo |
 
 **The line:** the contest ended on **Tue Dec 1, 2026 at 3:00 pm ET**, when
@@ -31,24 +37,28 @@ Run 2, and Run 2's numbers start from zero on the new account.
 
 ## Status
 
-**Ready to start Run 2 (Phase 0), not yet deployed.** The contest's features
-are off, and Midas checks exposure, premium, a stress test and concentration
-before every entry, inside the limits in [POLICY.md](POLICY.md). The
+**Run 2 is live** (Phases 0 and 1). The contest's features are off. Midas
+checks exposure, premium, a stress test and concentration before every
+entry, inside the limits in [POLICY.md](POLICY.md), with drawdown brakes and
+a 3 pm trim. Dionysus writes as Midas's risk officer: his notes and picks
+are recorded and scored, and he has no say over trades yet. The
 strategy in plain English is at the top of [STRATEGY_LOG.md](STRATEGY_LOG.md);
 what comes next is in [ROADMAP.md](ROADMAP.md). Why each choice was made:
 [research/contest_review/](research/contest_review/).
 
-Still paused until the go-ahead:
-- Fly.io: `msbc5220-optbot` is scaled to zero machines. Its secrets hold only
-  the new account's keys and `DIONYSUS_TOKEN` (staged).
-- GitHub Actions: the "Daily journal" workflow is disabled.
-- Mac mini: Dionysus's scheduled jobs are unloaded.
+What runs, and where:
+- **Fly.io:** one machine runs Midas and serves the dashboard. Its secrets
+  hold only the paper keys and `DIONYSUS_TOKEN`.
+- **GitHub Actions:** `Daily journal` (after each close), `Tests` (every pull
+  request and push to main, Python 3.9 and 3.12) and `Watchdog` (every 30
+  minutes: opens a `watchdog` issue if Midas or the Mac mini needs a person).
+- **Mac mini:** Dionysus's desk notes every 30 minutes, his nightly run, the
+  daily option archive, and the weekly earnings calendar.
 
 ### Weekly checklist (a person)
-- Add upcoming earnings dates to `EARNINGS_EXIT_BY` in `config.py` (from each
-  company's own notice) before any 45-day bet could be open through them.
+- Read any open `watchdog` issue.
 - Check the dashboard's risk numbers and the log for `x_risk_` and `POLICY:` lines.
-- Review Dionysus's flags once his risk-officer role is live.
+- Glance at `data/earnings.json` (refreshed weekly) for the next reports.
 
 ## Layout
 
@@ -63,6 +73,8 @@ Still paused until the go-ahead:
 | `memory.py`, `memory/` | Midas's trade table and review (written by GitHub's daily job), and `memory/log/`, Dionysus's committed audit trail |
 | `live.py`, `dashboard.py`, `docs/` | The live dashboard, Dionysus's inbox (`/api/dionysus`) and the GitHub Pages report |
 | `archive.py`, `archive/` | Daily option-chain snapshots, kept as research data for both runs |
+| `events.py`, `data/` | Earnings (weekly, Alpha Vantage) and Fed/CPI/jobs calendars |
+| `watchdog.py`, `.github/workflows/` | Health checks that open and close a GitHub issue; the test, journal and watchdog jobs |
 | `backtest_signal.py`, `measure_option_cost.py` | Research tools |
 | `research/contest_review/` | The measurements behind Run 2's design, one script per finding |
 | `sim_test.py` | Offline tests with a fake broker |
@@ -92,6 +104,8 @@ Still paused until the go-ahead:
 python3 sim_test.py                      # offline tests with a fake broker, no keys
 python3 trader.py selftest               # Dionysus's plumbing, with a stand-in model
 python3 dionysus_memory.py selftest      # his memory, offline
+python3 events.py selftest               # calendars, offline
+python3 watchdog.py selftest             # the watchdog's checks and issue handling, offline
 python3 check_options.py                 # confirm the account can trade options
 python3 bot.py run --dry-run --once      # show what it would do, send nothing
 python3 bot.py status                    # P&L, positions, recent trades
@@ -129,4 +143,6 @@ account.
   cap blocks almost every same-day bet.
 - Single options on high-priced stocks (AMD, AVGO) cost more than one bet's
   1.5% budget, so they are skipped until debit spreads arrive (Phase 2).
-- Earnings dates are entered by hand (weekly checklist).
+- Earnings dates come from Alpha Vantage's free calendar, which lists a
+  report only once the company has scheduled it; `config.py` keeps a
+  hand-entered fallback, and the earlier date wins.
