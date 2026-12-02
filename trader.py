@@ -233,6 +233,15 @@ def section(path, heading):
     return m.group(1).strip() if m else ""
 
 
+def events_ahead(day, days=10):
+    """Earnings reports and Fed/CPI/jobs releases coming up (events.py)."""
+    try:
+        import events
+        return events.upcoming_text(day, days)
+    except Exception:
+        return ""
+
+
 def run_start():
     try:
         import config as C
@@ -278,6 +287,9 @@ def facts(day=None):
     flags = section(REVIEW, "Things to look at first")
     if flags:
         out.append("THE RISK DESK'S WARNINGS:\n" + flags)
+    ahead = events_ahead(dt.date.fromisoformat(day))
+    if ahead:
+        out.append("EVENTS IN THE NEXT 10 DAYS: " + ahead)
     signals = [c for c in read_csv(CANDIDATES) if c["date"] == day]
     if signals:
         out.append("TODAY'S SIGNALS (what the rules would consider next): " + "; ".join(
@@ -752,6 +764,9 @@ def live_facts(snap):
             f"closest limit: {r.get('closest_limit')}, {r.get('closest_used_pct')}% used; "
             f"down {pct_text(r.get('drawdown_pct') or 0)} from its high; "
             f"brake: {r.get('brake_text') or 'none'}.")
+    ahead = events_ahead(dt.date.today())
+    if ahead:
+        out.append("EVENTS IN THE NEXT 10 DAYS: " + ahead)
     sig = snap.get("signals") or []
     if sig:
         out.append("SIGNALS NOW: " + ", ".join(f"{g['symbol']} {g['kind']} {g['strength_pct']}%" for g in sig) + ".")

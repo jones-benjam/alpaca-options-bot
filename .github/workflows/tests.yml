@@ -1,0 +1,49 @@
+# Runs every offline test on each pull request and each push to main, so a
+# failing test can't reach main unnoticed (contest error 7). Needs no keys: the
+# tests use a fake broker and a stand-in model, and never contact Alpaca.
+#
+# Two Python versions: 3.9 is what the Mac mini runs, 3.12 is Midas's image.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    # The official Python images, because GitHub's runners no longer ship 3.9.
+    container: python:${{ matrix.python }}-slim
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the one dependency (time zones)
+        run: pip install --quiet tzdata
+
+      - name: Midas's simulation
+        run: python3 sim_test.py
+
+      - name: Dionysus's self-test (stand-in model, no Ollama)
+        run: python3 trader.py selftest
+
+      - name: Dionysus's memory self-test
+        run: python3 dionysus_memory.py selftest
+
+      - name: Events and watchdog self-tests
+        run: |
+          python3 events.py selftest
+          python3 watchdog.py selftest

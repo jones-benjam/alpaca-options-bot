@@ -91,7 +91,13 @@ FLIP_CHECK_FROM = "15:30"   # trend-flip exits are judged near the close
 #   AVGO: reports Wed 2026-12-09 after the close (Broadcom investor relations).
 #   The other names report in late January 2027; add their dates once announced,
 #   before any 45-day bet could still be open on them (the weekly checklist).
-EARNINGS_EXIT_BY = {"AVGO": "2026-12-09"}
+EARNINGS_EXIT_BY = {"AVGO": "2026-12-09"}   # hand-entered; the fallback
+# Earnings dates refreshed weekly by the Mac mini from Alpha Vantage (events.py).
+# Midas reads them once a day and uses the EARLIER of the two dates for a stock.
+EARNINGS_URL = _env(
+    "EARNINGS_URL",
+    "https://raw.githubusercontent.com/jones-benjam/alpaca-options-bot/main/data/earnings.json",
+)
 EARNINGS_BLACKOUT_DAYS = 5       # no new bet this many calendar days before
 HOLD_THROUGH_EARNINGS = _env("HOLD_THROUGH_EARNINGS", False, bool)
 

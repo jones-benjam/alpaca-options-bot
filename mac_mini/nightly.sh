@@ -8,7 +8,7 @@
 #   3. Have Dionysus write his diary, picks and notes.
 #   4. Load all of it into his database (memory/dionysus.db), back it up, and
 #      send his latest outputs to the Fly app's inbox.
-#   5. Commit only this Mac's own files: memory/log/ (the audit trail) and archive/.
+#   5. Commit only this Mac's own files: memory/log/ (the audit trail), archive/ and data/earnings.json.
 set -e
 cd "$(dirname "$0")/.."
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
@@ -35,6 +35,7 @@ git pull --rebase -q origin main
 
 if [ -f .env ]; then
   python3 archive.py --late || echo "market archive failed; carrying on"   # only if the desk run missed the day
+  python3 events.py weekly  || echo "earnings dates not refreshed; carrying on"   # Alpha Vantage, once a week
 fi
 
 if python3 trader.py check; then
@@ -49,7 +50,7 @@ python3 dionysus_memory.py export || echo "memory export failed; carrying on"
 python3 dionysus_memory.py backup || echo "memory backup failed; carrying on"
 python3 dionysus_memory.py push desk heartbeat || echo "could not reach the inbox; the desk run retries"
 
-git add memory/log archive
+git add memory/log archive data/earnings.json 2>/dev/null || git add memory/log archive
 if git diff --cached --quiet; then
   echo "Nothing new to save."
   exit 0

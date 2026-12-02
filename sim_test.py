@@ -873,6 +873,28 @@ def use(settings):
     return saved
 
 
+def test_earnings_calendar():
+    """Midas uses the earlier of config's and the weekly calendar's earnings date."""
+    import json
+
+    today = dt.date(2026, 12, 2)
+    text = json.dumps({"dates": {"AVGO": {"exit_by": "2026-12-08"}, "NVDA": {"exit_by": "2026-12-05"},
+                                 "XOM": {"exit_by": "2026-12-05"}, "TSLA": {"exit_by": "soon"},
+                                 "AAPL": {"exit_by": "2028-01-01"}}})
+    got = bot.parse_earnings_file(text, today)
+    assert got == {"AVGO": "2026-12-08", "NVDA": "2026-12-05"}, "only our stocks, real and plausible dates"
+    assert bot.parse_earnings_file("not json", today) == {} and bot.parse_earnings_file("", today) == {}
+    saved = dict(bot.EARNINGS_LIVE)
+    bot.EARNINGS_LIVE.clear(); bot.EARNINGS_LIVE.update(got)
+    try:
+        assert bot.earnings_exit_by("AVGO") == "2026-12-08", "the earlier date wins (config says Dec 9)"
+        assert bot.earnings_days("NVDA", today) == 3, "a stock config doesn't know about is guarded too"
+        assert bot.earnings_days("AMD", today) is None
+    finally:
+        bot.EARNINGS_LIVE.clear(); bot.EARNINGS_LIVE.update(saved)
+    print("\n--- earnings calendar: earliest date wins, bad entries dropped ---")
+
+
 def main():
     import copy
     defaults = {k: copy.deepcopy(getattr(C, k)) for k in dir(C) if k.isupper()}
@@ -885,6 +907,8 @@ def main():
 
 def run2_tests():
     bot.fetch_ai_picks = bot.fetch_free_up = bot.fetch_dials = lambda: ""
+    bot.fetch_earnings_file = lambda: ""
+    test_earnings_calendar()
     test_run2_defaults_inert()
     test_policy()
     test_risk_engine()
@@ -1176,6 +1200,7 @@ def test_run2_entries():
 def contest_tests():
     C.CORE_MIN_STRENGTH = 0.0  # let the slow synthetic names qualify as replacements
     bot.fetch_ai_picks = bot.fetch_free_up = bot.fetch_dials = lambda: ""  # no network: nothing from Dionysus unless a test supplies it
+    bot.fetch_earnings_file = lambda: ""   # no network: config's earnings dates only
     test_default_sizing()
     C.LOCK_ENABLED = True   # off in live trading; its logic stays tested
     test_lead_lock()
