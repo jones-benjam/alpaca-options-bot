@@ -561,6 +561,52 @@ def heartbeat(con=None):
     return beat
 
 
+SNAPSHOT_TABLES = {   # table -> (query for the latest rows, {column: max characters shown})
+    "notes": ("SELECT day, run, author, kind, text FROM notes ORDER BY day DESC, id DESC LIMIT ?", {"text": 500}),
+    "picks": ("SELECT day, run, name, symbol, direction, conviction, horizon, why FROM picks WHERE symbol != '' "
+              "ORDER BY day DESC, name LIMIT ?", {"why": 240}),
+    "flags": ("SELECT day, run, type, severity, claim, metric, value, midas_value, action, target, status, reason "
+              "FROM flags ORDER BY day DESC LIMIT ?", {"claim": 240, "reason": 240}),
+    "outcomes": ("SELECT day, run, ref, horizon, value, note FROM outcomes ORDER BY day DESC, ref LIMIT ?", {"note": 120}),
+    "facts": ("SELECT day, run, kind, body FROM facts ORDER BY day DESC, kind LIMIT ?", {"body": 400}),
+    "calls": ("SELECT at, run, task, model, substr(digest, 1, 12) AS digest, prompt_hash, temperature, seconds, "
+              "tokens, reply FROM calls ORDER BY at DESC LIMIT ?", {"reply": 400}),
+}
+SNAPSHOT_MAX = 480 * 1024     # the Fly inbox takes up to 512 KB
+
+
+def memory_snapshot(con, rows=120):
+    """A read-only look into his database for the /dionysus/memory page: counts, the
+    latest rows of each table (long text cut short) and what recall gives him today.
+    Everything in it is already in the public audit log; the database stays here."""
+    while True:
+        tables, columns = {}, {}
+        for table, (query, cut) in SNAPSHOT_TABLES.items():
+            cur = con.execute(query, (rows,))
+            columns[table] = [d[0] for d in cur.description]
+            out = []
+            for r in cur.fetchall():
+                row = {}
+                for k in columns[table]:
+                    v = r[k]
+                    if isinstance(v, float):
+                        v = round(v, 4)
+                    elif isinstance(v, str) and k in cut and len(v) > cut[k]:
+                        v = v[:cut[k]] + "…"
+                    row[k] = v
+                out.append(row)
+            tables[table] = out
+        try:
+            recalled = recall_text(recall(con))
+        except Exception:
+            recalled = ""
+        snap = {"at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "stats": stats(con),
+                "tables": tables, "columns": columns, "recall": recalled, "rows_per_table": rows}
+        if len(json.dumps(snap)) <= SNAPSHOT_MAX or rows <= 10:
+            return snap
+        rows //= 2
+
+
 def stats(con):
     out = {}
     for table in ("facts", "calls", "picks", "flags", "outcomes", "notes"):
@@ -637,6 +683,11 @@ def selftest():
     else:
         os.environ["OLLAMA_URL"] = old_url
     assert beat["model_info"]["name"] and "memory" in beat and "machine" in beat, "a heartbeat works even if Ollama is down"
+    snap = memory_snapshot(con)
+    assert set(snap["tables"]) == set(SNAPSHOT_TABLES) and snap["stats"]["contest"]["notes"], "every table, with counts"
+    assert len(json.dumps(snap)) <= SNAPSHOT_MAX, "the snapshot fits the inbox"
+    assert all(len(r["reply"] or "") <= 401 for r in snap["tables"]["calls"]), "long replies are cut short"
+    assert snap["tables"]["notes"] and snap["tables"]["notes"][0]["day"] >= snap["tables"]["notes"][-1]["day"], "newest first"
     assert push("heartbeat", {}, url="http://127.0.0.1:9", token="x", timeout=2) is False, "an unreachable inbox is not fatal"
     print(f"MEMORY SELFTEST PASSED: contest loaded ({s}), recall looks back and stays short, "
           "search works, calls and flags stored once, export repeatable, backup and push safe")
@@ -672,6 +723,8 @@ def main(argv):
         for kind in args or ["heartbeat"]:
             if kind == "heartbeat":
                 ok &= push("heartbeat", heartbeat(con))
+            elif kind == "memory":
+                ok &= push("memory", memory_snapshot(con))
             else:
                 path = MEMORY / f"{kind}.json"
                 ok &= path.exists() and push(kind, json.loads(path.read_text()))

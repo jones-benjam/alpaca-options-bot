@@ -50,7 +50,7 @@ if [ $code != 2 ]; then                  # 2: market closed or bot unreachable, 
   [ $code = 0 ] || exit $code
 fi
 
-python3 dionysus_memory.py push desk heartbeat > /dev/null || echo "$(date '+%H:%M') could not reach the inbox"
+python3 dionysus_memory.py push desk heartbeat memory > /dev/null || echo "$(date '+%H:%M') could not reach the inbox"
 
 git add archive
 git diff --cached --quiet && exit 0

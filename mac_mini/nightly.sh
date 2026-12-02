@@ -48,7 +48,7 @@ fi
 python3 dionysus_memory.py ingest || echo "memory load failed; carrying on"
 python3 dionysus_memory.py export || echo "memory export failed; carrying on"
 python3 dionysus_memory.py backup || echo "memory backup failed; carrying on"
-python3 dionysus_memory.py push desk heartbeat || echo "could not reach the inbox; the desk run retries"
+python3 dionysus_memory.py push desk heartbeat memory || echo "could not reach the inbox; the desk run retries"
 
 git add memory/log archive data/earnings.json 2>/dev/null || git add memory/log archive
 if git diff --cached --quiet; then

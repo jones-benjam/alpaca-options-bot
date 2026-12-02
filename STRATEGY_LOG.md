@@ -246,6 +246,20 @@ value. The limits it must stay inside are in [POLICY.md](POLICY.md).
 - **Effect on trading:** None. Headlines are background only, and Midas's
   rules don't read them.
 
+### Tue Dec 1, 2026, 11:30 pm: A read-only window into Dionysus's memory (no rule change)
+
+- **What:** A new page, `/dionysus/memory`, linked from both dashboards. It
+  shows the newest rows of each table in his database (notes, picks, flags,
+  outcomes, facts, model calls), the row counts for Run 2 and the contest, and
+  what his memory recall gives him today. It has a search box and a run
+  filter. The Mac mini sends this read-only copy with each check-in. Long text
+  is cut short, the copy is kept under 480 KB, and the database itself never
+  leaves the Mac mini.
+- **Why:** To see what he knows and remembers without logging in to the Mac
+  mini. Everything shown is already in the public audit log
+  (`memory/log/`).
+- **Effect on trading:** None.
+
 ## Daily record
 
 Written automatically after each close once Run 2 is trading.
