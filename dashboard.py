@@ -318,10 +318,10 @@ def build():
 
     tiles = "".join([
         tile("Whole account", f"${last['account']:,.0f}", f"{arrow(acct)} {pct(acct)} since the start", "up" if acct >= 0 else "down"),
-        tile("SPY, the benchmark", pct(spy), "since the contest began"),
-        tile("Lead over SPY", f"{'+' if lead >= 0 else '−'}{abs(lead):.1f} pts",
-             f"{arrow(lead)} {'ahead of' if lead >= 0 else 'behind'} the professor", "up" if lead >= 0 else "down"),
-        tile("The bot's profit", dollars(last["profit"]), f"on a sleeve now worth ${last['sleeve']:,.0f}"),
+        tile("SPY, the benchmark", pct(spy), "since Run 2 began"),
+        tile("Vs SPY", f"{'+' if lead >= 0 else '−'}{abs(lead):.1f} pts",
+             f"{arrow(lead)} {'ahead of' if lead >= 0 else 'behind'} SPY, before adjusting for risk", "up" if lead >= 0 else "down"),
+        tile("The bot's profit", dollars(last["profit"]), f"on an account now worth ${last['sleeve']:,.0f}"),
         tile("Closed trades", f"{wins} of {len(closed)}", "made money"),
     ])
 
@@ -376,8 +376,9 @@ def build():
     page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Midas dashboard</title><style>{CSS}</style></head><body><main>
-<h1>Midas: how we stand against SPY</h1>
-<p class="sub">A class project on practice money. The goal is to finish ahead of a portfolio that simply holds SPY.
+<h1>Midas: the evidence so far</h1>
+<p class="sub">Run 2 is research on practice money: can a rules-based options bot beat SPY consistently, on a
+risk-adjusted basis, over months? Every trade is a data point toward the answer; a few weeks prove nothing either way.
 As of {esc(last['label'])}.</p>
 <div class="tiles">{tiles}</div>
 

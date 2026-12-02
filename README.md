@@ -18,13 +18,22 @@ post-mortem, reproducibility and limitations, with links into the code. A copy o
 [jones-benjam.github.io/alpaca-options-bot](https://jones-benjam.github.io/alpaca-options-bot/),
 reads the same live data and adds the daily report.
 
+## The question
+
+**Run 2 is research, not a contest.** Can a rules-based options bot, with an
+AI risk desk, beat the market (SPY) **consistently**? That means on a
+risk-adjusted basis, out of sample, over months rather than weeks. Every
+trade, shadow trade and risk flag is a data point toward the answer. Success
+is a trustworthy answer, whether it turns out to be yes or no. How the answer
+will be judged was written down before any results: [POLICY.md](POLICY.md).
+
 ## Two runs, one line
 
 | | Contest run | Run 2 |
 |---|---|---|
 | When | Nov 9 to Dec 1, 2026 | From Dec 2026, about six months |
 | Account | $50k sleeve of a shared $100k paper account | A new paper account, the bot's alone, sized off the whole account value |
-| Goal | Beat SPY in three weeks | Find out whether any strategy has a real out-of-sample edge, at a survivable size |
+| Goal | Beat SPY in three weeks | Find out whether a bot can beat SPY consistently, risk-adjusted, out of sample, at a survivable size, gathering about 1,000 data points |
 | Dionysus | Suggested picks, could tune settings | Risk desk: may recommend reducing risk, never increasing it |
 | Result | Account -38.5% vs SPY +0.5% at the halt | Running since Dec 2, 2026 |
 | Where | [contest_2026/](contest_2026/) and git tag `contest-final` | Everything else in this repo |

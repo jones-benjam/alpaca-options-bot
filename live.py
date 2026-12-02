@@ -132,7 +132,7 @@ def _daily_history(bot, today):
     if _daily["date"] == today:
         return _daily["rows"]
     try:
-        official = bot.api.official_closes()
+        official = bot.api.official_closes("1A")   # the whole run, not just the last month
         start = dt.date.fromisoformat(C.START_DATE)
         bars = bot.api.daily_bars(["SPY"], (start - dt.timedelta(days=10)).isoformat()).get("SPY", [])
         spy = {b["t"][:10]: b["c"] for b in bars}
@@ -271,6 +271,29 @@ def blotter(led, now):
         "by_ticker": group("und"), "by_engine": group("engine"), "by_reason": group("reason"),
     }
     return trades[::-1], stats
+
+
+def _evidence(rows, stats):
+    """How much evidence Run 2 has gathered toward its question (POLICY.md): trading days,
+    closed trades, and once there are EVIDENCE_MIN_DAYS days, Sharpe ratios and the
+    information ratio against SPY from official daily values."""
+    days = [r for r in rows if r.get("date") != "start"]
+    out = {"days": len(days), "closed_trades": int((stats or {}).get("trades_closed") or 0),
+           "target": C.EVIDENCE_TARGET, "min_days": C.EVIDENCE_MIN_DAYS}
+    if len(days) < C.EVIDENCE_MIN_DAYS:
+        return out
+    acct = [1 + r["account_pct"] / 100 for r in rows]
+    spy = [1 + r["spy_pct"] / 100 for r in rows]
+    a = [acct[i] / acct[i - 1] - 1 for i in range(1, len(acct))]
+    b = [spy[i] / spy[i - 1] - 1 for i in range(1, len(spy))]
+
+    def ratio(xs):
+        m = sum(xs) / len(xs)
+        sd = (sum((x - m) ** 2 for x in xs) / (len(xs) - 1)) ** 0.5
+        return round(m / sd * 252 ** 0.5, 2) if sd > 0 else None
+
+    out.update(sharpe=ratio(a), spy_sharpe=ratio(b), info_ratio=ratio([x - y for x, y in zip(a, b)]))
+    return out
 
 
 def _risk_status(bot):
@@ -419,6 +442,7 @@ def publish(bot, now, market_open, led, view, regime, quotes=None, min_gap=15):
             "signals": [{"symbol": s, "kind": k, "strength_pct": round(x * 100, 1)}
                         for x, s, k in bot.candidates(view, regime)[:6]],
             "daily": _daily_history(bot, today), "intraday": list(_intraday["points"]),
+            "evidence": _evidence(_daily["rows"], stats),
             "log": list(LOG_LINES)[-25:], "end_date": C.END_DATE,
             "ai": _ai_status(bot, led, now),
             "dionysus": dionysus_status(),
@@ -716,12 +740,12 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
 <section class="kpis" id="mon" aria-label="Summary">
   <div class="kpi"><div class="kl">ACCOUNT</div><div class="kv" id="k-acct">–</div><div class="ks" id="k-acct-s"></div></div>
   <div class="kpi"><div class="kl">TODAY</div><div class="kv" id="k-today">–</div><div class="ks" id="k-today-s"></div></div>
-  <div class="kpi"><div class="kl">LEAD OVER SPY</div><div class="kv" id="k-lead">–</div><div class="ks" id="k-lead-s"></div></div>
+  <div class="kpi"><div class="kl">VS SPY</div><div class="kv" id="k-lead">–</div><div class="ks" id="k-lead-s"></div></div>
   <div class="kpi"><div class="kl">BOT P&amp;L</div><div class="kv" id="k-pnl">–</div><div class="ks" id="k-pnl-s"></div></div>
   <div class="kpi"><div class="kl">REALIZED</div><div class="kv" id="k-real">–</div><div class="ks" id="k-real-s"></div></div>
   <div class="kpi"><div class="kl">UNREALIZED</div><div class="kv" id="k-unrl">–</div><div class="ks" id="k-unrl-s"></div></div>
   <div class="kpi"><div class="kl">WIN RATE</div><div class="kv" id="k-wr">–</div><div class="ks" id="k-wr-s"></div></div>
-  <div class="kpi"><div class="kl">MARKET MOOD</div><div class="kv" id="k-mood">–</div><div class="ks" id="k-mood-s"></div></div>
+  <div class="kpi"><div class="kl">EVIDENCE</div><div class="kv" id="k-mood">–</div><div class="ks" id="k-mood-s"></div></div>
 </section>
 
 <div class="row r3">
@@ -801,7 +825,7 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
 
 <section class="panel" id="log"><div class="ph">BOT LOG <span class="sub">newest first</span></div><div class="pb"><pre class="log" id="logtext">Waiting for data.</pre></div></section>
 <p class="foot" id="fallback" hidden>The live data can't be reached right now. The <a href="report.html">daily report</a> has the figures as of the last close.</p>
-<p class="foot" id="foot">Practice money on Alpaca. The goal is to finish ahead of a portfolio that holds SPY. Refreshes every 15 seconds; nothing on this page can place a trade.</p>
+<p class="foot" id="foot">Practice money on Alpaca. Run 2 is research: can a rules-based options bot beat SPY consistently, on a risk-adjusted basis, over months? Every trade is a data point toward the answer. Refreshes every 15 seconds; nothing on this page can place a trade.</p>
 </main>
 <!--CONFIG-->
 <script>
@@ -1000,15 +1024,18 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
     set("k-today", a.today_pct === null ? "–" : arrow(a.today_pct) + pct(a.today_pct, 2), cls(a.today_pct));
     set("k-today-s", "vs the last official close");
     set("k-lead", a.lead_pts === null ? "–" : (a.lead_pts >= 0 ? "+" : "−") + Math.abs(a.lead_pts).toFixed(1) + " PTS", cls(a.lead_pts));
-    set("k-lead-s", a.spy_return_pct === null ? "" : "SPY " + pct(a.spy_return_pct, 2) + " since the start");
-    set("k-pnl", signed(sl.profit), cls(sl.profit)); set("k-pnl-s", "sleeve " + money(sl.value) + " on " + money(sl.capital));
+    set("k-lead-s", a.spy_return_pct === null ? "" : "SPY " + pct(a.spy_return_pct, 2) + " since Run 2 began");
+    set("k-pnl", signed(sl.profit), cls(sl.profit)); set("k-pnl-s", "account " + money(sl.value) + " on " + money(sl.capital));
     set("k-real", signed(sl.realized || 0), cls(sl.realized)); set("k-real-s", (st.sales || 0) + " sales, " + (st.buys || 0) + " buys");
     set("k-unrl", signed(sl.unrealized || 0), cls(sl.unrealized)); set("k-unrl-s", s.positions.length + " open, " + money(sl.cash) + " cash");
     set("k-wr", st.win_rate === null || st.win_rate === undefined ? "–" : st.win_rate.toFixed(0) + "%");
     set("k-wr-s", "of sales; whole trades " + (st.trade_win_rate === null || st.trade_win_rate === undefined ? "–" : st.trade_win_rate.toFixed(0) + "%"));
     var moods = { bear: "FALLING", bull: "RISING", mixed: "MIXED" };
-    set("k-mood", (s.regime === "bear" ? "▼ " : s.regime === "bull" ? "▲ " : "") + (moods[s.regime] || (s.regime || "–").toUpperCase()), s.regime === "bear" ? "dn" : s.regime === "bull" ? "up" : "warn");
-    set("k-mood-s", s.regime === "bear" ? "buying the dip with calls" : s.regime === "bull" ? "buying calls" : "SPY and QQQ disagree");
+    var ev = s.evidence || {};
+    set("k-mood", (ev.closed_trades || 0) + " / " + (ev.target || 1000).toLocaleString("en-US"));
+    set("k-mood-s", (ev.days || 0) + " day" + (ev.days === 1 ? "" : "s") + " · " + (ev.sharpe == null
+      ? "Sharpe after " + (ev.min_days || 20) + " days"
+      : "Sharpe " + ev.sharpe + " vs SPY " + ev.spy_sharpe + " · IR " + ev.info_ratio));
     var played = (s.daily || []).filter(function (r) { return r.date !== "start"; });
     var lastDay = played.length ? played[played.length - 1].date : "";
     var asDay = s.as_of.slice(0, 10), wd = new Date(asDay + "T12:00:00").getDay();  // as_of is in market time
@@ -1019,7 +1046,6 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
     renderMarket(s.market || []); renderNews(s.news || [], s.events || []);
 
     var lk = s.lock, exposure = s.positions.reduce(function (t, p) { return t + (p.value || 0); }, 0);
-    var end = new Date(s.end_date + "T12:00:00"), daysLeft = Math.max(0, Math.round((end - new Date(s.as_of.slice(0, 10) + "T12:00:00")) / 864e5));
     var rk = s.risk || {};
     if (rk.net_pct !== undefined) {
       var lim = rk.limits || {}, pc = function (x) { return (x > 0 ? "+" : "") + x.toFixed(1) + "%"; };
@@ -1043,7 +1069,7 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
       var cushion = a.value - lk.floor, allowed = Math.max(0, lk.multiplier * cushion), used = allowed ? exposure / allowed * 100 : 100;
       facts($("risk"), [["FLOOR", money(lk.floor)], ["ACCOUNT", money(a.value)], ["CUSHION", signed(cushion), cls(cushion)],
         ["OPTIONS HELD", money(exposure)], ["ALLOWED", money(allowed)], ["ROOM FOR NEW", money(lk.room || 0), lk.room > 0 ? "" : "warn"],
-        ["CONTEST ENDS", end.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " · " + daysLeft + " days"]]);
+        ]);
       $("lock-fill").style.width = Math.min(100, used).toFixed(1) + "%"; $("lock-fill").style.background = used > 90 ? "var(--warn)" : "";
       $("lock-cap").textContent = used.toFixed(0) + "% of allowed";
     } else { facts($("risk"), [["LEAD LOCK", "off"], ["OPTIONS HELD", money(exposure)]]); }
@@ -1125,7 +1151,7 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
     renderBlotter();
 
     $("logtext").textContent = (s.log || []).slice().reverse().join("\n") || "Nothing yet.";
-    $("foot").textContent = "Data as of " + s.as_of_text + ". Practice money on Alpaca; the goal is to finish ahead of a portfolio that holds SPY. Contest ends " + s.end_date + ". Refreshes every 15 seconds; nothing on this page can place a trade.";
+    $("foot").textContent = "Data as of " + s.as_of_text + ". Practice money on Alpaca. Run 2 is research: can a rules-based options bot beat SPY consistently, on a risk-adjusted basis, over months? Every trade is a data point toward the answer. Refreshes every 15 seconds; nothing on this page can place a trade.";
     status();
   }
 
@@ -1332,10 +1358,10 @@ details[open] summary { margin-bottom:10px; }
 
   <section class="panel"><div class="pb"><details><summary>WHAT THE WORDS MEAN</summary><dl class="gloss">
     <dt>CALL / PUT</dt><dd>A call is a bet a stock rises; a put is a bet it falls. The most a bet can lose is what was paid for it.</dd>
-    <dt>CONVICTION</dt><dd>How sure Dionysus is, from 1 (a punt) to 5 (he would bet the desk). Midas ignores 1 and 2.</dd>
-    <dt>THREE-WEEK BET</dt><dd>Midas's main kind of trade: an option that expires in about three weeks. Dionysus's picks are always this kind.</dd>
-    <dt>SLEEVE</dt><dd>The $50,000 of the class account that Midas manages.</dd>
-    <dt>LEAD LOCK</dt><dd>A rule that protects the account's lead over SPY: when the lead is thin, Midas stops opening new bets.</dd>
+    <dt>CONVICTION</dt><dd>How sure Dionysus is about a practice pick, from 1 to 5. In Run 2 his picks are scored only; they never trade.</dd>
+    <dt>MAIN BET</dt><dd>Midas's main kind of trade: an option about 45 days from expiry, sold with 21 days left.</dd>
+    <dt>THE ACCOUNT</dt><dd>Run 2's $100,000 paper account, which Midas trades on its own.</dd>
+    <dt>BRAKE</dt><dd>Measured from the account's high: at -10% new bets are halved, at -15% they stop, at -25% Midas sells everything.</dd>
     <dt>RIGHT AFTER 1 DAY</dt><dd>A pick counts as right if the stock moved its way by the next day's close, whether or not it was traded.</dd>
   </dl></details></div></section>
   <p class="foot" id="foot">The page checks for news every minute; a new note can take up to 5 minutes to appear.</p>
@@ -2158,6 +2184,8 @@ ABOUT_PAGE = PAGE.split("</style>", 1)[0].replace("<title>Midas Live</title>", "
 </ol>
 
 <h2 id="q"><span class="n">1</span>RESEARCH QUESTIONS</h2>
+<p><strong>The overall question.</strong> Run 2 is research, not a contest: can a rules-based options bot, with an AI risk desk, beat the market (SPY) <em>consistently</em>? That means on a risk-adjusted basis, out of sample, over months rather than weeks. Every trade, shadow trade and risk flag is a data point toward the answer, and success is a trustworthy answer, whether yes or no. The criteria were written down before any results (POLICY.md, "How the answer will be judged"). The verdict at the final review (about June 1, 2027) is <em>yes</em>, <em>no</em> or <em>inconclusive</em>. It rests on three sources that must agree: walk-forward lab tests on real option prices, shadow books on live prices, and live trading. Live trading alone gives too few trades, about 40 of the roughly 1,000 needed. Results are judged against SPY and against a risk-matched SPY scaled to the bot's actual exposure.</p>
+<p>Three narrower questions sit under it:</p>
 <ol>
   <li><strong>Control.</strong> Does 12-1 month momentum, traded through 45-day at-the-money options with fixed 1.5% maximum-loss sizing, earn a risk-adjusted return above SPY after costs? The prior is <em>no</em>: in a five-year test the signal's information coefficient was about +0.03 (t ≈ 0.5). It serves as the baseline every other idea must beat.</li>
   <li><strong>The LLM as risk officer.</strong> Do reduce-only risk flags from a language model (holding off new bets in one direction or one stock, or trimming a position) lower drawdowns and tail losses without giving up return? Each flag is scored by what the blocked or trimmed positions went on to do.</li>

@@ -4,20 +4,62 @@ The rules the rules must follow. Midas checks its own settings against the
 limits below every time it starts, and refuses to trade if any is broken. A
 test (`sim_test.py`) fails if `config.py` breaks them.
 
-## Objective
+## The research question
 
-Find out whether any strategy here has a real, out-of-sample edge, while
-running at a size where being wrong is survivable. Paper trading only, on an
-account Midas trades alone.
+**Run 2 is research, not a contest.** The question: can a rules-based options
+bot, with an AI risk desk, beat the market (SPY) **consistently**? That means
+on a risk-adjusted basis, out of sample, over months rather than weeks. Every
+trade, shadow trade and risk flag is a data point toward the answer. Success
+is a trustworthy answer, whether it turns out to be yes or no.
 
-## Benchmark and how results are judged
+It runs on a paper account Midas trades alone, at a size where being wrong is
+survivable.
 
-- Benchmark: SPY, total return, over the same period.
-- Judged on risk-adjusted results, not raw return: Sharpe ratio (and the
-  deflated Sharpe ratio, which allows for how many variants were tried), the
-  largest drop from a high, and the information ratio against SPY.
-- Every closed trade is split into market, sector and stock-specific parts,
-  so it is clear whether picking adds anything beyond market exposure.
+## How the answer will be judged (pre-registered Dec 2, 2026)
+
+Written before Run 2 had results, so the goalposts cannot move. Changing this
+section is a rule change (see "How the rules may change") and must say why.
+
+**Benchmarks.** SPY total return over the same days. Alongside it, a
+*risk-matched* SPY: SPY scaled to Midas's average net exposure (at most 30% of
+the account), because a book that is mostly cash cannot fairly be compared
+with a fully invested SPY on raw return.
+
+**Measures.** The Sharpe ratio against SPY's; the deflated Sharpe ratio, which
+allows for how many variants were tried (every one is in the lab's trial log);
+the information ratio against SPY; the largest drop from a high; and every
+closed trade split into market, sector and stock-specific parts.
+
+**Why live trading alone cannot settle it.** Six months of daily returns would
+need an information ratio of about 2.8 to reach t = 2. About 1,000 scored
+trades are needed to see a +5% edge per trade with 45-day debit spreads, and
+live trading gives about 40 in six months. So the evidence comes from three
+sources, which must agree:
+1. **The lab:** walk-forward tests on real option prices since 2024, with
+   costs, never scored on the data a rule was tuned on.
+2. **The shadow books:** each candidate strategy traded virtually on live
+   prices, every name every month, under the same risk engine.
+3. **Live trading:** the control strategy, and anything promoted, at small size.
+
+**The verdict at the final review (about June 1, 2027):**
+- **Yes, it beats the market consistently**, only if a strategy meets all of
+  these: in the lab, out of sample, a deflated Sharpe above 0 and an
+  information ratio against SPY above 0 with t of 2 or more; in the shadow
+  books and live trading, at least 3 months whose Sharpe is at least half the
+  lab's and whose worst drop is within 1.5 times the lab's; and live, a Sharpe
+  at least SPY's (and at least the risk-matched SPY's) over the same period.
+- **No**, if the lab finds no strategy with a deflated Sharpe above 0, or if
+  forward results clearly contradict the lab (a Sharpe below 0 over 3 or more
+  months where the lab expected one above 0.5).
+- **Inconclusive** otherwise, with the number of data points still needed.
+
+Every result is reported, good or bad. No variant is dropped from the trial
+log, and the momentum control keeps running however it does.
+
+**The AI risk desk** gets its own pre-registered test: each applied flag is
+scored by what the blocked trades or trimmed positions would have made, and
+his practice picks count only after 400 or more beat the rules' top 3 at
+p < 0.05.
 
 ## Hard limits
 

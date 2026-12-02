@@ -949,6 +949,7 @@ def run2_tests():
     test_earnings_calendar()
     test_run2_defaults_inert()
     test_policy()
+    test_evidence()
     test_risk_engine()
     test_mom12_1_signal()
     test_run2_entries()
@@ -968,6 +969,24 @@ def test_run2_defaults_inert():
     assert C.CORE_SLOT_PCT <= 0.015 and C.ODTE_RISK_PCT <= 0.005, "max loss per bet is small"
     assert C.CORE_DTE_TARGET == 45 and C.CORE_MIN_DTE_EXIT == 21 and C.CORE_STOP == -0.50
     assert bot.must_sell_by(dt.date(2027, 1, 15)) == dt.date(2026, 12, 25), "no end date: the time stop rules"
+
+
+def test_evidence():
+    """The dashboard's evidence numbers: counts at first, ratios from EVIDENCE_MIN_DAYS on."""
+    import live
+    print("\n--- evidence toward the research question ---")
+    rows = [{"date": "start", "account_pct": 0.0, "spy_pct": 0.0}]
+    for i in range(C.EVIDENCE_MIN_DAYS + 5):    # the account steadier than SPY, both rising
+        rows.append({"date": f"2026-12-{i + 2:02d}", "account_pct": 0.1 * (i + 1) + 0.05 * (-1) ** i,
+                     "spy_pct": 0.1 * (i + 1) + 0.6 * (-1) ** i})
+    early = live._evidence(rows[:5], {"trades_closed": 3})
+    assert early == {"days": 4, "closed_trades": 3, "target": C.EVIDENCE_TARGET, "min_days": C.EVIDENCE_MIN_DAYS}, early
+    later = live._evidence(rows, {"trades_closed": 9})
+    assert later["days"] == C.EVIDENCE_MIN_DAYS + 5 and later["sharpe"] > later["spy_sharpe"], later
+    assert later["info_ratio"] is not None
+    flat = [{"date": "start", "account_pct": 0.0, "spy_pct": 0.0}] + [
+        {"date": str(i), "account_pct": 0.0, "spy_pct": 0.0} for i in range(30)]
+    assert live._evidence(flat, {})["sharpe"] is None, "no movement: no ratio rather than a divide by zero"
 
 
 def test_policy():
