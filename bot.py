@@ -49,6 +49,9 @@ AI_FREE_UP_PATH = Path(__file__).with_name("memory") / "free_up.csv"
 AI_DIALS_PATH = Path(__file__).with_name("memory") / "dials.json"
 EARNINGS_PATH = Path(__file__).with_name("data") / "earnings.json"
 EARNINGS_LIVE = {}   # symbol -> last safe session, from data/earnings.json (refreshed daily)
+EARNINGS_INFO = {}   # symbol -> {"report": date, "time": ...}, for the dashboard
+MACRO_PATH = Path(__file__).with_name("data") / "macro_calendar.json"
+MACRO_EVENTS = []    # [{"date", "kind", "time", "name", "tentative"}], for the dashboard
 # Why an order was placed is written into its id, so the record lives at the
 # broker and survives restarts. Entries: e_<regime>_<signal in 1/100 of a %>,
 # plus _ai<conviction> when Dionysus (the AI trader) suggested it.
@@ -115,6 +118,23 @@ def parse_earnings_file(text, today):
         if sym in C.UNIVERSE and today - dt.timedelta(days=1) <= d <= today + dt.timedelta(days=120):
             out[sym] = d.isoformat()
     return out
+
+
+def parse_macro_file(text):
+    """data/macro_calendar.json -> a clean list of scheduled releases (display only)."""
+    try:
+        events = json.loads(text or "{}").get("events") or []
+    except (ValueError, AttributeError):
+        return []
+    out = []
+    for e in events if isinstance(events, list) else []:
+        try:
+            d = dt.date.fromisoformat(str(e.get("date")))
+        except (ValueError, AttributeError):
+            continue
+        out.append({"date": d.isoformat(), "kind": str(e.get("kind", ""))[:12], "time": str(e.get("time", ""))[:5],
+                    "name": str(e.get("name", ""))[:80], "tentative": bool(e.get("tentative"))})
+    return sorted(out, key=lambda e: e["date"])
 
 
 def earnings_exit_by(underlying):
@@ -1025,10 +1045,21 @@ class Bot:
             return
         self.earnings_for = today
         try:
-            fresh = parse_earnings_file(fetch_earnings_file(), today)
+            text = fetch_earnings_file()
+            fresh = parse_earnings_file(text, today)
         except Exception as err:
             log(f"earnings calendar not read ({err}); using the last good dates and config's")
             return
+        try:
+            raw = json.loads(text or "{}").get("dates") or {}
+            EARNINGS_INFO.clear()
+            EARNINGS_INFO.update({s: {"report": str(e.get("report", ""))[:10], "time": str(e.get("time", ""))[:12]}
+                                  for s, e in raw.items() if s in fresh and isinstance(e, dict)})
+            macro = parse_macro_file(_ai_file(MACRO_PATH, C.MACRO_URL))
+            if macro:
+                MACRO_EVENTS[:] = macro
+        except Exception:
+            pass   # display only; the guard above already has its dates
         if fresh != EARNINGS_LIVE:
             EARNINGS_LIVE.clear()
             EARNINGS_LIVE.update(fresh)
