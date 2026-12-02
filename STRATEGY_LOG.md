@@ -189,6 +189,37 @@ value. The limits it must stay inside are in [POLICY.md](POLICY.md).
   officer (Phase 4) is built, and then only on reduce-only flags it has
   checked itself.
 
+### Tue Dec 1, 2026, 9:30 pm: A watchdog, event dates and tests on every change (safety, no rule change)
+
+- **What:**
+  - **Watchdog:** a GitHub job checks every 30 minutes that Midas answers on
+    Fly with fresh data, that the Mac mini has checked in within 90 minutes,
+    and that no drawdown brake or kill switch has fired. A problem must show
+    twice, 10 minutes apart. It then opens one issue labelled "watchdog",
+    which GitHub emails, updates it only when the problems change, and closes
+    it on recovery (`watchdog.py`).
+  - **Event dates:** `data/macro_calendar.json` holds the official Fed, CPI
+    and jobs-report dates for Dec 2026 to Dec 2027, read from the Federal
+    Reserve's and BLS's pages on Dec 1. The 2027 Fed dates are marked
+    tentative, as the Fed's page says. The Mac mini refreshes
+    `data/earnings.json` once a week from Alpha Vantage's free earnings
+    calendar. Its key stays in the Mac mini's `.env` and never goes into
+    GitHub or Fly.
+  - **Midas's earnings guard:** it now reads that file once a day and uses the
+    earlier of its date and the hand-entered one in config. Anything
+    malformed is dropped. If the file can't be read, config's dates still
+    apply.
+  - **Dionysus:** he sees the events of the next 10 days in his facts.
+  - **Tests:** every pull request and every push to main runs all the
+    offline tests on Python 3.9 and 3.12.
+- **Why:** Contest error 7 (silent failures: the Mac mini was off for days and
+  nobody knew, and failing tests reached a PR). Contest error 8 (gaps):
+  earnings and macro releases cause the overnight moves the stress test
+  guards against. The risk officer (Phase 4) needs these dates.
+- **Effect on trading:** Only the earnings guard. A stock with a report
+  within 5 days gets no new bet and is sold before the report, now including
+  stocks whose dates weren't entered by hand. Nothing else changes.
+
 ## Daily record
 
 Written automatically after each close once Run 2 is trading.

@@ -1,0 +1,35 @@
+# Every 30 minutes, checks from outside that Midas is up on Fly, that the Mac
+# mini (Dionysus) has checked in, and that no drawdown brake or kill switch has
+# fired. A problem must show twice, 10 minutes apart. It then opens one issue
+# labelled "watchdog" (GitHub emails you), updates it only when the problems
+# change, and closes it when everything recovers. See watchdog.py.
+#
+# Reads only public pages. GitHub's scheduler can start these runs late.
+name: Watchdog
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: watchdog
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check Midas and Dionysus, and update the watchdog issue
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 watchdog.py run

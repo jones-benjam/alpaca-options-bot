@@ -47,6 +47,8 @@ LEGACY_PATH = Path(__file__).with_name("memory") / "legacy_tags.json"
 AI_PICKS_PATH = Path(__file__).with_name("memory") / "shadow_picks.csv"
 AI_FREE_UP_PATH = Path(__file__).with_name("memory") / "free_up.csv"
 AI_DIALS_PATH = Path(__file__).with_name("memory") / "dials.json"
+EARNINGS_PATH = Path(__file__).with_name("data") / "earnings.json"
+EARNINGS_LIVE = {}   # symbol -> last safe session, from data/earnings.json (refreshed daily)
 # Why an order was placed is written into its id, so the record lives at the
 # broker and survives restarts. Entries: e_<regime>_<signal in 1/100 of a %>,
 # plus _ai<conviction> when Dionysus (the AI trader) suggested it.
@@ -91,6 +93,35 @@ def fetch_free_up():
 
 def fetch_dials():
     return _ai_file(AI_DIALS_PATH, C.AI_TUNING_URL)
+
+
+def fetch_earnings_file():
+    return _ai_file(EARNINGS_PATH, C.EARNINGS_URL)
+
+
+def parse_earnings_file(text, today):
+    """data/earnings.json -> {symbol: exit_by date string} for Midas's stocks.
+    Anything malformed, unknown or implausible is dropped, never guessed."""
+    try:
+        dates = (json.loads(text or "{}").get("dates") or {})
+    except (ValueError, AttributeError):
+        return {}
+    out = {}
+    for sym, e in dates.items() if isinstance(dates, dict) else []:
+        try:
+            d = dt.date.fromisoformat(str((e or {}).get("exit_by", "")))
+        except (ValueError, AttributeError):
+            continue
+        if sym in C.UNIVERSE and today - dt.timedelta(days=1) <= d <= today + dt.timedelta(days=120):
+            out[sym] = d.isoformat()
+    return out
+
+
+def earnings_exit_by(underlying):
+    """The last safe session before this stock's report: the earlier of the
+    hand-entered date and the weekly calendar's, or None if neither has one."""
+    found = [d for d in (C.EARNINGS_EXIT_BY.get(underlying), EARNINGS_LIVE.get(underlying)) if d]
+    return min(found) if found else None
 
 
 def parse_dials(text, today, base):
@@ -249,9 +280,10 @@ def earnings_days(underlying, today):
     """Days until the last safe session before this stock's earnings report,
     if that is within the blackout window; otherwise None. 0 means the report
     comes out after today's close."""
-    if C.HOLD_THROUGH_EARNINGS or underlying not in C.EARNINGS_EXIT_BY:
+    last = None if C.HOLD_THROUGH_EARNINGS else earnings_exit_by(underlying)
+    if not last:
         return None
-    days = (dt.date.fromisoformat(C.EARNINGS_EXIT_BY[underlying]) - today).days
+    days = (dt.date.fromisoformat(last) - today).days
     return days if 0 <= days <= C.EARNINGS_BLACKOUT_DAYS else None
 
 
@@ -986,6 +1018,23 @@ class Bot:
         self.ai = {"for": today, "at": time.time(), "picks": picks, "day": day}
         return picks
 
+    def refresh_earnings(self, today):
+        """Once a day: read the weekly earnings calendar. On any failure keep the
+        last good dates (and config's), and say so once."""
+        if getattr(self, "earnings_for", None) == today:
+            return
+        self.earnings_for = today
+        try:
+            fresh = parse_earnings_file(fetch_earnings_file(), today)
+        except Exception as err:
+            log(f"earnings calendar not read ({err}); using the last good dates and config's")
+            return
+        if fresh != EARNINGS_LIVE:
+            EARNINGS_LIVE.clear()
+            EARNINGS_LIVE.update(fresh)
+            log("earnings calendar: " + (", ".join(f"{s} by {d}" for s, d in sorted(fresh.items(), key=lambda kv: kv[1]))
+                                         or "no dates in the next 120 days"))
+
     def apply_dials(self, today):
         """Once a day, before trading: put Dionysus's checked settings in force,
         and restore config.py's value for any dial he no longer sets."""
@@ -1391,6 +1440,7 @@ class Bot:
         self.to_close = 24 * 60.0 if to_close is None else to_close
         today, hhmm = now.date().isoformat(), now.strftime("%H:%M")
         self.apply_dials(today)   # Dionysus's settings change only between trading days
+        self.refresh_earnings(now.date())
         if not self.dry:
             self.cancel_stale()
         led = self.build_ledger(now)
