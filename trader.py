@@ -1136,6 +1136,9 @@ def veto(dial, who="a person"):
 
 
 def nightly(cfg):
+    if not daily_rows():  # a new run before its first trading day is recorded
+        print("No daily record yet (the run's first day is written after its close); nothing for him to write tonight.")
+        return None
     day, label, _ = facts()
     written = DIARY.read_text() if DIARY.exists() else ""
     if f"## {label}\n" in written:
@@ -1375,6 +1378,8 @@ def selftest():
     PROPOSALS, DESK, FREE_UP = tmp / "PROPOSALS.md", tmp / "desk.json", tmp / "free_up.csv"
     DIALS_FILE, real_log = tmp / "dials.json", LOG
     LOG = tmp / "STRATEGY_LOG.md"
+    LOG.write_text("# Strategy log\n\n## Daily record\n")
+    assert nightly(cfg) is None, "before a run's first day is recorded, the nightly job skips instead of failing"
     LOG.write_text(real_log.read_text())
 
     assert check(cfg), "check should find the stand-in model"
