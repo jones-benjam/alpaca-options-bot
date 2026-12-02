@@ -1,0 +1,27 @@
+{
+ "updated": "2026-12-02T01:10:15+00:00",
+ "source": "Alpha Vantage EARNINGS_CALENDAR (3month)",
+ "note": "exit_by is the last session safe to hold through the report; Midas uses the earlier of this and config.EARNINGS_EXIT_BY",
+ "dates": {
+  "AAPL": {
+   "report": "2027-01-28",
+   "time": "unknown",
+   "exit_by": "2027-01-27"
+  },
+  "AVGO": {
+   "report": "2026-12-09",
+   "time": "post-market",
+   "exit_by": "2026-12-09"
+  },
+  "MSFT": {
+   "report": "2027-01-27",
+   "time": "unknown",
+   "exit_by": "2027-01-26"
+  },
+  "NFLX": {
+   "report": "2027-01-19",
+   "time": "unknown",
+   "exit_by": "2027-01-18"
+  }
+ }
+}
