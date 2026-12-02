@@ -623,6 +623,35 @@ button, select { font:inherit; }
 .hero .fa { animation:legs .36s steps(1) infinite; } .hero .fb { animation:legs .36s steps(1) infinite reverse; }
 @keyframes legs { 0% { opacity:1; } 50% { opacity:0; } }
 @keyframes bob { 50% { transform:translateY(-2px); } }
+/* ---- the race: the bison is Midas, the grey ghost is SPY; the gap is the live "vs SPY" figure ---- */
+.hero { transition:left 1.4s ease; cursor:pointer; z-index:2; }
+.ghost { position:absolute; left:30%; bottom:27px; width:64px; height:38px; z-index:3;
+  transition:left 1.4s ease; animation:bob .42s steps(1) infinite; }
+.ghost svg { width:64px; height:38px; overflow:visible; display:block; opacity:.5; }   /* see-through, so the bison shows behind it */
+.ghost .fa { animation:legs .42s steps(1) infinite; } .ghost .fb { animation:legs .42s steps(1) infinite reverse; }
+.tag { position:absolute; bottom:100%; left:50%; transform:translateX(-50%); margin-bottom:3px; font:7px/1 var(--px);
+  color:var(--ink2); background:rgba(0,0,0,.6); padding:2px 3px; white-space:nowrap; pointer-events:none; }
+.hero .tag { color:var(--gold); }
+.ghost .tag { bottom:auto; top:100%; margin:1px 0 0; color:#e4e4e4; }   /* under the ghost: readable when neck and neck */
+.hero.jump, .ghost.jump { animation:jump .62s cubic-bezier(.3,.7,.4,1); }
+@keyframes jump { 0% { transform:translateY(0); } 45% { transform:translateY(-30px); } 100% { transform:translateY(0); } }
+.hero.gold svg { filter:brightness(1.35) saturate(1.6) drop-shadow(0 0 4px #ffe08a); }
+/* signposts (day, data points, vs SPY) and hurdles (upcoming events) scroll past */
+.sign, .hurdle { position:absolute; left:100%; bottom:24px; z-index:3; white-space:nowrap; font:7px/1.4 var(--px);
+  pointer-events:none; animation:pass 10s linear forwards; }
+.sign { color:#000; background:var(--gold); padding:3px 5px; margin-bottom:14px; box-shadow:2px 2px 0 #000; }
+.sign::after { content:""; position:absolute; left:50%; top:100%; width:3px; height:14px; background:#6b5530; }
+.sign.gold { background:#ffe08a; }
+.hurdle { color:var(--ink); padding:0 2px 16px; text-shadow:1px 1px 0 #000; }
+.hurdle::after { content:""; position:absolute; left:0; right:0; bottom:0; height:12px; box-shadow:2px 2px 0 #000;
+  background:repeating-linear-gradient(90deg, var(--loss) 0 6px, #f3ecd9 6px 12px); }
+@keyframes pass { to { left:-30%; } }
+/* Dionysus on a ledge, his orb in the colour of the risk */
+.cameo { position:absolute; left:86%; bottom:66px; width:36px; height:28px; z-index:1; }
+.cameo svg { width:36px; height:28px; display:block; overflow:visible; }
+@media (max-width:600px) { .cameo { display:none; } }
+@media (prefers-reduced-motion: reduce) { .hero, .ghost { transition:none; animation:none; } .ghost .fa { animation:none; }
+  .ghost .fb { display:none; } .sign, .hurdle { display:none; } }
 .hud { position:absolute; top:8px; left:max(12px, env(safe-area-inset-left, 0px)); right:12px; display:flex; flex-wrap:wrap; gap:6px 18px;
   font:9px/1.6 var(--px); color:var(--ink); text-shadow:2px 2px 0 #000; }
 .hud b { font-weight:400; } .hud .w b { color:var(--gain); } .hud .l b { color:var(--loss); } .hud .g { color:var(--gold); }
@@ -740,7 +769,9 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
 <div class="stage" aria-hidden="true">
   <div class="stars"></div><div class="sun"></div>
   <div class="layer far"></div><div class="layer mid"></div><div class="layer coins"></div>
-  <div class="hero"><svg id="hero" viewBox="0 0 20 12" shape-rendering="crispEdges"></svg></div>
+  <div class="cameo"><svg id="cameo" viewBox="0 0 9 7" shape-rendering="crispEdges"></svg></div>
+  <div class="ghost" id="ghost" hidden><span class="tag">SPY</span><svg id="ghost-svg" viewBox="0 0 20 12" shape-rendering="crispEdges"></svg></div>
+  <div class="hero" title="Click me"><span class="tag" id="hero-tag">MIDAS</span><svg id="hero" viewBox="0 0 20 12" shape-rendering="crispEdges"></svg></div>
   <div class="layer ground"></div>
   <div class="hud"><span class="g" id="hud-day">DAY –</span><span class="w">▲ WINS <b id="hud-w">–</b></span><span class="l">▼ LOSSES <b id="hud-l">–</b></span><span>BOT P&amp;L <b id="hud-p">–</b></span></div>
 </div>
@@ -1050,6 +1081,7 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
     var asDay = s.as_of.slice(0, 10), wd = new Date(asDay + "T12:00:00").getDay();  // as_of is in market time
     var tradedToday = asDay > lastDay && wd > 0 && wd < 6 && (s.market_open || s.as_of.slice(11, 16) >= "09:30");
     set("hud-day", "DAY " + (played.length + (tradedToday ? 1 : 0)));
+    scene(s, played.length + (tradedToday ? 1 : 0));
     set("hud-w", st.wins || 0); set("hud-l", st.losses || 0); set("hud-p", signed(sl.profit), cls(sl.profit));
     renderTape(s.market);
     renderMarket(s.market || []); renderNews(s.news || [], s.events || []);
@@ -1201,6 +1233,104 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
     frame(BODY, 0); frame(LEGS[0], 9, "fa"); frame(LEGS[1], 9, "fb");
   }
   drawHero();
+
+  // ---- the race, signposts and easter eggs ------------------------------------------------
+  // The bison is Midas; the grey ghost bull is SPY. The gap between them is the live
+  // "vs SPY" figure. Signposts count Run 2's days and data points; upcoming events are
+  // hurdles the runners jump. Decoration only: every entry point is fenced, so missing or
+  // odd data can never stop the rest of the page.
+  var STAGE = { el: document.querySelector(".stage"), hero: document.querySelector(".hero"), ghost: $("ghost"),
+    reduce: !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches),
+    data: null, live: [], turn: 0 };
+  function drawSprite(svg, paint) {
+    if (!svg) return;
+    function frame(rows, top, c) { var g = el("g", c ? { "class": c } : {}, svg);
+      rows.forEach(function (r, y) { for (var x = 0; x < r.length; x++) if (paint[r[x]]) el("rect", { x: x, y: y + top, width: 1, height: 1, fill: paint[r[x]] }, g); }); }
+    frame(BODY, 0); frame(LEGS[0], 9, "fa"); frame(LEGS[1], 9, "fb");
+  }
+  var ORB = ["#3f9aa0", "#c8922a", "#c0402e"];
+  function drawCameo(level) {
+    var svg = $("cameo"); if (!svg) return; svg.textContent = "";
+    // a 9 x 7 Dionysus: white hair and beard, green eyeshade, maroon robe, an orb beside him
+    var map = ["..www....", ".gggg....", ".wssw....", ".wwww..o.", "rrwwrr.O.", "rrrrrr.b.", "rrrrrr..."],
+      paint = { w: "#d9d4c8", g: "#3f6b4a", s: "#b88a66", r: "#5a2433", o: ORB[level] || ORB[0], O: ORB[level] || ORB[0], b: "#8f7d4a" };
+    map.forEach(function (row, y) { for (var x = 0; x < row.length; x++) if (paint[row[x]]) el("rect", { x: x, y: y, width: 1, height: 1, fill: paint[row[x]] }, svg); });
+  }
+  function jump(runner) {
+    if (!runner || STAGE.reduce || runner.hidden) return;
+    runner.classList.remove("jump"); void runner.offsetWidth; runner.classList.add("jump");
+    setTimeout(function () { runner.classList.remove("jump"); }, 700);
+  }
+  function eventLabel(e) {
+    var d = new Date(e.date + "T12:00:00"), when = isNaN(d) ? e.date : d.toLocaleDateString("en-US", { month: "short", day: "numeric" }).toUpperCase();
+    var what = e.kind === "fomc" ? "FED" : e.kind === "cpi" ? "CPI" : e.kind === "jobs" ? "JOBS REPORT"
+      : String(e.what || "EVENT").replace(/ earnings.*/i, " EARNINGS").toUpperCase();
+    return what + " · " + when;
+  }
+  function scene(s, day) {
+    try {
+      var a = s.account || {}, ev = s.evidence || {}, rk = s.risk || {}, today = String(s.as_of || "").slice(0, 10);
+      var lead = typeof a.lead_pts === "number" && isFinite(a.lead_pts) ? a.lead_pts : null;
+      var soon = (s.events || []).filter(function (e) {
+        if (!e || !e.date || e.date < today) return false;
+        return (new Date(e.date + "T12:00:00") - new Date(today + "T12:00:00")) / 864e5 <= 7; });
+      var used = +rk.closest_used_pct || 0, level = rk.brake >= 2 || used > 100.5 ? 2 : rk.brake === 1 || used >= 80 ? 1 : 0;
+      STAGE.data = { lead: lead, day: day || 0, points: +ev.closed_trades || 0, target: +ev.target || 1000, events: soon };
+      var tag = $("hero-tag");
+      if (lead === null) {
+        STAGE.ghost.hidden = true; STAGE.hero.style.left = "14%"; tag.textContent = "MIDAS";
+      } else {
+        STAGE.ghost.hidden = false; STAGE.ghost.style.left = "30%";
+        STAGE.hero.style.left = Math.max(6, Math.min(60, 30 + lead * 4)) + "%";
+        tag.textContent = "MIDAS " + (lead >= 0 ? "+" : "") + lead.toFixed(1);
+      }
+      if (STAGE.level !== level) { STAGE.level = level; drawCameo(level); }
+    } catch (e) { /* the scene is decoration: never let it stop the page */ }
+  }
+  function spawn(text, kind) {
+    if (!STAGE.el || STAGE.live.length >= 2) return;
+    var n = document.createElement("div"); n.className = kind; n.textContent = text;
+    n.addEventListener("animationend", function () { n.remove(); STAGE.live = STAGE.live.filter(function (x) { return x !== n; }); });
+    STAGE.el.appendChild(n); STAGE.live.push(n);
+  }
+  function nextSign() {
+    try {
+      var d = STAGE.data; if (!d || document.hidden || STAGE.reduce) return;
+      var msgs = [["RUN 2 · DAY " + d.day, "sign"], ["DATA " + d.points + " / " + d.target.toLocaleString("en-US"), "sign"]];
+      if (d.lead !== null) msgs.push(["VS SPY " + (d.lead >= 0 ? "+" : "") + d.lead.toFixed(1) + " PTS", "sign"]);
+      d.events.forEach(function (e) { msgs.push([eventLabel(e), "hurdle"]); });
+      var m = msgs[STAGE.turn++ % msgs.length]; spawn(m[0], m[1]);
+    } catch (e) {}
+  }
+  function watchHurdles() {   // a runner jumps when a hurdle reaches it
+    try {
+      STAGE.live.forEach(function (h) {
+        if (h.className !== "hurdle") return;
+        var r = h.getBoundingClientRect();
+        [STAGE.hero, STAGE.ghost].forEach(function (runner, i) {
+          if (!runner || runner.hidden || h["j" + i]) return;
+          var q = runner.getBoundingClientRect();
+          if (r.left < q.right - q.width * 0.35 && r.right > q.left) { h["j" + i] = true; jump(runner); }
+        });
+      });
+    } catch (e) {}
+    requestAnimationFrame(watchHurdles);
+  }
+  // Easter eggs: click the bison to make it jump; the Konami code gives it the Midas touch.
+  var KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"], typed = 0;
+  try {
+    drawSprite($("ghost-svg"), { "#": "#A2A4A3", o: "#6e7072", e: "#000", h: "#e4e4e4" });
+    STAGE.level = -1; drawCameo(0);
+    STAGE.hero.addEventListener("click", function () { jump(STAGE.hero); });
+    document.addEventListener("keydown", function (e) {
+      typed = e.key === KONAMI[typed] ? typed + 1 : e.key === KONAMI[0] ? 1 : 0;
+      if (typed === KONAMI.length) {
+        typed = 0; STAGE.hero.classList.add("gold"); spawn("MIDAS TOUCH!", "sign gold"); jump(STAGE.hero);
+        setTimeout(function () { STAGE.hero.classList.remove("gold"); }, 15000);
+      }
+    });
+    if (!STAGE.reduce) { setInterval(nextSign, 7000); requestAnimationFrame(watchHurdles); }
+  } catch (e) {}
   poll(); clock(); setInterval(poll, 15000); setInterval(function () { status(); clock(); }, 1000);
 })();
 </script></body></html>
