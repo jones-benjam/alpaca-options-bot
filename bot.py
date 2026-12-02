@@ -1586,6 +1586,7 @@ class Bot:
                         log(f"market closed, next open {clock['next_open']}")
                         told_closed = True
                     try:  # keep the dashboard current overnight and at weekends
+                        self.refresh_earnings(now.date())   # earnings and Fed/CPI/jobs dates for the page
                         led = self.build_ledger(now)
                         view, regime = self.market_view(now)
                         live.publish(self, now, False, led, view, regime, min_gap=240)
