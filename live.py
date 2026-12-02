@@ -38,7 +38,7 @@ _state = {"snapshot": None}          # replaced whole on each publish, so reads 
 _intraday = {"date": None, "points": []}
 _daily = {"date": None, "rows": []}
 _last_publish = {"at": 0.0}
-INBOX_KINDS = {"heartbeat", "desk", "risk_review", "picks", "sentiment"}
+INBOX_KINDS = {"heartbeat", "desk", "risk_review", "picks", "sentiment", "memory"}
 INBOX_MAX_BYTES = 512 * 1024
 _inbox = {}                          # kind -> {"received": ISO time, "body": the document}
 _inbox_lock = threading.Lock()
@@ -448,6 +448,8 @@ class _Handler(BaseHTTPRequestHandler):
             self._send(200, PAGE, "text/html; charset=utf-8")
         elif path in ("/dionysus", "/dionysus.html", "/midas", "/midas.html"):
             self._send(200, DESK_PAGE, "text/html; charset=utf-8")
+        elif path in ("/dionysus/memory", "/memory", "/memory.html"):
+            self._send(200, MEMORY_PAGE, "text/html; charset=utf-8")
         elif path == "/api/dionysus":
             self._send(200, json.dumps(dionysus_status()), "application/json", {"Access-Control-Allow-Origin": "*"})
         elif path.startswith("/api/dionysus/") and path.rsplit("/", 1)[1] in INBOX_KINDS:
@@ -487,7 +489,7 @@ class _Handler(BaseHTTPRequestHandler):
                 _beats.append(received)
             if kind != "heartbeat":       # any post shows he is alive
                 _inbox.setdefault("heartbeat", {"received": received, "body": {}})["received"] = received
-        if kind not in ("heartbeat", "desk"):     # the routine ones would crowd the trading log
+        if kind not in ("heartbeat", "desk", "memory"):     # the routine ones would crowd the trading log
             LOG_LINES.append(f"Dionysus sent {kind}")
         self._send(200, json.dumps({"ok": True, "received": received}), "application/json")
 
@@ -683,7 +685,7 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
   <span class="logo">MIDAS</span>
   <span class="cmd">MSBC 5220 <b>OPTIONS QUEST</b><span class="go">GO</span></span>
   <nav class="fkeys" aria-label="Sections">
-    <a href="#mon"><b>1</b>MON</a><a href="#mkt"><b>2</b>MARKET</a><a href="#pos"><b>3</b>POS</a><a href="#wl"><b>4</b>W/L</a><a href="#blt"><b>5</b>BLOTTER</a><a href="#log"><b>6</b>LOG</a><a href="dionysus"><b>7</b>DIONYSUS (AI)</a>
+    <a href="#mon"><b>1</b>MON</a><a href="#mkt"><b>2</b>MARKET</a><a href="#pos"><b>3</b>POS</a><a href="#wl"><b>4</b>W/L</a><a href="#blt"><b>5</b>BLOTTER</a><a href="#log"><b>6</b>LOG</a><a href="dionysus"><b>7</b>DIONYSUS (AI)</a><a href="memory"><b>8</b>HIS MEMORY</a>
   </nav>
   <span class="status"><span class="dot" id="statusdot"></span><span id="statustext">CONNECTING</span><span id="clock"></span></span>
 </header>
@@ -1235,7 +1237,7 @@ details[open] summary { margin-bottom:10px; }
   <span class="logo ai">DIONYSUS</span>
   <span class="cmd">THE AI TRADER <b>· WORKS WITH MIDAS</b></span>
   <nav class="fkeys" aria-label="Pages and sections">
-    <a href="./"><b>1</b>MIDAS LIVE</a><a href="#today"><b>2</b>TODAY</a><a href="#notes"><b>3</b>NOTES</a><a href="#record"><b>4</b>RECORD</a><a href="#journal"><b>5</b>JOURNAL</a><a href="#rules"><b>6</b>RULES</a>
+    <a href="./"><b>1</b>MIDAS LIVE</a><a href="#today"><b>2</b>TODAY</a><a href="#notes"><b>3</b>NOTES</a><a href="#record"><b>4</b>RECORD</a><a href="#journal"><b>5</b>JOURNAL</a><a href="#rules"><b>6</b>RULES</a><a href="memory"><b>7</b>MEMORY</a>
   </nav>
   <span class="status"><span class="dot" id="statusdot"></span><span id="statustext">CONNECTING</span><span id="clock"></span></span>
 </header>
@@ -1274,6 +1276,7 @@ details[open] summary { margin-bottom:10px; }
       <h3>CHECK-INS, LAST 24 HOURS <span class="mut" id="beats-sub" style="letter-spacing:0"></span></h3>
       <div id="chart-beats"><p class="empty">No check-ins recorded since Midas last restarted.</p></div>
       <dl class="kvlist" id="e-facts" style="margin-top:12px"></dl>
+      <p style="margin:10px 0 0"><a href="memory">Browse his memory database →</a></p>
       <p class="explain">A token is about three-quarters of a word. The model runs entirely on the Mac mini, with no cloud service and no cost.
         Each call's prompt is never sent anywhere; only its timing and size are shown here.</p>
     </div>
@@ -1919,3 +1922,124 @@ window.Booth = (function () {
 </script></body></html>
 """
 MIDAS_PAGE = DESK_PAGE   # the page's earlier name
+
+MEMORY_URL = "/api/dionysus/memory"
+AUDIT_LOG = "https://github.com/jones-benjam/alpaca-options-bot/tree/main/memory/log"
+MEMORY_PAGE = PAGE.split("</style>", 1)[0].replace("<title>Midas Live</title>", "<title>Dionysus Memory</title>", 1) + r"""
+.logo.ai { background:var(--buy); }
+.lede { color:var(--ink); font-size:20px; margin:0; max-width:1100px; line-height:1.3; }
+.tabs { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 10px; }
+.tabs button { background:#11100d; color:var(--ink2); border:2px solid var(--frame); font:9px/1 var(--px); padding:7px 9px; cursor:pointer; }
+.tabs button[aria-pressed="true"] { background:var(--buy); color:#000; border-color:var(--buy); }
+.tabs button b { font-weight:400; color:var(--gold); margin-left:6px; } .tabs button[aria-pressed="true"] b { color:#000; }
+.tools2 { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:0 0 10px; }
+.tools2 input, .tools2 select { background:#000; color:var(--ink); border:2px solid var(--frame); font:inherit; font-size:19px; padding:4px 8px; }
+.tools2 input { flex:1 1 260px; min-width:0; }
+td.wrap { white-space:normal; min-width:260px; max-width:640px; word-break:break-word; }
+pre.recall { white-space:pre-wrap; word-break:break-word; color:var(--ink2); font:19px/1.25 var(--tx); margin:0; }
+.kpis.k6 { grid-template-columns:repeat(6, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .kpis.k6 { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .kpis.k6 { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+</style></head><body>
+<header class="top">
+  <span class="logo ai">DIONYSUS</span>
+  <span class="cmd">HIS MEMORY <b>· READ ONLY</b></span>
+  <nav class="fkeys" aria-label="Pages">
+    <a href="./"><b>1</b>MIDAS LIVE</a><a href="dionysus"><b>2</b>DIONYSUS</a><a href="#browse"><b>3</b>BROWSE</a><a href="#recall"><b>4</b>RECALL</a>
+  </nav>
+  <span class="status"><span class="dot" id="statusdot"></span><span id="statustext">CONNECTING</span></span>
+</header>
+<main>
+  <p class="lede">Dionysus keeps one SQLite database on the Mac mini: the facts he was given each day, every model call, his picks,
+    risk flags, how each turned out, and his notes. This page shows a read-only copy of the newest rows, sent with each check-in.
+    The database itself never leaves the Mac mini. The complete record, one file a month, is the
+    <a id="audit" href="#" target="_blank" rel="noopener noreferrer">public audit log on GitHub</a>.</p>
+
+  <section class="kpis k6" id="counts" aria-label="Rows in each table"></section>
+
+  <section class="panel" id="browse"><div class="ph">BROWSE <span class="sub" id="browse-sub"></span></div><div class="pb">
+    <div class="tabs" role="group" aria-label="Table" id="tabs"></div>
+    <div class="tools2">
+      <input id="q" type="search" placeholder="Search these rows (any word, symbol or date)" aria-label="Search">
+      <label class="mut">RUN <select id="run"><option value="">BOTH</option><option value="run2">RUN 2</option><option value="contest">CONTEST</option></select></label>
+    </div>
+    <p class="explain" id="about"></p>
+    <div class="scroll tall"><table><thead id="thead"></thead><tbody id="tbody"><tr><td class="empty">Waiting for the Mac mini.</td></tr></tbody></table></div>
+    <p class="foot" id="shown"></p>
+  </div></section>
+
+  <section class="panel" id="recall"><div class="ph">WHAT HIS MEMORY RECALLS TODAY <span class="sub">the past days most like today's book, and what followed</span></div>
+    <div class="pb"><pre class="recall" id="recall-text">Nothing yet.</pre>
+    <p class="explain">This is the block his prompts receive (at most 1,500 characters), found by matching today's book to past ones: the same stocks, groups, call/put lean and market mood.</p></div></section>
+
+  <p class="foot" id="foot">Long text is cut short here; the audit log and the database keep it whole. On the Mac mini:
+    <code>python3 dionysus_memory.py search WORDS</code> and <code>python3 dionysus_memory.py recall</code>.</p>
+</main>
+<script>
+(function () {
+  "use strict";
+  var API = window.OPTBOT_API || "", MEM = API + """ + json.dumps(MEMORY_URL) + r""";
+  var data = null, table = "notes";
+  var ABOUT = {
+    notes: "His notes: diary entries, lessons he wrote for himself, desk notes and the team's lessons.",
+    picks: "His practice picks (and the contest's rivals'). In Run 2 they are scored, never traded.",
+    flags: "Risk flags he raises and whether Midas's own numbers backed them. Empty until the risk officer starts (Phase 4).",
+    outcomes: "How each pick or flag turned out, 1, 3 and 5 days later.",
+    facts: "The facts he was given each day: Midas's book, the market, the news. Shown cut short.",
+    calls: "Every model call: what it was for, the exact model build, a fingerprint of the prompt, the temperature, time and tokens, and the start of his reply."
+  };
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, parent, text) { var e = document.createElement(tag); if (cls) e.className = cls;
+    if (text != null) e.textContent = String(text); if (parent) parent.appendChild(e); return e; }
+  function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
+  function ago(s) { s = Math.max(0, Math.round(s)); return s < 60 ? s + "s ago" : s < 3600 ? Math.round(s / 60) + "m ago" : s < 172800 ? Math.round(s / 3600) + "h ago" : Math.round(s / 86400) + "d ago"; }
+  $("audit").href = """ + json.dumps(AUDIT_LOG) + r""";
+
+  function counts() {
+    var box = clear($("counts")), st = (data && data.stats) || {}, r2 = st.run2 || {}, ct = st.contest || {};
+    ["facts", "calls", "picks", "flags", "outcomes", "notes"].forEach(function (t) {
+      var k = el("div", "kpi", box); el("div", "kl", k, t.toUpperCase());
+      el("div", "kv", k, String(r2[t] || 0)); el("div", "ks", k, "Run 2 · contest " + (ct[t] || 0));
+    });
+  }
+  function tabs() {
+    var box = clear($("tabs")), rows = (data && data.tables) || {};
+    Object.keys(ABOUT).forEach(function (t) {
+      var b = el("button", "", box, t.toUpperCase()); b.type = "button"; b.setAttribute("aria-pressed", t === table ? "true" : "false");
+      el("b", "", b, String((rows[t] || []).length));
+      b.addEventListener("click", function () { table = t; tabs(); show(); });
+    });
+  }
+  function show() {
+    var rows = ((data && data.tables) || {})[table] || [], cols = ((data && data.columns) || {})[table] || [];
+    var q = $("q").value.trim().toLowerCase(), run = $("run").value;
+    $("about").textContent = ABOUT[table] || "";
+    var hit = rows.filter(function (r) {
+      if (run && r.run !== run) return false;
+      if (!q) return true;
+      return cols.some(function (c) { return r[c] != null && String(r[c]).toLowerCase().indexOf(q) >= 0; });
+    });
+    var th = clear($("thead")), tr = el("tr", "", th);
+    cols.forEach(function (c) { el("th", "", tr, c.toUpperCase().replace(/_/g, " ")); });
+    var tb = clear($("tbody"));
+    if (!hit.length) { var e = el("tr", "", tb); var td = el("td", "empty", e, rows.length ? "No rows match." : "No rows yet."); td.colSpan = Math.max(1, cols.length); }
+    hit.forEach(function (r) { var row = el("tr", "", tb);
+      cols.forEach(function (c) { var v = r[c]; el("td", (typeof v === "string" && v.length > 60) ? "wrap" : "", row, v == null ? "–" : v); }); });
+    $("shown").textContent = "Showing " + hit.length + " of the " + rows.length + " newest rows sent (up to " + ((data && data.rows_per_table) || "?") + " a table).";
+  }
+  function render() {
+    var dot = $("statusdot"), text = $("statustext");
+    if (!data) { dot.className = "dot stale"; text.textContent = "NO COPY YET · WAITING FOR THE MAC MINI"; return; }
+    var age = (Date.now() - new Date(data.at).getTime()) / 1000;
+    dot.className = age < 5400 ? "dot live" : "dot stale"; text.textContent = "COPY FROM " + ago(age).toUpperCase();
+    $("browse-sub").textContent = "newest rows first";
+    $("recall-text").textContent = data.recall || "No past day looks like today's book yet.";
+    counts(); tabs(); show();
+  }
+  $("q").addEventListener("input", show); $("run").addEventListener("change", show);
+  function poll() { fetch(MEM + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw r; return r.json(); })
+    .then(function (d) { data = d; }).catch(function () {}).then(render); }
+  poll(); setInterval(poll, 120000);
+})();
+</script></body></html>
+"""

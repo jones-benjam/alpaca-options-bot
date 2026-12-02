@@ -781,6 +781,11 @@ def test_live_dashboard():
     assert old == desk, "the old /midas link still works"
     assert 'href="dionysus"' in page, "the dashboard links to it"
     assert "innerHTML" not in desk, "the AI's words are set as text, never as HTML"
+    mem = urllib.request.urlopen(f"http://127.0.0.1:{port}/dionysus/memory", timeout=5).read().decode()
+    assert "<title>Dionysus Memory</title>" in mem and "/api/dionysus/memory" in mem and "innerHTML" not in mem, \
+        "his memory page reads the inbox and shows his words as text"
+    assert 'href="memory"' in page and 'href="memory"' in desk, "both dashboards link to it"
+    assert "memory" in live.INBOX_KINDS
     state = _json.loads(urllib.request.urlopen(f"http://127.0.0.1:{port}/api/state", timeout=5).read())
     health = urllib.request.urlopen(f"http://127.0.0.1:{port}/healthz", timeout=5).read()
     cors = urllib.request.urlopen(f"http://127.0.0.1:{port}/api/state", timeout=5).headers.get("Access-Control-Allow-Origin")
