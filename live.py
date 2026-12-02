@@ -43,6 +43,9 @@ INBOX_MAX_BYTES = 512 * 1024
 _inbox = {}                          # kind -> {"received": ISO time, "body": the document}
 _inbox_lock = threading.Lock()
 _beats = deque(maxlen=200)           # when the Mac mini checked in (any post), newest last; empty after a restart
+STARTED = dt.datetime.now(dt.timezone.utc)   # when this process started: the inbox is empty until his next post
+CHECKIN_GRACE_S = 35 * 60            # he posts every 30 minutes; after a restart, wait this long before "quiet"
+QUIET_AFTER_S = 90 * 60              # no check-in for this long means the Mac mini is quiet
 _news = {"at": 0.0, "items": []}     # recent headlines for Midas's stocks, refreshed every 10 minutes
 NEWS_EVERY = 600
 
@@ -66,8 +69,14 @@ def dionysus_status(now=None):
         beats = [b for b in _beats if (now - dt.datetime.fromisoformat(b)).total_seconds() <= 26 * 3600]
     beat = seen.get("heartbeat")
     age = (now - dt.datetime.fromisoformat(beat)).total_seconds() if beat else None
+    up = (now - STARTED).total_seconds()
+    # Right after a restart (a deploy, say) nothing has arrived yet. That is not silence:
+    # his next post is at most 30 minutes away. Only a real gap counts as quiet.
+    waiting = beat is None and up < CHECKIN_GRACE_S
     return {"last_seen": beat, "age_seconds": round(age) if age is not None else None,
-            "quiet": age is None or age > 90 * 60, "received": seen, "beats": beats}
+            "quiet": not waiting and (age is None or age > QUIET_AFTER_S), "waiting": waiting,
+            "restarted_at": STARTED.isoformat(timespec="seconds"), "up_seconds": round(up),
+            "received": seen, "beats": beats}
 
 
 def _news_items(bot, now):
@@ -1721,8 +1730,9 @@ window.Booth = (function () {
     var tps = calls.map(function (c) { return c.tps; }).filter(Boolean).sort(function (a, b) { return a - b; });
     set("e-speed", tps.length ? Math.round(tps[Math.floor(tps.length / 2)]) + " tokens/s" : "–");
     set("e-speed-s", tps.length ? "median of his last " + tps.length + " calls" + (m.loaded ? " · model in memory" + (m.memory_gb ? " (" + m.memory_gb + " GB)" : "") : " · model asleep, loads on the next call") : "no calls yet");
-    set("e-beat", st.last_seen ? ago(st.age_seconds || 0) : "never", st.quiet ? "kv sm dn" : "kv sm");
-    set("e-beat-s", st.quiet ? "quiet: the Mac mini may be off or asleep" : "checks in every 30 minutes");
+    set("e-beat", st.last_seen ? ago(st.age_seconds || 0) : st.waiting ? "waiting" : "never", st.quiet ? "kv sm dn" : "kv sm");
+    set("e-beat-s", st.quiet ? "quiet: the Mac mini may be off or asleep" : st.waiting
+      ? "the bot restarted " + ago(st.up_seconds || 0) + "; he checks in every 30 minutes" : "checks in every 30 minutes");
     speedChart($("chart-speed"), calls); tasksChart($("chart-tasks"), calls); beatsChart($("chart-beats"), st.beats);
     var f = clear($("e-facts")), mem = b.memory || {}, r2 = mem.run2 || {}, ct = mem.contest || {};
     function kv(k, v) { el("dt", "", f, k); el("dd", "", f, v); }
@@ -1973,6 +1983,8 @@ window.Booth = (function () {
   function status() {
     var dot = $("statusdot"), text = $("statustext"), notes = (desk && desk.notes) || [];
     var lastAt = notes.length ? new Date(notes[notes.length - 1].at).getTime() : 0;
+    if (snap && snap.dionysus && snap.dionysus.waiting) { dot.className = "dot";
+      text.textContent = "WAITING FOR HIS NEXT CHECK-IN · BOT RESTARTED " + ago(snap.dionysus.up_seconds || 0).toUpperCase(); return; }
     if (snap && snap.dionysus && snap.dionysus.quiet) { dot.className = "dot stale";
       text.textContent = snap.dionysus.last_seen ? "MAC MINI QUIET · LAST SEEN " + ago(snap.dionysus.age_seconds).toUpperCase()
         : "WAITING FOR THE MAC MINI"; return; }
@@ -2336,7 +2348,8 @@ ABOUT_PAGE = PAGE.split("</style>", 1)[0].replace("<title>Midas Live</title>", "
       set("l-acct", a.value ? "$" + Math.round(a.value).toLocaleString("en-US") : "–"); set("l-acct-s", pct(a.return_pct) + " since the start");
       set("l-spy", pct(a.spy_return_pct));
       set("l-dd", r.drawdown_pct != null ? pct(r.drawdown_pct) : "–"); set("l-dd-s", r.brake_text || "no brake");
-      set("l-ai", d.last_seen ? ago(d.age_seconds || 0) : "–"); set("l-ai-s", d.quiet ? "quiet: may be offline" : "last check-in");
+      set("l-ai", d.last_seen ? ago(d.age_seconds || 0) : d.waiting ? "waiting" : "–");
+      set("l-ai-s", d.quiet ? "quiet: may be offline" : d.waiting ? "the bot just restarted" : "last check-in");
     }).catch(function () {});
   }
   poll(); setInterval(poll, 60000);

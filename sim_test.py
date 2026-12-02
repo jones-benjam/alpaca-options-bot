@@ -680,6 +680,7 @@ def test_lead_lock():
 
 def test_inbox(port):
     """Dionysus's inbox: only the token may post, only known kinds, only small JSON objects."""
+    import datetime as _dt
     import json as _json
     import os as _os
     import urllib.error
@@ -710,7 +711,14 @@ def test_inbox(port):
     assert post("desk", {"notes": []}, "x") == 503, "no token set on the bot: the inbox is off"
     _os.environ["DIONYSUS_TOKEN"] = "s3cret-token"
     try:
-        assert get("")[1]["quiet"] is True and get("")[1]["last_seen"] is None, "quiet until he checks in"
+        st = get("")[1]
+        assert st["last_seen"] is None and st["waiting"] is True and st["quiet"] is False, \
+            "just after a restart: waiting for his next check-in, not quiet"
+        started = live.STARTED
+        live.STARTED = started - _dt.timedelta(minutes=40)
+        st = get("")[1]
+        assert st["quiet"] is True and st["waiting"] is False, "no check-in 40 minutes after a restart: quiet"
+        live.STARTED = started
         assert get("/desk")[0] == 404, "nothing yet"
         assert post("desk", {"notes": []}) == 401, "no token"
         assert post("desk", {"notes": []}, "wrong") == 401, "wrong token"
@@ -724,7 +732,11 @@ def test_inbox(port):
         code, body = get("/desk")
         assert code == 200 and body["notes"][0]["text"] == "Book is balanced.", "the page gets what he sent"
         status = get("")[1]
-        assert status["quiet"] is False and status["received"]["desk"], "any post counts as a check-in"
+        assert status["quiet"] is False and status["waiting"] is False and status["received"]["desk"], \
+            "any post counts as a check-in"
+        live.STARTED -= _dt.timedelta(hours=3)
+        assert get("")[1]["quiet"] is False, "after a check-in, the restart time no longer matters"
+        live.STARTED += _dt.timedelta(hours=3)
         assert live.inbox("desk")["body"]["name"] == "Dionysus", "Midas can read it in-process"
         live.inbox("desk")["body"]["name"] = "changed"
         assert live.inbox("desk")["body"]["name"] == "Dionysus", "readers get a copy"
