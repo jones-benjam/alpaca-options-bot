@@ -1250,7 +1250,7 @@ details[open] summary { margin-bottom:10px; }
 </head><body>
 <header class="top">
   <span class="logo ai">DIONYSUS</span>
-  <span class="cmd">THE AI TRADER <b>· WORKS WITH MIDAS</b></span>
+  <span class="cmd">THE RISK DESK <b>· WORKS WITH MIDAS</b></span>
   <nav class="fkeys" aria-label="Pages and sections">
     <a href="./"><b>1</b>MIDAS LIVE</a><a href="#today"><b>2</b>TODAY</a><a href="#notes"><b>3</b>NOTES</a><a href="#record"><b>4</b>RECORD</a><a href="#journal"><b>5</b>JOURNAL</a><a href="#rules"><b>6</b>RULES</a><a href="memory"><b>7</b>MEMORY</a><a href="about"><b>8</b>RESEARCH</a>
   </nav>
@@ -1260,10 +1260,10 @@ details[open] summary { margin-bottom:10px; }
   <div class="booth-row">
     <section class="panel" id="booth" aria-labelledby="booth-h"><div class="ph" id="booth-h">AT THE DESK <span class="sub" id="booth-sub"></span></div>
       <div class="pb">
-        <div class="stagebox"><canvas id="booth-cv" width="160" height="100" role="img" aria-label="Dionysus, an old trader with a long grey beard, at his desk"></canvas>
+        <div class="stagebox"><canvas id="booth-cv" width="160" height="100" role="img" aria-label="Dionysus, an old trader with a long grey beard, pondering a glowing orb at his risk desk"></canvas>
           <div class="closed-sign" id="booth-sign" hidden>CLOSED · OPENS 9:30 ET</div></div>
         <div class="speech"><b>DIONYSUS:</b> <span id="booth-line">…</span></div>
-        <p class="explain">Chalkboard: the account since the start, its lead over SPY in points, and today. The calendar crosses off the trading days and the clock shows Eastern time. He toasts when Midas buys one of his picks.</p>
+        <p class="explain">The chalkboard reads N for net market exposure, G for gross (both as % of the account) and H for the distance from the account's high. The orb, the lamp and the stamp turn green, amber or red with the tightest limit; the gauge shows how much of it is used. He raises a red flag when a limit is broken or a brake is on, and dozes when the market is closed or his Mac mini goes quiet. The clock shows Eastern time.</p>
       </div></section>
     <section class="panel" id="today"><div class="ph">HIS PICKS <span class="sub" id="today-sub">scored, never traded</span></div>
       <div class="pb" id="today-body"><p class="empty">Loading…</p></div></section>
@@ -1351,7 +1351,9 @@ window.Booth = (function () {
     "4": "101101111001001", "5": "111100111001111", "6": "111100111101111", "7": "111001001001001",
     "8": "111101111101111", "9": "111101111001111", "+": "000010111010000", "-": "000000111000000",
     ".": "000000000000010", "D": "110101101101110", "I": "111010010010111", "O": "111101101101111",
-    "N": "101111111101101", "Y": "101101010010010", "S": "111100111001111", "U": "101101101101111", " ": "000000000000000"
+    "N": "110101101101101", "Y": "101101010010010", "S": "111100111001111", "U": "101101101101111", " ": "000000000000000",
+    "G": "111100101101111", "H": "101101111101101", "E": "111100111100111", "T": "111010010010010", "R": "110101110101101",
+    "A": "010101111101101", "K": "101101110101101", "L": "100100100100111", "X": "101101010101101"
   };
   function make(cv) {
     var x = cv.getContext("2d");
@@ -1376,7 +1378,8 @@ window.Booth = (function () {
     var motes = []; for (var m = 0; m < 9; m++) motes.push([hash(m, 5) * 50 + 4, hash(m, 6) * 26 + 70, hash(m, 7)]);
 
     function head(cx, cy, mood, blink, t) {
-      var dn = mood === "down" || mood === "denied", shut = blink || mood === "closed";
+      var dn = mood === "alarmed" || mood === "watchful", shut = blink || mood === "closed" || mood === "dozing";
+      var look = mood === "calm" || mood === "watchful" ? 1 : 0;   // gazing down at the orb
       // long wild hair behind, falling to the shoulders
       for (var y = 28; y < 64; y++) for (var side = -1; side <= 1; side += 2) {
         var w0 = 4 + Math.floor((y - 28) / 8);
@@ -1422,7 +1425,7 @@ window.Booth = (function () {
       else {
         R("#5a3e2c", cx - 8, cy - 3, 4, 1); R("#5a3e2c", cx + 4, cy - 3, 4, 1);
         R("#e8dec8", cx - 8, cy - 2, 4, 1); R("#e8dec8", cx + 4, cy - 2, 4, 1);
-        R("#3a2a1e", cx - 7, cy - 2, 2, 1); R("#3a2a1e", cx + 5, cy - 2, 2, 1); R("#fff", cx - 7, cy - 2); R("#fff", cx + 5, cy - 2);
+        R("#3a2a1e", cx - 7 + look, cy - 2, 2, 1); R("#3a2a1e", cx + 5 + look, cy - 2, 2, 1); R("#fff", cx - 7 + look, cy - 2); R("#fff", cx + 5 + look, cy - 2);
       }
       R("#8a5e42", cx - 9, cy - 1, 5, 1); R("#9a6e50", cx - 8, cy, 4, 1); R("#7c5540", cx + 3, cy - 1, 5, 1); R("#8a5e42", cx + 4, cy, 4, 1);
       // crow's feet
@@ -1473,15 +1476,46 @@ window.Booth = (function () {
       // mouth
       var my2 = top + 6;
       R("#3a2a22", cx - 3, my2, 7, 1);
-      if (mood === "approved") { R("#3a2a22", cx - 4, my2 - 1); R("#3a2a22", cx + 4, my2 - 1); R("#8a5a48", cx - 2, my2 + 1, 5, 1); }
-      else if (mood === "down" || mood === "denied") { R("#3a2a22", cx - 4, my2 + 1); R("#3a2a22", cx + 4, my2 + 1); }
+      if (mood === "calm") { R("#3a2a22", cx - 4, my2 - 1); R("#3a2a22", cx + 4, my2 - 1); R("#8a5a48", cx - 2, my2 + 1, 5, 1); }
+      else if (mood === "alarmed") { R("#3a2a22", cx - 4, my2 + 1); R("#3a2a22", cx + 4, my2 + 1); }
       else R("#8a5a48", cx - 2, my2 + 1, 5, 1);
     }
 
-    function goblet(gx, gy) {
-      R("#9ea0a2", gx, gy, 7, 1); R("#5a1a2a", gx + 1, gy + 1, 5, 1); R("#7a2a3a", gx + 1, gy + 1, 2, 1);
-      R("#c4c6c8", gx, gy + 1, 1, 3); R("#9ea0a2", gx + 1, gy + 2, 4, 2); R("#6e7072", gx + 6, gy + 1, 1, 3); R("#c4c6c8", gx + 1, gy + 2);
-      R("#8e9092", gx + 1, gy + 4, 5, 1); R("#8e9092", gx + 2, gy + 5, 3, 1); R("#8e9092", gx + 3, gy + 6, 1, 2); R("#9ea0a2", gx + 1, gy + 8, 5, 1);
+    // the colours of risk: 0 inside every limit, 1 close to one, 2 over one (or a brake on)
+    var GLOW = [["#1f5a5e", "#3f9aa0", "#9fe0d8"], ["#6a4a12", "#c8922a", "#ffe08a"], ["#5a1a14", "#c0402e", "#ffb0a0"]];
+    function orb(ox, oy, level, t, dim) {
+      var g = dim ? ["#26262c", "#3a3a46", "#6a6a80"] : GLOW[level] || GLOW[0], r = 6;
+      if (!dim) { x.fillStyle = "rgba(" + (level === 2 ? "255,90,70" : level === 1 ? "255,200,90" : "120,220,210") + ",.13)";
+        x.beginPath(); x.arc(ox + 0.5, oy + 0.5, r + 3, 0, Math.PI * 2); x.fill(); }
+      for (var yy = -r; yy <= r; yy++) for (var xx = -r; xx <= r; xx++) {
+        var d2 = xx * xx + yy * yy; if (d2 > r * r + 2) continue;
+        var shade = (xx + yy) / (2 * r);           // lit from the banker's lamp, top left
+        R(d2 > (r - 1) * (r - 1) + 1 ? g[0] : shade < -0.35 ? g[2] : shade < 0.25 ? g[1] : g[0], ox + xx, oy + yy);
+      }
+      // the mist inside, turning slowly while he ponders
+      for (var i = 0; i < 4; i++) { var an = t / 9 + i * 1.57, rr = 2 + (i % 2);
+        R(dim ? g[1] : g[2], ox + Math.round(Math.cos(an) * rr), oy + Math.round(Math.sin(an) * rr * 0.7)); }
+      R("#ffffff", ox - 3, oy - 3); R("rgba(255,255,255,.6)", ox - 2, oy - 4);
+      // brass stand
+      R("#6b5530", ox - 4, oy + 6, 9, 2); R("#a88a4a", ox - 3, oy + 6, 7, 1); R("#6b5530", ox - 2, oy + 5, 5, 1);
+    }
+    function flag(fx, fy, t) {
+      R("#8f7d4a", fx, fy, 1, 18);
+      for (var fyy = 0; fyy < 6; fyy++) for (var fxx = 1; fxx < 11; fxx++) { var wave = Math.round(Math.sin(fxx / 2.5 + t / 3) * 0.8);
+        R(fxx > 8 ? "#8f2a22" : "#c0402e", fx + fxx, fy + fyy + wave); }
+    }
+    function gauge(gx, gy, used, closed) {
+      R("#3b2e22", gx - 7, gy - 7, 15, 8); R("#d8ccb0", gx - 6, gy - 6, 13, 6);
+      R("#4f7a3a", gx - 6, gy - 1, 4, 1); R("#c8922a", gx - 1, gy - 6, 3, 1); R("#c0402e", gx + 4, gy - 1, 3, 1);
+      var a = (-90 + Math.min(1.2, Math.max(0, (used || 0) / 100)) * 150) * Math.PI / 180;
+      for (var i = 0; i < 6; i++) R(closed ? "#5f5442" : "#2b2620", gx + Math.round(Math.sin(a) * i), gy - Math.round(Math.cos(a) * i));
+      R("#8f2a22", gx, gy);
+    }
+    function lamp(lx, ly, level, dim) {
+      R("#2b2620", lx, ly, 8, 20); R("#3b3830", lx, ly, 8, 1);
+      [["#c0402e", "#4a1c16", 2], ["#e0a83a", "#4a3a16", 1], ["#5fd068", "#1c3a20", 0]].forEach(function (c, i) {
+        var on = !dim && level === c[2]; R(on ? c[0] : c[1], lx + 2, ly + 2 + i * 6, 4, 4);
+        if (on) R("rgba(255,255,255,.7)", lx + 2, ly + 2 + i * 6); });
     }
     function hand(hx, hy, flip) {
       R("#b88a66", hx, hy, 6, 4); R("#d2a882", hx + (flip ? 3 : 0), hy, 3, 1); R("#9a6e50", hx, hy + 3, 6, 1);
@@ -1497,9 +1531,10 @@ window.Booth = (function () {
       // chalkboard
       R("#4a3a28", 20, 14, 38, 26); R("#26302a", 22, 16, 34, 22);
       for (var ch = 0; ch < 40; ch++) R("rgba(220,215,200,.06)", 22 + Math.floor(hash(ch, 1) * 34), 16 + Math.floor(hash(ch, 2) * 22), 2, 1);
-      (data.chalk || [["+239", 1], ["-38", -1], ["+46.5", 1]]).slice(0, 3).forEach(function (cl, i) {
-        var ink = cl[1] > 0 ? "#bfd9b0" : cl[1] < 0 ? "#d79a8e" : "#d9d4c8"; text(String(cl[0]).slice(0, 6), 25, 18 + i * 7, ink);
-        if (cl[1] > 0) { R(ink, 49, 20 + i * 7, 3, 1); R(ink, 50, 19 + i * 7); } else if (cl[1] < 0) { R(ink, 49, 20 + i * 7, 3, 1); R(ink, 50, 21 + i * 7); } });
+      // N: net market exposure, G: gross, H: distance from the high (all % of the account)
+      (data.chalk || [["N", "--", 0], ["G", "--", 0], ["H", "--", 0]]).slice(0, 3).forEach(function (cl, i) {
+        var ink = ["#bfd9b0", "#e6c37a", "#d79a8e"][cl[2]] || "#d9d4c8";
+        text(cl[0], 24, 18 + i * 7, "#d9d4c8"); text(String(cl[1]).slice(0, 5), 30, 18 + i * 7, ink); });
       R("#d9d4c8", 50, 37, 4, 1); R("#e8e2d2", 53, 37, 2, 1);
       // clock with the real Eastern time
       var cxk = 134, cyk = 22; for (var a = 0; a < 64; a++) { var an = a / 64 * Math.PI * 2; R("#8f7d4a", cxk + Math.round(Math.cos(an) * 8), cyk + Math.round(Math.sin(an) * 8)); }
@@ -1508,14 +1543,14 @@ window.Booth = (function () {
       var hh = now.h % 12 + now.m / 60, mm = now.m;
       function arm(len, ang, col) { for (var i = 1; i <= len; i++) R(col, cxk + Math.round(Math.sin(ang) * i), cyk - Math.round(Math.cos(ang) * i)); }
       arm(4, hh / 12 * Math.PI * 2, "#2b2620"); arm(6, mm / 60 * Math.PI * 2, "#2b2620"); R("#8f2a22", cxk, cyk);
-      // calendar counting down to Dec 2
-      R("#d8ccb0", 106, 34, 18, 18); R("#8f2a22", 106, 34, 18, 3);
-      var total = data.total || 17, played = data.played == null ? 9 : data.played;
-      for (var dd = 0; dd < total; dd++) { var dx = 107 + (dd % 6) * 3, dy = 39 + Math.floor(dd / 6) * 4, gone = dd < played; R(gone ? "#8f2a22" : "#5f5442", dx, dy, 2, 2); if (gone) R("#d8ccb0", dx, dy); }
+      // the risk lamp: green inside every limit, amber close to one, red over one or braking
+      var level = data.level || 0;
+      lamp(134, 33, level, closed || mood === "dozing");
       // shelves: ledgers, bottles, a cobweb
       [46, 56, 66].forEach(function (sy) { R("#3b3025", 18, sy + 9, 30, 1); }); R("#3b3025", 102, 75, 42, 1);
       books.forEach(function (b) { R(b[4], b[0], b[1], b[2], b[3]); R("rgba(255,255,255,.07)", b[0], b[1], 1, b[3]); R("rgba(0,0,0,.25)", b[0], b[1] + 2, b[2], 1); });
-      [[126, 0], [131, 1], [136, 0]].forEach(function (bt) { R("#24402b", bt[0], 64 + bt[1], 4, 11 - bt[1]); R("#24402b", bt[0] + 1, 60 + bt[1], 2, 4); R("#5a1a2a", bt[0] + 1, 59 + bt[1], 2, 1); R("#4f7a58", bt[0], 66 + bt[1], 1, 5); R("#CFB87C", bt[0], 69, 4, 2); });
+      // risk binders where the wine used to be
+      [[125, "#2f4a5a"], [130, "#5a2433"], [135, "#3f5a3f"], [140, "#8f7d4a"]].forEach(function (bd) { R(bd[1], bd[0], 62, 4, 13); R("rgba(255,255,255,.12)", bd[0], 62, 1, 13); R("#d8ccb0", bd[0] + 1, 66, 2, 3); });
       for (var cw = 0; cw < 7; cw++) { R("rgba(200,200,190,.18)", 19 + cw, 13 + cw); R("rgba(200,200,190,.12)", 19 + cw * 2, 13); R("rgba(200,200,190,.12)", 19, 13 + cw * 2); }
       // ticker tape across the top
       R("#100f0c", 0, 0, W, 10); R("#3b3830", 0, 10, W, 1);
@@ -1534,7 +1569,7 @@ window.Booth = (function () {
       // head, beard
       var dn = head(cx, 40 + oy, mood, blink, t);
       beard(cx, 45 + oy, mood, t);
-      if (mood === "down") { var drip = (t >> 1) % 12; R("#9fc3d4", cx + 12, 31 + oy + Math.floor(drip / 3), 1, 2); R("#cfe3ea", cx + 12, 31 + oy + Math.floor(drip / 3)); }
+      if (mood === "alarmed") { var drip = (t >> 1) % 12; R("#9fc3d4", cx + 12, 31 + oy + Math.floor(drip / 3), 1, 2); R("#cfe3ea", cx + 12, 31 + oy + Math.floor(drip / 3)); }
       // counter
       R("#5e4a34", 0, 80, W, 11); for (var gx2 = 0; gx2 < W; gx2 += 3) if (hash(gx2, 3) < 0.6) R("#4e3c2a", gx2, 82 + Math.floor(hash(gx2, 4) * 7), 2 + Math.floor(hash(gx2, 5) * 4), 1);
       R("#7a6040", 0, 80, W, 1); R("#7a6040", 0, 90, W, 1); R("#3b2e22", 0, 91, W, 9); R("#33281d", 4, 93, 50, 5); R("#33281d", 106, 93, 50, 5);
@@ -1542,14 +1577,15 @@ window.Booth = (function () {
       R("#6b5530", 60, 92, 40, 7); R("#a88a4a", 61, 93, 38, 5); R("#c9a96a", 61, 93, 38, 1); text("DIONYSUS", 64, 93, "#4a3a20");
       // the trade slip, pencil hand, ink pad, coins
       R("rgba(0,0,0,.35)", 59, 83, 28, 8); R("#d8ccb0", 58, 82, 28, 8); for (var ln = 0; ln < 3; ln++) R("#a89c80", 60, 84 + ln * 2, 14 - ln * 3, 1);
-      var sc = data.slip || (mood === "denied" ? "#8f2a22" : closed ? "#6b6252" : "#3f6b34"); R(sc, 77, 83, 7, 1); R(sc, 77, 87, 7, 1); R(sc, 77, 83, 1, 5); R(sc, 83, 83, 1, 5); R(sc, 79, 85, 3, 1);
+      var sc = closed ? "#6b6252" : ["#3f6b34", "#a8802a", "#8f2a22"][level]; R(sc, 77, 83, 7, 1); R(sc, 77, 87, 7, 1); R(sc, 77, 83, 1, 5); R(sc, 83, 83, 1, 5); R(sc, 79, 85, 3, 1);
       R("#c9a227", 52, 79, 1, 5); R("#2b2620", 52, 84); hand(48, 80, false);
-      R("#2b2620", 92, 84, 9, 4); R(mood === "denied" ? "#7a2620" : "#2f5a2a", 93, 85, 7, 2); R("#6b5a40", 95, 78, 3, 6); R("#8f7d4a", 94, 77, 5, 1);
-      [0, 1, 2, 3].forEach(function (cn) { R(cn % 2 ? "#a88a4a" : "#CFB87C", 116, 86 - cn * 2, 6, 2); }); R("#e8d9a8", 117, 80);
-      // goblet: raised in a toast when his pick is approved
-      var raise = mood === "approved" && ((t >> 3) % 6 < 4);
-      if (raise) { goblet(98, 52 + oy); hand(98, 61 + oy, true); R("#5a2433", 97, 65 + oy, 9, 15); }
-      else { goblet(104, 74); hand(110, 80, true); }
+      // the gauge: how much of the tightest limit is used
+      gauge(119, 88, data.used, closed);
+      // the orb he ponders; it takes the colour of the risk
+      orb(99, 72, level, closed || mood === "dozing" ? 0 : t, closed || mood === "dozing");
+      // a red flag goes up when a limit is broken or a brake is on
+      if (mood === "alarmed" && ((t >> 3) % 6 < 5)) { R("#5a2433", 106, 62 + oy, 8, 18); hand(106, 57 + oy, true); flag(111, 40 + oy, t); }
+      else hand(106, 77, true);
       // banker's lamp
       R("#a88a4a", 6, 87, 16, 3); R("#c9a96a", 6, 87, 16, 1); R("#8f7d4a", 13, 70, 2, 17);
       R("#2f5a3a", 3, 64, 22, 6); R("#4f8a5a", 4, 64, 20, 1); R("#5f9a6a", 6, 65, 6, 1); R("#1f3f28", 3, 69, 22, 1); R(closed ? "#5a5040" : "#f0dca0", 5, 70, 18, 1);
@@ -1562,8 +1598,9 @@ window.Booth = (function () {
       if (!closed) {
         x.fillStyle = "rgba(255,226,160," + (0.08 + (t % 41 === 0 ? 0.03 : 0)) + ")"; x.beginPath(); x.moveTo(4, 70); x.lineTo(24, 70); x.lineTo(70, 92); x.lineTo(0, 92); x.closePath(); x.fill();
         motes.forEach(function (mt, i) { var my = 72 + ((mt[1] - 70 + t * 0.15 * (0.5 + mt[2])) % 18), mx = mt[0] + Math.sin(t / 15 + i) * 2; R("rgba(255,240,200,.5)", Math.round(mx), Math.round(my)); });
-      } else {
-        x.fillStyle = "rgba(0,0,0,.42)"; x.fillRect(0, 0, W, H);
+      }
+      if (closed) { x.fillStyle = "rgba(0,0,0,.42)"; x.fillRect(0, 0, W, H); }
+      if (closed || mood === "dozing") {
         var z = (t >> 3) % 4; [[96, 28], [101, 22], [106, 16]].forEach(function (pz, i) { if (i < z) { R("#e6dcc3", pz[0], pz[1], 3, 1); R("#e6dcc3", pz[0] + 1, pz[1] + 1); R("#e6dcc3", pz[0], pz[1] + 2, 3, 1); } });
       }
     }
@@ -1790,44 +1827,44 @@ window.Booth = (function () {
   }
 
   var WISE = {
-    closed: ["The bell has rung. I'll read the tape tonight and file my requests by morning.", "Markets close. Ledgers don't.", "Rest is a position too. See you at the open."],
-    down: ["A red day. I have seen forty years of them. We hold the line.", "The tape is bleeding. The rules hold, and so do I.", "Losses are tuition. I have paid plenty and learned a little."],
-    approved: ["Patience, then conviction. Today the rules agree with me.", "A good trade is a dull trade. Pour me another.", "A toast, to discipline, not to luck."],
-    denied: ["Denied. Midas is right more often than I'd like to admit.", "No is an answer too. The rules keep an old man honest.", "Rejected again. The vine grows slowly."],
-    neutral: ["The tape speaks if you listen long enough.", "I watch, I wait, I file. That is the job.", "Every trend ends. The trick is not to end with it."] };
+    closed: ["The bell has rung. The orb rests, and so do I.", "Markets close. Risks don't. Tonight I read the calendar.", "Tomorrow's gaps are made tonight. Size for them now."],
+    dozing: ["Zzz.", "Zzz. (His Mac mini has gone quiet. Midas trades on its own limits.)"],
+    calm: ["The orb is clear. Every limit has room.", "A quiet book is a good book.", "I look for the risk nobody is pricing. Today I see none worth a flag."],
+    watchful: ["The orb clouds. One limit is close.", "Close to a line is not over it. I am watching.", "When the book leans, I lean the other way, in my notes."],
+    alarmed: ["Red in the orb. A limit is broken; the rules will trim it.", "Size first, opinions later.", "This is how November started. We do not repeat November."] };
   var booth = null, frame = 0, bMood = "neutral", bLine = "", typed = 0, bData = {};
-  var HOLIDAYS = { "2026-11-26": 1, "2026-12-25": 1 };
-  function etDate() { try { return new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" }); } catch (e) { return new Date().toISOString().slice(0, 10); } }
-  function contestDays(end) {
-    var out = [], d = new Date("2026-11-09T12:00:00Z"), stop = new Date((end || "2026-12-02") + "T12:00:00Z");
-    for (; d <= stop; d.setUTCDate(d.getUTCDate() + 1)) { var iso = d.toISOString().slice(0, 10), wd = d.getUTCDay();
-      if (wd > 0 && wd < 6 && !HOLIDAYS[iso]) out.push(iso); }
-    return out;
-  }
   function firstSentence(t) { t = String(t || "").replace(/\s+/g, " ").trim(); var m = t.match(/^.*?[.!?](\s|$)/), s = (m ? m[0] : t).trim();
     return s.length > 170 ? s.slice(0, 167).replace(/\s+\S*$/, "") + "…" : s; }
   function f1(v) { return v == null ? "" : (v >= 0 ? "+" : "-") + Math.abs(v).toFixed(1); }
+  // How close a number is to its limit: 0 comfortable, 1 close (80% of it), 2 over.
+  function near(v, cap) { if (v == null || !cap) return 0; var u = Math.abs(v) / cap; return u > 1.005 ? 2 : u >= 0.8 ? 1 : 0; }
+  function riskLevel(rk) {
+    var used = rk.closest_used_pct || 0;
+    if (rk.brake >= 2 || used > 100.5) return 2;
+    if (rk.brake === 1 || used >= 80 || rk.size_mult < 1 || rk.streak_halved) return 1;
+    return 0;
+  }
   function renderBooth() {
-    var a = (snap && snap.account) || {}, open = !!(snap && snap.market_open), ep = effectivePicks(), picks = ep ? ep.picks : [];
-    var bought = picks.filter(function (p) { return verdict(p.status).cls === "bought"; });
-    var denied = picks.filter(function (p) { return verdict(p.status).cls === "no"; });
-    var waiting = picks.filter(function (p) { return verdict(p.status).cls === "wait"; });
-    var mood = !snap ? "neutral" : !open ? "closed" : a.today_pct != null && a.today_pct <= -3 ? "down"
-      : bought.length || (a.today_pct != null && a.today_pct >= 2) ? "approved" : denied.length && !waiting.length ? "denied" : "neutral";
-    var days = contestDays(snap && snap.end_date), today = etDate(), t = etNow();
-    var played = days.filter(function (d) { return d < today || (d === today && (open || t.h * 60 + t.m >= 570)); }).length;
-    bData = { chalk: [[f1(a.return_pct), a.return_pct], [f1(a.lead_pts), a.lead_pts], [f1(a.today_pct), a.today_pct]],
-      total: days.length, played: played, signs: ((snap && snap.market) || []).map(function (m) { return m.chg_pct >= 0 ? 1 : -1; }),
-      slip: bought.length ? "#3f6b34" : denied.length ? "#8f2a22" : "#6b6252" };
+    var open = !!(snap && snap.market_open), rk = (snap && snap.risk) || {}, lim = rk.limits || {}, t = etNow();
+    var quiet = !!(snap && snap.dionysus && snap.dionysus.quiet), has = rk.net_pct !== undefined, level = has ? riskLevel(rk) : 0;
+    var mood = !snap ? "calm" : !open ? "closed" : quiet ? "dozing" : ["calm", "watchful", "alarmed"][level];
+    var dd = rk.drawdown_pct;
+    bData = { level: level, used: rk.closest_used_pct || 0,
+      chalk: [["N", has ? f1(rk.net_pct) : "--", near(rk.net_pct, lim.net_pct)],
+              ["G", has ? rk.gross_pct.toFixed(1) : "--", near(rk.gross_pct, lim.gross_pct)],
+              ["H", has ? f1(dd) : "--", dd == null ? 0 : dd <= -10 ? 2 : dd <= -5 ? 1 : 0]],
+      signs: ((snap && snap.market) || []).map(function (m) { return m.chg_pct >= 0 ? 1 : -1; }) };
     var notes = (desk && desk.notes) || [], last = notes[notes.length - 1], line;
-    if (open && last && Date.now() - new Date(last.at).getTime() < 45 * 60000) line = firstSentence(last.text);
-    else if (mood === "approved" && bought.length) line = "Midas approved my " + bought[0].symbol + " " + bought[0].kind + ". A toast, to discipline, not to luck.";
-    else { var pool = WISE[mood] || WISE.neutral; line = pool[(new Date().getDate() + t.h) % pool.length]; }
+    if (open && !quiet && last && Date.now() - new Date(last.at).getTime() < 45 * 60000) line = firstSentence(last.text);
+    else { var pool = WISE[mood] || WISE.calm; line = pool[(new Date().getDate() + t.h) % pool.length]; }
     if (line !== bLine) { bLine = line; typed = REDUCE ? line.length : 0; if (REDUCE) $("booth-line").textContent = line; }
     bMood = mood;
-    $("booth-sign").hidden = mood !== "closed";
-    $("booth-sub").textContent = { closed: "the market is closed", down: "sweating a red day", approved: "toasting an approved pick",
-      denied: "a request denied", neutral: "watching the tape" }[mood];
+    $("booth-sign").hidden = mood !== "closed" && mood !== "dozing";
+    $("booth-sign").textContent = mood === "dozing" ? "DOZING · MAC MINI QUIET" : "CLOSED · OPENS 9:30 ET";
+    $("booth-sub").textContent = { closed: "the market is closed", dozing: "his Mac mini has gone quiet",
+      calm: "pondering the orb · inside every limit", watchful: "pondering the orb · " + (rk.brake === 1 ? "bets halved"
+        : rk.size_mult < 1 ? "bets cut by the risk read" : "a limit is close: " + (rk.closest_limit || "")),
+      alarmed: rk.brake >= 2 ? "flag up · brake: " + rk.brake_text : "flag up · over the limit on " + (rk.closest_limit || "") }[mood];
     if (booth && REDUCE) booth.draw(bMood, 0, etNow(), bData);
   }
   var REDUCE = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
