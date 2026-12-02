@@ -58,7 +58,9 @@ def problems(state, inbox, now):
         out.append("Midas's log mentions the kill switch.")
     d = (inbox or {}) if isinstance(inbox, dict) else {}
     seen = d.get("last_seen")
-    if not seen:
+    if not seen and d.get("waiting"):
+        pass                     # Midas restarted moments ago; his next check-in is at most 30 minutes away
+    elif not seen:
         out.append("No check-in from the Mac mini (Dionysus) since Midas last restarted.")
     else:
         try:
@@ -140,6 +142,8 @@ def selftest():
                                beat, now)[0].lower()
     assert "quiet for 2.0 hours" in problems(fresh, {"last_seen": "2026-12-02T14:00:00+00:00"}, now)[0]
     assert "since Midas last restarted" in problems(fresh, {"last_seen": None}, now)[0]
+    assert problems(fresh, {"last_seen": None, "waiting": True}, now) == [], \
+        "right after a restart, no check-in yet is not a problem"
 
     calls, issues = [], []
 
