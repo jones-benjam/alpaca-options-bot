@@ -165,6 +165,30 @@ value. The limits it must stay inside are in [POLICY.md](POLICY.md).
   year). That day leaves the window on Dec 2. VIX against VIX3M is not yet part
   of the read, because it needs a data source outside Alpaca.
 
+### Tue Dec 1, 2026, 8:00 pm: Dionysus writes as Midas's risk officer (no rule change)
+
+- **What:**
+  - **His character:** Dionysus now plays Midas's risk officer, set out in
+    `memory/personas/risk_officer.md`. The contest's trader character, which
+    always wanted more size, stays unchanged in `memory/PERSONA.md`.
+  - **His picks:** he is told they are recorded and scored, never traded, and
+    he is no longer asked to name winners to sell. Only he picks; the two rival
+    personas are off.
+  - **His diary:** it ends with "Biggest risk I see" and "I'll watch tomorrow".
+  - **His facts:** the facts he works from describe Midas's book, not his own.
+    His live desk facts include Midas's risk numbers against each limit, and
+    the contest's "lead" over SPY is gone.
+  - **Temperatures:** 0.2 for picks, 0.4 for writing (they were 0.5 to 0.8).
+  - **Reliability:** the nightly job carries on if his writing step fails.
+- **Why:** In Run 2, Midas acts on none of his picks, and his role is a
+  reduce-only risk officer. The contest prompts told him his picks were traded
+  and pushed him toward bigger bets. Lower temperatures make his outputs easier
+  to repeat and compare. Contest error 7: one failed step silenced the rest of
+  the nightly job.
+- **Effect:** None on trading. Midas acts on nothing he writes until the risk
+  officer (Phase 4) is built, and then only on reduce-only flags it has
+  checked itself.
+
 ## Daily record
 
 Written automatically after each close once Run 2 is trading.

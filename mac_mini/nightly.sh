@@ -38,7 +38,8 @@ if [ -f .env ]; then
 fi
 
 if python3 trader.py check; then
-  python3 trader.py nightly
+  # A failure here must not stop the memory load, backup and inbox push below.
+  python3 trader.py nightly || echo "His nightly writing failed (see above); carrying on with the rest."
 else
   echo "The model is not ready, so the trader wrote nothing today."
 fi
