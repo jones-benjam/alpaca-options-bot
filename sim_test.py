@@ -962,6 +962,7 @@ def run2_tests():
     test_run2_defaults_inert()
     test_policy()
     test_evidence()
+    test_page_scripts()
     test_risk_engine()
     test_mom12_1_signal()
     test_run2_entries()
@@ -981,6 +982,39 @@ def test_run2_defaults_inert():
     assert C.CORE_SLOT_PCT <= 0.015 and C.ODTE_RISK_PCT <= 0.005, "max loss per bet is small"
     assert C.CORE_DTE_TARGET == 45 and C.CORE_MIN_DTE_EXIT == 21 and C.CORE_STOP == -0.50
     assert bot.must_sell_by(dt.date(2027, 1, 15)) == dt.date(2026, 12, 25), "no end date: the time stop rules"
+
+
+def test_page_scripts():
+    """Bug check for the web pages: every inline script must parse (node --check), and the
+    main page's race scene must be present and fenced so bad data cannot stop the page."""
+    import re
+    import shutil
+    import subprocess
+    import live
+    print("\n--- page scripts parse, race scene in place ---")
+    pages = {k: v for k, v in vars(live).items() if isinstance(v, str) and "<script" in v and "</html>" in v.lower()}
+    assert {"PAGE", "DESK_PAGE", "ABOUT_PAGE", "MEMORY_PAGE"} <= set(pages), sorted(pages)
+    node = shutil.which("node")
+    tmp = Path(tempfile.mkdtemp())
+    for name, html in pages.items():
+        for i, js in enumerate(re.findall(r"<script(?:\s[^>]*)?>(.*?)</script>", html, re.S)):
+            if not js.strip():
+                continue
+            f = tmp / f"{name}_{i}.js"
+            f.write_text(js)
+            if node:
+                r = subprocess.run([node, "--check", str(f)], capture_output=True, text=True)
+                assert r.returncode == 0, f"{name} script {i} does not parse:\n{r.stderr[:600]}"
+    if not node:
+        print("   (node not installed here: syntax not checked; CI checks it)")
+    page = live.PAGE
+    for piece in ('id="ghost"', 'id="hero-tag"', 'id="cameo"', "function scene(", "function nextSign(",
+                  "function watchHurdles(", "scene(s, played.length", "prefers-reduced-motion"):
+        assert piece in page, f"race scene piece missing: {piece}"
+    body = page[page.index("function scene("):page.index("function spawn(")]
+    assert body.count("try {") >= 1 and "catch (e)" in body, "the scene is fenced with try/catch"
+    assert "innerHTML" not in page[page.index("// ---- the race"):page.index("// ---- the race") + 6000], \
+        "the scene sets text, never HTML"
 
 
 def test_evidence():
