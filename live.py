@@ -96,9 +96,22 @@ def _news_items(bot, now):
     return _news["items"]
 
 
-def _events(now, days=21):
+def _bot_module(bot=None):
+    """The module the running bot's code lives in. On Fly the bot runs as `python bot.py
+    run`, so its module is __main__; `import bot` would load a second, empty copy whose
+    calendars were never filled in."""
+    import sys
+
+    name = type(bot).__module__ if bot is not None else "__main__"
+    mod = sys.modules.get(name)
+    if mod is None or not hasattr(mod, "MACRO_EVENTS"):
+        import bot as mod   # late import: bot imports this module
+    return mod
+
+
+def _events(now, days=21, bot=None):
     """Scheduled releases and earnings reports in the next few weeks, soonest first."""
-    import bot as B   # late import: bot imports this module
+    B = _bot_module(bot)
 
     today, end = now.date().isoformat(), (now.date() + dt.timedelta(days=days)).isoformat()
     out = [{"date": e["date"], "what": e["name"], "time": e["time"], "kind": e["kind"], "tentative": e["tentative"]}
@@ -367,7 +380,7 @@ def publish(bot, now, market_open, led, view, regime, quotes=None, min_gap=15):
             })
         unrealized = sum(p["upnl"] for p in positions if p["upnl"] is not None)
         market = []
-        import bot as B   # late import: bot imports this module
+        B = _bot_module(bot)
         for s in C.UNIVERSE:
             v, hist = view.get(s), bot.closes.get(s) or []
             if v and hist:
@@ -411,7 +424,7 @@ def publish(bot, now, market_open, led, view, regime, quotes=None, min_gap=15):
             "dionysus": dionysus_status(),
             "risk": _risk_status(bot),
             "news": _news_items(bot, now),
-            "events": _events(now),
+            "events": _events(now, bot=bot),
         }
     except Exception as err:
         LOG_LINES.append(f"(dashboard) snapshot failed: {err}")
