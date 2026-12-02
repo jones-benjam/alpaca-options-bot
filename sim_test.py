@@ -912,6 +912,17 @@ def test_earnings_calendar():
         shown = [e["what"] for e in live._events(dt.datetime(2026, 12, 2, 15, tzinfo=dt.timezone.utc))]
         assert "AVGO earnings" in shown and any(w.startswith("Fed decision") for w in shown), shown
         assert b.refresh_earnings(today) is None, "at most once a day"
+        import types, sys as _sys
+        fake = types.ModuleType("__runner__")      # the bot run as a script: its module is not `bot`
+        fake.MACRO_EVENTS = [{"date": "2026-12-04", "kind": "jobs", "time": "08:30", "name": "Jobs only here", "tentative": False}]
+        fake.EARNINGS_INFO = {}
+        _sys.modules["__runner__"] = fake
+        Runner = type("Runner", (), {"__module__": "__runner__"})
+        try:
+            got = [e["what"] for e in live._events(dt.datetime(2026, 12, 2, 15, tzinfo=dt.timezone.utc), bot=Runner())]
+            assert "Jobs only here" in got, "the page reads the calendars of the module the bot actually runs in"
+        finally:
+            del _sys.modules["__runner__"]
     finally:
         bot.fetch_earnings_file = real_fetch
         bot.MACRO_EVENTS[:] = macro_saved
