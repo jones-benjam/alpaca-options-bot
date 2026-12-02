@@ -21,6 +21,8 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # The official Python images, because GitHub's runners no longer ship 3.9.
+    container: python:${{ matrix.python }}-slim
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -28,10 +30,6 @@ jobs:
         python: ["3.9", "3.12"]
     steps:
       - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python }}
 
       - name: Install the one dependency (time zones)
         run: pip install --quiet tzdata
