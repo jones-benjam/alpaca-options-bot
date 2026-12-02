@@ -429,6 +429,8 @@ def write_live_page():
     LIVE_OUT.write_text(live.PAGE.replace("<!--CONFIG-->", config, 1))
     for name in ("dionysus.html", "midas.html"):   # midas.html: the old link
         (LIVE_OUT.parent / name).write_text(live.DESK_PAGE.replace("<!--CONFIG-->", config, 1))
+    (LIVE_OUT.parent / "memory.html").write_text(live.MEMORY_PAGE.replace("<!--CONFIG-->", config, 1))
+    (LIVE_OUT.parent / "about.html").write_text(live.ABOUT_PAGE.replace("<!--CONFIG-->", config, 1))
     (LIVE_OUT.parent / ".nojekyll").write_text("")   # serve the files as they are
 
 

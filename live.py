@@ -450,6 +450,8 @@ class _Handler(BaseHTTPRequestHandler):
             self._send(200, DESK_PAGE, "text/html; charset=utf-8")
         elif path in ("/dionysus/memory", "/memory", "/memory.html"):
             self._send(200, MEMORY_PAGE, "text/html; charset=utf-8")
+        elif path in ("/about", "/about.html", "/research"):
+            self._send(200, ABOUT_PAGE, "text/html; charset=utf-8")
         elif path == "/api/dionysus":
             self._send(200, json.dumps(dionysus_status()), "application/json", {"Access-Control-Allow-Origin": "*"})
         elif path.startswith("/api/dionysus/") and path.rsplit("/", 1)[1] in INBOX_KINDS:
@@ -685,7 +687,7 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
   <span class="logo">MIDAS</span>
   <span class="cmd">MSBC 5220 <b>OPTIONS QUEST</b><span class="go">GO</span></span>
   <nav class="fkeys" aria-label="Sections">
-    <a href="#mon"><b>1</b>MON</a><a href="#mkt"><b>2</b>MARKET</a><a href="#pos"><b>3</b>POS</a><a href="#wl"><b>4</b>W/L</a><a href="#blt"><b>5</b>BLOTTER</a><a href="#log"><b>6</b>LOG</a><a href="dionysus"><b>7</b>DIONYSUS (AI)</a><a href="memory"><b>8</b>HIS MEMORY</a>
+    <a href="#mon"><b>1</b>MON</a><a href="#mkt"><b>2</b>MARKET</a><a href="#pos"><b>3</b>POS</a><a href="#wl"><b>4</b>W/L</a><a href="#blt"><b>5</b>BLOTTER</a><a href="#log"><b>6</b>LOG</a><a href="dionysus"><b>7</b>DIONYSUS (AI)</a><a href="memory"><b>8</b>HIS MEMORY</a><a href="about"><b>9</b>RESEARCH OVERVIEW</a>
   </nav>
   <span class="status"><span class="dot" id="statusdot"></span><span id="statustext">CONNECTING</span><span id="clock"></span></span>
 </header>
@@ -1237,7 +1239,7 @@ details[open] summary { margin-bottom:10px; }
   <span class="logo ai">DIONYSUS</span>
   <span class="cmd">THE AI TRADER <b>· WORKS WITH MIDAS</b></span>
   <nav class="fkeys" aria-label="Pages and sections">
-    <a href="./"><b>1</b>MIDAS LIVE</a><a href="#today"><b>2</b>TODAY</a><a href="#notes"><b>3</b>NOTES</a><a href="#record"><b>4</b>RECORD</a><a href="#journal"><b>5</b>JOURNAL</a><a href="#rules"><b>6</b>RULES</a><a href="memory"><b>7</b>MEMORY</a>
+    <a href="./"><b>1</b>MIDAS LIVE</a><a href="#today"><b>2</b>TODAY</a><a href="#notes"><b>3</b>NOTES</a><a href="#record"><b>4</b>RECORD</a><a href="#journal"><b>5</b>JOURNAL</a><a href="#rules"><b>6</b>RULES</a><a href="memory"><b>7</b>MEMORY</a><a href="about"><b>8</b>RESEARCH</a>
   </nav>
   <span class="status"><span class="dot" id="statusdot"></span><span id="statustext">CONNECTING</span><span id="clock"></span></span>
 </header>
@@ -1945,7 +1947,7 @@ pre.recall { white-space:pre-wrap; word-break:break-word; color:var(--ink2); fon
   <span class="logo ai">DIONYSUS</span>
   <span class="cmd">HIS MEMORY <b>· READ ONLY</b></span>
   <nav class="fkeys" aria-label="Pages">
-    <a href="./"><b>1</b>MIDAS LIVE</a><a href="dionysus"><b>2</b>DIONYSUS</a><a href="#browse"><b>3</b>BROWSE</a><a href="#recall"><b>4</b>RECALL</a>
+    <a href="./"><b>1</b>MIDAS LIVE</a><a href="dionysus"><b>2</b>DIONYSUS</a><a href="#browse"><b>3</b>BROWSE</a><a href="#recall"><b>4</b>RECALL</a><a href="about"><b>5</b>RESEARCH</a>
   </nav>
   <span class="status"><span class="dot" id="statusdot"></span><span id="statustext">CONNECTING</span></span>
 </header>
@@ -1975,6 +1977,7 @@ pre.recall { white-space:pre-wrap; word-break:break-word; color:var(--ink2); fon
   <p class="foot" id="foot">Long text is cut short here; the audit log and the database keep it whole. On the Mac mini:
     <code>python3 dionysus_memory.py search WORDS</code> and <code>python3 dionysus_memory.py recall</code>.</p>
 </main>
+<!--CONFIG-->
 <script>
 (function () {
   "use strict";
@@ -2040,6 +2043,225 @@ pre.recall { white-space:pre-wrap; word-break:break-word; color:var(--ink2); fon
   function poll() { fetch(MEM + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw r; return r.json(); })
     .then(function (d) { data = d; }).catch(function () {}).then(render); }
   poll(); setInterval(poll, 120000);
+})();
+</script></body></html>
+"""
+
+ABOUT_PAGE = PAGE.split("</style>", 1)[0].replace("<title>Midas Live</title>", "<title>Midas &amp; Dionysus: Research Overview</title>", 1) + r""".logo.ai { background:var(--buy); }
+.paper { max-width:980px; margin:0 auto; }
+.paper p, .paper li, .paper td, .paper dd { font:17px/1.6 Georgia, "Iowan Old Style", "Times New Roman", serif; color:var(--ink2); }
+.paper p { margin:0 0 12px; } .paper ul, .paper ol { margin:0 0 12px; padding-left:22px; } .paper li { margin:0 0 6px; }
+.paper strong { color:var(--ink); font-weight:600; } .paper em { color:var(--ink); }
+.paper h2 { color:var(--gold); font:11px/1.5 var(--px); margin:26px 0 10px; letter-spacing:.5px; }
+.paper h2 .n { color:var(--muted); margin-right:8px; }
+.paper h3 { font:9px/1.5 var(--px); color:var(--gold); margin:18px 0 8px; }
+.paper .abstract { border-left:4px solid var(--gold); background:#11100d; padding:12px 16px; margin:12px 0 18px; }
+.paper .abstract p { color:var(--ink); }
+.paper table { width:100%; border-collapse:collapse; margin:4px 0 14px; }
+.paper th { text-align:left; font:8.5px/1.6 var(--px); color:var(--gold); border-bottom:2px solid var(--frame); padding:6px 8px; vertical-align:bottom; }
+.paper td { border-bottom:1px solid var(--line); padding:6px 8px; vertical-align:top; font-size:16px; white-space:normal; overflow-wrap:anywhere; }
+.paper th { position:static; white-space:normal; background:transparent; }
+.paper td.n { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.paper code { font:15px/1.4 ui-monospace, Menlo, Consolas, monospace; color:var(--ink); background:#1a1916; padding:1px 4px; }
+.paper .cite { color:var(--muted); font-size:15px; }
+.paper figure { margin:8px 0 16px; } .paper figcaption { color:var(--muted); font:15px/1.4 Georgia, serif; margin-top:6px; }
+.paper .toc { columns:2 260px; margin:0 0 8px; } .paper .toc li { break-inside:avoid; }
+.livebar { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:12px; margin:10px 0 4px; }
+@media (max-width: 900px) { .livebar { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+.arch text { font-family:var(--tx); } .arch .bx { fill:#11100d; stroke:var(--frame); stroke-width:2; }
+.arch .bx.m { stroke:var(--gold); } .arch .bx.d { stroke:var(--buy); }
+.arch .t1 { fill:var(--ink); font-size:19px; } .arch .t2 { fill:var(--muted); font-size:15px; }
+.arch .ln { stroke:var(--muted); stroke-width:1.6; fill:none; marker-end:url(#arrow); }
+.arch .lb { fill:var(--ink2); font-size:14px; }
+</style></head><body>
+<header class="top">
+  <span class="logo">MIDAS</span><span class="logo ai">DIONYSUS</span>
+  <span class="cmd">RESEARCH OVERVIEW <b>· FOR REVIEWERS</b></span>
+  <nav class="fkeys" aria-label="Pages">
+    <a href="./"><b>1</b>MIDAS LIVE</a><a href="dionysus"><b>2</b>DIONYSUS</a><a href="memory"><b>3</b>HIS MEMORY</a><a href="#code"><b>4</b>CODE</a>
+  </nav>
+</header>
+<main><div class="paper">
+<h1 style="font:14px/1.5 var(--px);color:var(--ink);margin:6px 0 4px">An LLM as risk officer for a rules-based options strategy</h1>
+<p class="cite">Midas (rules) and Dionysus (a local language model) on an Alpaca paper account · MSBC 5220 project, continued as a six-month evaluation from Dec 2, 2026 · <a href="https://github.com/jones-benjam/alpaca-options-bot" target="_blank" rel="noopener">source code on GitHub</a></p>
+
+<div class="abstract">
+<p><strong>Abstract.</strong> We run a systematic options strategy (Midas) on a paper brokerage account, with a locally hosted language model (Dionysus, gpt-oss:20b) working beside it. A three-week class contest ended with the account down 38.5% while SPY rose 0.5%. A post-mortem traced the loss to eight measurable design errors: no stock-selection edge, nine positions that were really one bet, bet sizes that grew with profits, and rule changes made after seeing profit and loss, among others. Run 2 treats the original momentum rule as a <em>control</em> with no expected edge. It bounds risk with hard, pre-registered limits, and asks a narrower question of the model: can an LLM that may only <em>reduce</em> risk improve risk-adjusted results, and can its untraded picks show selection skill out of sample? Every model call is logged with the model build and a fingerprint of its prompt. Daily option chains are archived for testing, and all code changes are reviewed and tested before they ship.</p>
+</div>
+
+<h3>LIVE STATUS</h3>
+<div class="livebar" id="live">
+  <div class="kpi"><div class="kl">RUN 2 DAY</div><div class="kv sm" id="l-day">–</div><div class="ks">since Dec 2, 2026</div></div>
+  <div class="kpi"><div class="kl">ACCOUNT</div><div class="kv sm" id="l-acct">–</div><div class="ks" id="l-acct-s"></div></div>
+  <div class="kpi"><div class="kl">SPY, SAME PERIOD</div><div class="kv sm" id="l-spy">–</div><div class="ks">the benchmark</div></div>
+  <div class="kpi"><div class="kl">FROM THE HIGH</div><div class="kv sm" id="l-dd">–</div><div class="ks" id="l-dd-s">drawdown brake</div></div>
+  <div class="kpi"><div class="kl">DIONYSUS</div><div class="kv sm" id="l-ai">–</div><div class="ks" id="l-ai-s">last check-in</div></div>
+</div>
+
+<h2>CONTENTS</h2>
+<ol class="toc">
+  <li><a href="#q">Research questions</a></li><li><a href="#arch">System design</a></li>
+  <li><a href="#design">Experimental design</a></li><li><a href="#risk">Risk controls</a></li>
+  <li><a href="#llm">The language model's role and safeguards</a></li><li><a href="#contest">The contest run and its post-mortem</a></li>
+  <li><a href="#repro">Reproducibility and governance</a></li><li><a href="#limits">Limitations and threats to validity</a></li>
+  <li><a href="#code">Guide to the code</a></li>
+</ol>
+
+<h2 id="q"><span class="n">1</span>RESEARCH QUESTIONS</h2>
+<ol>
+  <li><strong>Control.</strong> Does 12-1 month momentum, traded through 45-day at-the-money options with fixed 1.5% maximum-loss sizing, earn a risk-adjusted return above SPY after costs? The prior is <em>no</em>: in a five-year test the signal's information coefficient was about +0.03 (t ≈ 0.5). It serves as the baseline every other idea must beat.</li>
+  <li><strong>The LLM as risk officer.</strong> Do reduce-only risk flags from a language model (holding off new bets in one direction or one stock, or trimming a position) lower drawdowns and tail losses without giving up return? Each flag is scored by what the blocked or trimmed positions went on to do.</li>
+  <li><strong>The LLM as stock picker.</strong> Do the model's picks, recorded and scored but never traded, beat the rules' own top picks and random picks out of sample?</li>
+</ol>
+
+<h2 id="arch"><span class="n">2</span>SYSTEM DESIGN</h2>
+<figure>
+<svg class="arch" viewBox="0 0 900 410" role="img" aria-label="Architecture: Midas on Fly.io trades the Alpaca paper account and serves the dashboard; Dionysus on a Mac mini reads Midas's live data and posts notes to its inbox; GitHub holds the code, runs tests, the daily journal and the watchdog.">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <rect class="bx" x="20" y="20" width="230" height="88" rx="4"/><text class="t1" x="36" y="52">Alpaca paper account</text><text class="t2" x="36" y="76">orders, prices, option chains, news</text><text class="t2" x="36" y="96">paper endpoint hard-coded</text>
+  <rect class="bx m" x="330" y="20" width="250" height="118" rx="4"/><text class="t1" x="346" y="52">Midas · Fly.io</text><text class="t2" x="346" y="76">bot.py: signals, entries, exits</text><text class="t2" x="346" y="96">risk.py + POLICY.md: hard limits</text><text class="t2" x="346" y="116">live.py: dashboard, inbox</text>
+  <rect class="bx" x="660" y="20" width="220" height="88" rx="4"/><text class="t1" x="676" y="52">Public dashboard</text><text class="t2" x="676" y="76">live state, risk, market,</text><text class="t2" x="676" y="96">Dionysus, this page</text>
+  <rect class="bx d" x="330" y="230" width="250" height="130" rx="4"/><text class="t1" x="346" y="262">Dionysus · Mac mini</text><text class="t2" x="346" y="286">trader.py · gpt-oss:20b (Ollama)</text><text class="t2" x="346" y="306">dionysus_memory.py · SQLite</text><text class="t2" x="346" y="326">archive.py · events.py</text><text class="t2" x="346" y="346">no broker access, no keys to trade</text>
+  <rect class="bx" x="20" y="230" width="230" height="130" rx="4"/><text class="t1" x="36" y="262">GitHub</text><text class="t2" x="36" y="286">code, reviewed pull requests</text><text class="t2" x="36" y="306">tests on every change</text><text class="t2" x="36" y="326">daily journal · watchdog</text><text class="t2" x="36" y="346">audit log · option archive</text>
+  <rect class="bx" x="660" y="230" width="220" height="88" rx="4"/><text class="t1" x="676" y="262">A person</text><text class="t2" x="676" y="286">merges code, resumes after</text><text class="t2" x="676" y="306">a −25% brake, gets alerts</text>
+  <path class="ln" d="M330,64 L250,64"/><path class="ln" d="M250,84 L330,84"/><text class="lb" x="262" y="58">orders</text><text class="lb" x="262" y="102">data</text>
+  <path class="ln" d="M580,64 L660,64"/><text class="lb" x="592" y="58">live state</text>
+  <path class="ln" d="M420,138 L420,230"/><text class="lb" x="412" y="190" text-anchor="end">live facts (read-only)</text>
+  <path class="ln" d="M500,230 L500,138"/><text class="lb" x="508" y="166">notes, heartbeat,</text><text class="lb" x="508" y="182">memory copy (token)</text>
+  <path class="ln" d="M330,300 L250,300"/><text class="lb" x="256" y="292">audit log</text>
+  <path class="ln" d="M180,230 L380,138"/><text class="lb" x="214" y="174">code, calendars</text>
+  <path class="ln" d="M135,360 L135,382 L770,382 L770,318"/><text class="lb" x="452" y="402" text-anchor="middle">watchdog issues (email)</text>
+</svg>
+<figcaption>Figure 1. Only Midas can place orders. Dionysus reads Midas's public data and posts to a token-protected inbox; nothing he sends can place an order.</figcaption>
+</figure>
+<p>Midas runs on Fly.io as a single process. On each pass it rebuilds its book from the broker's order history, so it keeps no state that can drift. Dionysus runs on a Mac mini with a 20.9-billion-parameter open-weight model (gpt-oss:20b, MXFP4) served by Ollama, with no cloud AI service. GitHub holds the code; scheduled jobs there write the daily journal and watch both machines.</p>
+
+<h2 id="design"><span class="n">3</span>EXPERIMENTAL DESIGN</h2>
+<ul>
+  <li><strong>Benchmark and metrics</strong> (from <code>POLICY.md</code>): SPY total return over the same period. Results are judged risk-adjusted: the Sharpe ratio and the <em>deflated</em> Sharpe ratio (which allows for how many variants were tried), the maximum drawdown, and the information ratio against SPY. Each closed trade is split into market, sector and stock-specific parts.</li>
+  <li><strong>Pre-registration.</strong> Limits, gates and thresholds were written down before Run 2 traded. Rules change only at a monthly review, with out-of-sample evidence; a change that raises risk waits 5 trading days.</li>
+  <li><strong>Treatment arms for the model.</strong> (a) Risk flags (Phase 4, in development): log-only for the first 2 weeks, then applied automatically within the reduce-only menu, with a person able to veto. (b) Picks: scored over 1, 3 and 5 days against the rules' top picks and random picks, and planned as a "shadow book" that prices each pick as the exact option trade Midas would have made.</li>
+  <li><strong>Evidence gates before any idea gains capital.</strong> A strategy, including one built from the model's picks, gets capital only if it beats SPY out of sample, has a deflated Sharpe ratio above zero, and holds up in at least 3 months of shadow trading with the same risk engine. The model's picks influence the main book only after 400+ scored picks beat the rules at p &lt; 0.05. Live trades alone (about 40 in six months) cannot establish an edge, so out-of-sample shadow and walk-forward tests carry the weight.</li>
+</ul>
+
+<h2 id="risk"><span class="n">4</span>RISK CONTROLS</h2>
+<p>Enforced in code (<code>risk.py</code>) and checked against <code>POLICY.md</code> at every start; Midas refuses to trade if its settings break the policy.</p>
+<table>
+  <thead><tr><th>Control</th><th>Limit</th></tr></thead>
+  <tbody>
+    <tr><td>Bet size (maximum loss)</td><td>1.5% of the month's opening equity; same-day options 0.5%</td></tr>
+    <tr><td>Market exposure (SPY-equivalent, beta-weighted delta)</td><td>≤ 30% of equity net, ≤ 60% gross</td></tr>
+    <tr><td>Options held</td><td>≤ 20% of equity</td></tr>
+    <tr><td>Stress tests (Black-Scholes repricing)</td><td>SPY ±5% costs ≤ 5%; one stock ±15% costs ≤ 2%</td></tr>
+    <tr><td>Concentration</td><td>≤ 2 positions per group of related stocks, ≤ 5 in one direction</td></tr>
+    <tr><td>Drawdown brakes (from the high-water mark)</td><td>−10% halves new bets; −15% stops them; −25% sells everything with limit orders and stops until a person resumes</td></tr>
+    <tr><td>Losing streak; daily risk read</td><td>4 losses in a row halve bets; SPY below its 200-day average or 5-day volatility above 25% halves bets</td></tr>
+    <tr><td>Daily trim; earnings</td><td>At 3 pm the book is sold back inside every limit; no new bet within 5 days of a report, and positions sold before it</td></tr>
+  </tbody>
+</table>
+
+<h2 id="llm"><span class="n">5</span>THE LANGUAGE MODEL'S ROLE AND SAFEGUARDS</h2>
+<ul>
+  <li><strong>Asymmetric authority.</strong> The model may recommend reducing risk, never increasing it, choosing sizes or changing rules. In the contest it warned on Nov 18–20 that the book was one-way, but had no authority, and its own picks added to the same bet (its traded picks lost $13.7k, 1 of 5).</li>
+  <li><strong>Grounding.</strong> Every prompt is built from numbers Midas computed. Any dollar or percentage figure in the model's text that does not appear in those facts triggers a rewrite or is flagged (<code>unsupported_numbers</code> in <code>trader.py</code>). Structured outputs use a JSON schema, and when risk flags go live Midas will re-check every figure a flag cites before acting on it.</li>
+  <li><strong>Memory.</strong> One SQLite database (facts, every call, picks, flags, outcomes, notes). Prompts receive the 5 past days whose book most resembled today's, and what followed, capped at 1,500 characters, so prompts don't grow over time. A read-only copy is browsable on the <a href="memory">memory page</a>.</li>
+  <li><strong>Settings.</strong> Temperature 0.2 for picks and 0.4 for writing; context of 8,192 tokens per call.</li>
+</ul>
+
+<h2 id="contest"><span class="n">6</span>THE CONTEST RUN AND ITS POST-MORTEM</h2>
+<table>
+  <thead><tr><th>Nov 9 – Dec 1, 2026</th><th class="n">Value</th></tr></thead>
+  <tbody>
+    <tr><td>Whole account at the halt (from $100,000)</td><td class="n">$61,464 (−38.5%)</td></tr>
+    <tr><td>SPY over the same period</td><td class="n">+0.5%</td></tr>
+    <tr><td>Peak, Nov 20</td><td class="n">$238,173 (+138%)</td></tr>
+    <tr><td>Closed trades; winners</td><td class="n">37; 15 (40.5%)</td></tr>
+  </tbody>
+</table>
+<p>Each error below is measured by a script in <code>research/contest_review/</code>; none of the fixes was tuned and then evaluated on the same data.</p>
+<table>
+  <thead><tr><th>Error</th><th>Measurement</th><th>Run 2 response</th></tr></thead>
+  <tbody>
+    <tr><td>1. No selection edge</td><td>Favourable moves: +1.8% from the market, +0.7% from selection; selection edge t ≈ 1.1. Faster market-mood signals pointed the wrong way in 5 of 6 years.</td><td>Momentum demoted to control; mood no longer picks direction</td></tr>
+    <tr><td>2. One bet, nine positions</td><td>The Nov 20 book was about −930% of the sleeve in SPY-equivalent exposure: 1.6 independent bets</td><td>Exposure caps and stress tests before every entry</td></tr>
+    <tr><td>3. Sizing grew with profits</td><td>The same trades at fixed size: +53% instead of −71%</td><td>1.5% maximum loss on monthly capital</td></tr>
+    <tr><td>4. The option punished being right</td><td>On 2,190 real-price trades, "stock moved the right way, trade lost": 42% (14-day options) vs 9% (45-day debit spreads)</td><td>45-day options now; spreads next</td></tr>
+    <tr><td>5. Rules changed after P&amp;L</td><td>13 changes in 15 days</td><td>POLICY.md: monthly changes, out-of-sample evidence, 5-day wait to raise risk</td></tr>
+    <tr><td>6. A right warning with no authority</td><td>The model flagged the one-way book before the reversal</td><td>Reduce-only risk officer</td></tr>
+    <tr><td>7. Silent failures</td><td>The Mac mini was off about 4.5 days; failing tests reached a pull request</td><td>Heartbeat, watchdog alerts, tests on every change</td></tr>
+    <tr><td>8. Gaps</td><td>A 1-in-500 SPY day is 5.4%; one stock can gap 18.7% beyond its beta</td><td>Stress tests before entries and at 3 pm</td></tr>
+  </tbody>
+</table>
+
+<h2 id="repro"><span class="n">7</span>REPRODUCIBILITY AND GOVERNANCE</h2>
+<ul>
+  <li><strong>Exact code.</strong> The contest's trading code is the git tag <code>contest-final</code>; its records are frozen in <code>contest_2026/</code>. Run 2's changes land through reviewed pull requests, each with a written reason in <code>STRATEGY_LOG.md</code>.</li>
+  <li><strong>Tests.</strong> An offline simulation with a fake broker (<code>sim_test.py</code>) and self-tests for the model, memory, calendars and watchdog run on every pull request, on Python 3.9 and 3.12.</li>
+  <li><strong>Model provenance.</strong> Every model call is logged with its task, model build (digest), a SHA-256 fingerprint of the prompt, temperature, time and tokens. The rows are published monthly in <code>memory/log/</code>.</li>
+  <li><strong>Data.</strong> Each trading day's option chains (quotes, implied volatility and greeks) for all 16 stocks are saved to <code>archive/</code>, because these cannot be downloaded again later. Event dates come from the Federal Reserve, the Bureau of Labor Statistics and a weekly earnings calendar.</li>
+  <li><strong>Security.</strong> Paper trading only; keys live in environment secrets and were never committed. The model's machine holds no trading keys.</li>
+</ul>
+
+<h2 id="limits"><span class="n">8</span>LIMITATIONS AND THREATS TO VALIDITY</h2>
+<ul>
+  <li><strong>Paper fills.</strong> Free "indicative" option quotes make simulated fills somewhat optimistic; real slippage would be larger.</li>
+  <li><strong>Sample size and universe.</strong> Sixteen mostly large technology names, about five years of daily data, and option prices only from Feb 2024. Six months of live trading yields few independent trades.</li>
+  <li><strong>Model contamination.</strong> A language model may have seen historical market data and commentary in training, so it is never evaluated on periods before its use. Only forward, out-of-sample scoring counts.</li>
+  <li><strong>Model risk.</strong> Black-Scholes repricing at quoted implied volatility, and 60-day betas, are estimates. A gap beyond the stress scenarios can cost more than its limit.</li>
+  <li><strong>Multiple testing.</strong> Every variant is logged so the deflated Sharpe ratio can account for the number of trials.</li>
+  <li><strong>Single model, single regime.</strong> Results apply to one open-weight model and one market period.</li>
+</ul>
+
+<h2 id="code"><span class="n">9</span>GUIDE TO THE CODE</h2>
+<p>All standard-library Python 3.9+, with no third-party packages beyond time-zone data. Start with <code>README.md</code>, then <code>POLICY.md</code> and <code>STRATEGY_LOG.md</code>.</p>
+<table>
+  <thead><tr><th>File</th><th>What it does</th></tr></thead>
+  <tbody id="codemap"></tbody>
+</table>
+<p class="cite">This page reads live data from the bot every minute; nothing on it can place a trade.</p>
+</div></main>
+<!--CONFIG-->
+<script>
+(function () {
+  "use strict";
+  var API = window.OPTBOT_API || "", REPO = "https://github.com/jones-benjam/alpaca-options-bot/blob/main/";
+  var FILES = [
+    ["bot.py", "Midas: signals, entries, exits, the ledger rebuilt from the broker, the main loop"],
+    ["risk.py", "The risk engine: beta-weighted exposure, premium, Black-Scholes stress tests, concentration, brakes"],
+    ["POLICY.md", "The hard limits and the rules for changing rules (enforced at startup)"],
+    ["config.py", "Every setting, with its reason"],
+    ["live.py", "The dashboard, this page, and Dionysus's token-protected inbox"],
+    ["trader.py", "Dionysus: prompts, number checks, picks, diary, desk notes, call logging"],
+    ["dionysus_memory.py", "His SQLite memory: recall by situation, search, audit log, heartbeat"],
+    ["events.py", "Earnings (weekly) and Fed/CPI/jobs calendars"],
+    ["archive.py", "Daily option-chain archive for research"],
+    ["watchdog.py", "Health checks that open and close a GitHub issue"],
+    ["sim_test.py", "Offline simulation with a fake broker"],
+    ["research/contest_review/README.md", "The eight contest errors, one script each"],
+    ["STRATEGY_LOG.md", "Every change with its reason, and the daily record"],
+    ["ROADMAP.md", "What comes next, and the evidence gates"]
+  ];
+  var tb = document.getElementById("codemap");
+  FILES.forEach(function (f) {
+    var tr = document.createElement("tr"), a = document.createElement("a"), td = document.createElement("td");
+    a.href = REPO + f[0]; a.target = "_blank"; a.rel = "noopener"; a.textContent = f[0]; td.appendChild(a); tr.appendChild(td);
+    var d = document.createElement("td"); d.textContent = f[1]; tr.appendChild(d); tb.appendChild(tr);
+  });
+  function set(id, t) { var e = document.getElementById(id); if (e) e.textContent = t; }
+  function pct(v) { return v == null ? "–" : (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1) + "%"; }
+  function ago(s) { s = Math.max(0, Math.round(s)); return s < 3600 ? Math.round(s / 60) + "m ago" : s < 172800 ? Math.round(s / 3600) + "h ago" : Math.round(s / 86400) + "d ago"; }
+  function poll() {
+    fetch(API + "/api/state", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (s) {
+      var a = s.account || {}, r = s.risk || {}, d = s.dionysus || {};
+      var start = new Date("2026-12-02T09:30:00-05:00"), days = Math.floor((Date.now() - start.getTime()) / 86400000) + 1;
+      set("l-day", days > 0 ? String(days) : "starts Dec 2");
+      set("l-acct", a.value ? "$" + Math.round(a.value).toLocaleString("en-US") : "–"); set("l-acct-s", pct(a.return_pct) + " since the start");
+      set("l-spy", pct(a.spy_return_pct));
+      set("l-dd", r.drawdown_pct != null ? pct(r.drawdown_pct) : "–"); set("l-dd-s", r.brake_text || "no brake");
+      set("l-ai", d.last_seen ? ago(d.age_seconds || 0) : "–"); set("l-ai-s", d.quiet ? "quiet: may be offline" : "last check-in");
+    }).catch(function () {});
+  }
+  poll(); setInterval(poll, 60000);
 })();
 </script></body></html>
 """
