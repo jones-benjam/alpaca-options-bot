@@ -876,6 +876,7 @@ def use(settings):
 def test_earnings_calendar():
     """Midas uses the earlier of config's and the weekly calendar's earnings date."""
     import json
+    import live
 
     today = dt.date(2026, 12, 2)
     text = json.dumps({"dates": {"AVGO": {"exit_by": "2026-12-08"}, "NVDA": {"exit_by": "2026-12-05"},
@@ -892,7 +893,25 @@ def test_earnings_calendar():
         assert bot.earnings_days("AMD", today) is None
     finally:
         bot.EARNINGS_LIVE.clear(); bot.EARNINGS_LIVE.update(saved)
-    print("\n--- earnings calendar: earliest date wins, bad entries dropped ---")
+    # The dashboard's calendar: one refresh loads both files (the closed-market loop calls it too).
+    real_fetch, macro_saved, info_saved = bot.fetch_earnings_file, list(bot.MACRO_EVENTS), dict(bot.EARNINGS_INFO)
+    bot.fetch_earnings_file = lambda: json.dumps({"dates": {"AVGO": {"report": "2026-12-09", "time": "post-market",
+                                                                    "exit_by": "2026-12-09"}}})
+    b = bot.Bot.__new__(bot.Bot)
+    try:
+        b.refresh_earnings(today)
+        assert bot.EARNINGS_INFO["AVGO"]["time"] == "post-market" and bot.MACRO_EVENTS, "both calendars load in one refresh"
+        shown = [e["what"] for e in live._events(dt.datetime(2026, 12, 2, 15, tzinfo=dt.timezone.utc))]
+        assert "AVGO earnings" in shown and any(w.startswith("Fed decision") for w in shown), shown
+        assert b.refresh_earnings(today) is None, "at most once a day"
+    finally:
+        bot.fetch_earnings_file = real_fetch
+        bot.MACRO_EVENTS[:] = macro_saved
+        bot.EARNINGS_INFO.clear(); bot.EARNINGS_INFO.update(info_saved)
+    src = Path(bot.__file__).read_text()
+    assert "self.refresh_earnings(now.date())   # earnings and Fed/CPI/jobs dates for the page" in src, \
+        "the closed-market loop refreshes the calendars, so the page has them overnight"
+    print("\n--- earnings calendar: earliest date wins, bad entries dropped, both calendars on the page ---")
 
 
 def main():
