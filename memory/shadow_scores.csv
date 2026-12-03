@@ -1,4 +1,7 @@
 date,who,symbol,direction,move_1d_pct,move_3d_pct,move_5d_pct
-2026-12-01,rules,AMD,call,,,
-2026-12-01,rules,COIN,put,,,
-2026-12-01,rules,NFLX,put,,,
+2026-12-01,rules,AMD,call,-1.32,,
+2026-12-01,rules,COIN,put,1.41,,
+2026-12-01,rules,NFLX,put,1.3,,
+2026-12-03,rules,AMD,call,,,
+2026-12-03,rules,COIN,put,,,
+2026-12-03,rules,NFLX,put,,,

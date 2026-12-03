@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Midas &amp; Dionysus: Research Overview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* CU Boulder colours (gold, black, dark and light gray) in a vintage pixel style: a side-scrolling
+   scene up top, pixel frames, a faint CRT scanline. Green and red still mean only win and loss,
+   and every result also carries a WIN / LOSS label and an arrow, so colour is never the only cue.
+   Buys are cyan, sells gold. Pixel font for labels, a readable terminal font for numbers. */
+:root { color-scheme: dark;
+  --bg:#000; --panel:#0e0e0d; --head:#1b1a16; --frame:#565A5C; --line:#24231f;
+  --gold:#CFB87C; --gold2:#8f7d4a; --ink:#f3ecd9; --ink2:#d2cdbf; --muted:#A2A4A3; --gray:#565A5C;
+  --buy:#7cc8e4; --gain:#5fd068; --loss:#ff5a4e; --warn:#ffcf4a;
+  --gain-bg:rgba(95,208,104,.11); --loss-bg:rgba(255,90,78,.12);
+  --acc:#CFB87C; --spy:#A2A4A3; --wash:rgba(207,184,124,.12);
+  --px:"Press Start 2P", ui-monospace, Menlo, monospace; --tx:"VT323", ui-monospace, Menlo, Consolas, monospace; }
+* { box-sizing:border-box; }
+html, body { background:var(--bg); }
+body { margin:0; color:var(--ink); font:18px/1.25 var(--tx); font-variant-numeric:tabular-nums; -webkit-text-size-adjust:100%; }
+body::after { content:""; position:fixed; inset:0; pointer-events:none; z-index:50;
+  background:repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0,0,0,.16) 2px 3px); }
+a { color:var(--gold); }
+button, select { font:inherit; }
+.top { position:sticky; top:0; z-index:6; display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; background:#000;
+  border-bottom:3px solid var(--gold); padding:8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); }
+.logo { background:var(--gold); color:#000; font:11px/1 var(--px); padding:6px 8px; box-shadow:3px 3px 0 var(--gray); }
+.cmd { color:var(--gold); font:9px/1.4 var(--px); white-space:nowrap; } .cmd b { color:var(--ink); font-weight:400; }
+.go { color:#000; background:var(--gain); padding:2px 4px; margin-left:6px; }
+.fkeys { display:flex; gap:6px; flex-wrap:wrap; }
+.fkeys a { text-decoration:none; color:var(--ink2); font:9px/1 var(--px); border:2px solid var(--frame); padding:4px 7px 4px 0; white-space:nowrap; box-shadow:2px 2px 0 #000; }
+.fkeys a b { background:var(--gold); color:#000; padding:4px 5px; margin-right:6px; font-weight:400; }
+.fkeys a:hover, .fkeys a:focus-visible { color:#000; background:var(--gold); border-color:var(--gold); }
+.status { margin-left:auto; display:flex; align-items:center; gap:8px; color:var(--ink2); white-space:nowrap; font-size:19px; }
+.dot { width:10px; height:10px; background:var(--muted); display:inline-block; }
+.dot.live { background:var(--gain); animation:blink 1s steps(1) infinite; } .dot.stale { background:var(--warn); }
+@keyframes blink { 50% { opacity:.25; } }
+#clock { color:var(--gold); }
+
+/* ---- the side-scrolling scene ---- */
+.stage { position:relative; height:150px; overflow:hidden; border-bottom:3px solid #000; image-rendering:pixelated;
+  background:linear-gradient(to bottom, #040404 0 28%, #0c0b09 28% 46%, #17140e 46% 60%, #241f14 60% 72%, #342c1a 72% 84%, #463a20 84% 100%); }
+.stars { position:absolute; top:0; left:0; width:2px; height:2px; background:transparent;
+  box-shadow:40px 12px #d9d2bd, 130px 30px #8d8a80, 210px 8px #d9d2bd, 300px 22px #8d8a80, 420px 14px #d9d2bd, 520px 34px #8d8a80,
+    610px 10px #d9d2bd, 720px 26px #8d8a80, 830px 12px #d9d2bd, 950px 30px #8d8a80, 1080px 16px #d9d2bd, 1200px 8px #8d8a80,
+    1310px 28px #d9d2bd, 1450px 12px #8d8a80, 1580px 24px #d9d2bd; }
+.sun { position:absolute; left:62%; bottom:38px; width:88px; height:88px; border-radius:50%;
+  background:linear-gradient(to bottom, #efdfae, #CFB87C 55%, #b08e4c); }
+.sun::after { content:""; position:absolute; inset:52% 0 0 0; background:repeating-linear-gradient(to bottom, transparent 0 5px, #2b2516 5px 8px); }
+.layer { position:absolute; inset:0; background-repeat:repeat-x; background-position:0 100%; }
+.far { background-size:400px 150px; animation:pan400 90s linear infinite;
+  background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='150' shape-rendering='crispEdges'><polygon points='0,126 0,92 48,70 80,84 128,50 176,80 216,64 264,90 312,58 360,82 400,92 400,126' fill='%23272829'/><polygon points='118,57 128,50 138,57 132,55 128,60 124,55' fill='%23A2A4A3'/><polygon points='303,64 312,58 321,64 316,62 312,67 308,62' fill='%23A2A4A3'/></svg>"); }
+.mid { background-size:600px 150px; animation:pan600 45s linear infinite;
+  background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='150' shape-rendering='crispEdges'><polygon points='70,126 130,38 160,44 182,126' fill='%23565A5C'/><polygon points='70,126 130,38 138,40 81,126' fill='%23CFB87C' fill-opacity='.4'/><polygon points='198,126 250,60 274,64 294,126' fill='%23565A5C'/><polygon points='198,126 250,60 257,62 208,126' fill='%23CFB87C' fill-opacity='.35'/><polygon points='308,126 350,80 368,84 384,126' fill='%234a4d4f'/><polygon points='308,126 350,80 356,82 316,126' fill='%23CFB87C' fill-opacity='.3'/><rect x='0' y='114' width='600' height='12' fill='%23121212'/><polygon points='14,116 22,98 30,116' fill='%23161a16'/><polygon points='38,116 46,102 54,116' fill='%23161a16'/><polygon points='186,116 194,100 202,116' fill='%23161a16'/><polygon points='402,116 410,96 418,116' fill='%23161a16'/><polygon points='428,116 436,102 444,116' fill='%23161a16'/><polygon points='470,116 478,98 486,116' fill='%23161a16'/><polygon points='520,116 528,100 536,116' fill='%23161a16'/><polygon points='560,116 568,96 576,116' fill='%23161a16'/></svg>"); }
+.coins { background-size:260px 150px; animation:pan260 7s linear infinite;
+  background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='150' shape-rendering='crispEdges'><rect x='182' y='62' width='6' height='10' fill='%23CFB87C'/><rect x='180' y='64' width='10' height='6' fill='%23CFB87C'/><rect x='184' y='64' width='2' height='6' fill='%238f7d4a'/><rect x='62' y='46' width='6' height='10' fill='%23CFB87C'/><rect x='60' y='48' width='10' height='6' fill='%23CFB87C'/><rect x='64' y='48' width='2' height='6' fill='%238f7d4a'/></svg>"); }
+.ground { top:auto; height:24px; background-size:32px 24px; animation:pan32 .9s linear infinite;
+  background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='24' shape-rendering='crispEdges'><rect width='32' height='4' fill='%23CFB87C'/><rect y='4' width='32' height='3' fill='%238f7d4a'/><rect y='7' width='32' height='17' fill='%23101010'/><rect x='1' y='9' width='14' height='6' fill='%23282828'/><rect x='17' y='9' width='14' height='6' fill='%23282828'/><rect x='0' y='17' width='7' height='6' fill='%23282828'/><rect x='9' y='17' width='14' height='6' fill='%23282828'/><rect x='25' y='17' width='7' height='6' fill='%23282828'/></svg>"); }
+@keyframes pan400 { to { background-position:-400px 100%; } }
+@keyframes pan600 { to { background-position:-600px 100%; } }
+@keyframes pan260 { to { background-position:-260px 100%; } }
+@keyframes pan32 { to { background-position:-32px 100%; } }
+.hero { position:absolute; left:14%; bottom:24px; width:80px; height:48px; animation:bob .36s steps(1) infinite; }
+.hero svg { width:80px; height:48px; overflow:visible; }
+.hero .fa { animation:legs .36s steps(1) infinite; } .hero .fb { animation:legs .36s steps(1) infinite reverse; }
+@keyframes legs { 0% { opacity:1; } 50% { opacity:0; } }
+@keyframes bob { 50% { transform:translateY(-2px); } }
+/* ---- the race: the bison is Midas, the grey ghost is SPY; the gap is the live "vs SPY" figure ---- */
+.hero { transition:left 1.4s ease; cursor:pointer; z-index:2; }
+.ghost { position:absolute; left:30%; bottom:27px; width:64px; height:38px; z-index:3;
+  transition:left 1.4s ease; animation:bob .42s steps(1) infinite; }
+.ghost svg { width:64px; height:38px; overflow:visible; display:block; opacity:.5; }   /* see-through, so the bison shows behind it */
+.ghost .fa { animation:legs .42s steps(1) infinite; } .ghost .fb { animation:legs .42s steps(1) infinite reverse; }
+.tag { position:absolute; bottom:100%; left:50%; transform:translateX(-50%); margin-bottom:3px; font:7px/1 var(--px);
+  color:var(--ink2); background:rgba(0,0,0,.6); padding:2px 3px; white-space:nowrap; pointer-events:none; }
+.hero .tag { color:var(--gold); }
+.ghost .tag { bottom:auto; top:100%; margin:1px 0 0; color:#e4e4e4; }   /* under the ghost: readable when neck and neck */
+.hero.jump, .ghost.jump { animation:jump .62s cubic-bezier(.3,.7,.4,1); }
+@keyframes jump { 0% { transform:translateY(0); } 45% { transform:translateY(-30px); } 100% { transform:translateY(0); } }
+.hero.gold svg { filter:brightness(1.35) saturate(1.6) drop-shadow(0 0 4px #ffe08a); }
+/* signposts (day, data points, vs SPY) and hurdles (upcoming events) scroll past */
+.sign, .hurdle { position:absolute; left:100%; bottom:24px; z-index:3; white-space:nowrap; font:7px/1.4 var(--px);
+  pointer-events:none; animation:pass 10s linear forwards; }
+.sign { color:#000; background:var(--gold); padding:3px 5px; margin-bottom:14px; box-shadow:2px 2px 0 #000; }
+.sign::after { content:""; position:absolute; left:50%; top:100%; width:3px; height:14px; background:#6b5530; }
+.sign.gold { background:#ffe08a; }
+.hurdle { color:var(--ink); padding:0 2px 16px; text-shadow:1px 1px 0 #000; }
+.hurdle::after { content:""; position:absolute; left:0; right:0; bottom:0; height:12px; box-shadow:2px 2px 0 #000;
+  background:repeating-linear-gradient(90deg, var(--loss) 0 6px, #f3ecd9 6px 12px); }
+@keyframes pass { to { left:-30%; } }
+/* Dionysus on a ledge, his orb in the colour of the risk */
+.cameo { position:absolute; left:86%; bottom:66px; width:36px; height:28px; z-index:1; }
+.cameo svg { width:36px; height:28px; display:block; overflow:visible; }
+@media (max-width:600px) { .cameo { display:none; } }
+@media (prefers-reduced-motion: reduce) { .hero, .ghost { transition:none; animation:none; } .ghost .fa { animation:none; }
+  .ghost .fb { display:none; } .sign, .hurdle { display:none; } }
+.hud { position:absolute; top:8px; left:max(12px, env(safe-area-inset-left, 0px)); right:12px; display:flex; flex-wrap:wrap; gap:6px 18px;
+  font:9px/1.6 var(--px); color:var(--ink); text-shadow:2px 2px 0 #000; }
+.hud b { font-weight:400; } .hud .w b { color:var(--gain); } .hud .l b { color:var(--loss); } .hud .g { color:var(--gold); }
+
+.tape { overflow:hidden; white-space:nowrap; border-bottom:3px solid var(--frame); background:#0a0a09; }
+.tape-track { display:inline-flex; padding:5px 0; animation:tape 80s linear infinite; }
+.tape:hover .tape-track { animation-play-state:paused; }
+.tk { padding-right:28px; color:var(--ink2); font-size:19px; } .tk b { color:var(--gold); margin-right:6px; font-weight:400; }
+@keyframes tape { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+
+/* ---- panels with pixel frames ---- */
+main { display:grid; gap:16px; padding:14px max(15px, env(safe-area-inset-right, 0px)) 32px max(15px, env(safe-area-inset-left, 0px)); max-width:1600px; margin:0 auto; }
+.row { display:grid; gap:16px; grid-template-columns:minmax(0, 1fr); }
+@media (min-width: 960px) { .r3 { grid-template-columns:minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, 1fr); }
+  .r2 { grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); } }
+.panel, .kpi { background:var(--panel); min-width:0;
+  box-shadow:0 -3px 0 var(--frame), 0 3px 0 var(--frame), -3px 0 0 var(--frame), 3px 0 0 var(--frame), 6px 9px 0 #000; }
+.panel { scroll-margin-top:96px; }
+.ph { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px 10px; background:var(--gold); color:#000;
+  padding:7px 9px; font:10px/1.4 var(--px); }
+.ph .sub { color:#3a3220; font:17px/1 var(--tx); }
+.pb { padding:10px; }
+.kpis { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:16px; }
+@media (min-width: 1280px) { .kpis { grid-template-columns:repeat(8, minmax(0, 1fr)); } }
+.kpi { padding:9px 10px 8px; }
+.kl { color:var(--gold); font:8.5px/1.4 var(--px); }
+.kv { font:15px/1.9 var(--px); white-space:nowrap; }
+.ks { color:var(--muted); font-size:17px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+@media (max-width: 560px) { .kpis { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; } .kv { font-size:12px; }
+  .top { position:static; } .kvlist dd { white-space:normal; } .stage { height:120px; } .sun { width:64px; height:64px; } .hud { font-size:8px; } }
+.up { color:var(--gain); } .dn { color:var(--loss); } .warn { color:var(--warn); } .mut { color:var(--muted); }
+.legend { display:flex; gap:16px; flex-wrap:wrap; color:var(--ink2); font-size:17px; margin-bottom:4px; }
+.key { display:inline-block; width:18px; border-top:3px solid; vertical-align:middle; margin-right:6px; }
+svg { width:100%; height:auto; display:block; overflow:visible; }
+.gridline { stroke:#1f1e1a; stroke-width:1; } .zero { stroke:#565A5C; stroke-width:1.5; }
+.tick { fill:var(--muted); font-size:15px; font-family:var(--tx); }
+.lineacc { fill:none; stroke:var(--acc); stroke-width:3; stroke-linejoin:miter; stroke-linecap:square; }
+.linespy { fill:none; stroke:var(--spy); stroke-width:2.5; stroke-dasharray:7 5; stroke-linejoin:miter; }
+.area { fill:var(--wash); } .enddot { stroke:var(--panel); stroke-width:2; }
+.endlabel { fill:var(--ink); font-size:17px; font-family:var(--tx); }
+.barw { fill:var(--gain); } .barl { fill:var(--loss); }
+.valtext { fill:var(--ink2); font-size:15px; font-family:var(--tx); } .symtext { fill:var(--ink); font-size:16px; font-family:var(--tx); }
+ul.feed { list-style:none; margin:0; padding:0; } ul.feed li { padding:6px 0 7px; border-bottom:1px solid var(--line); font-size:19px; line-height:1.2; }
+ul.feed li:last-child { border-bottom:0; } ul.feed time { color:var(--gold); font:8.5px/1.8 var(--px); margin-right:8px; white-space:nowrap; }
+ul.feed .chip { display:inline-block; font:8px/1 var(--px); color:var(--ink); border:2px solid var(--frame); padding:3px 4px; margin-right:5px; }
+ul.feed .src { color:var(--muted); font-size:16px; margin-left:6px; } ul.feed a { color:var(--ink); text-decoration:none; }
+ul.feed a:hover, ul.feed a:focus-visible { color:var(--gold); text-decoration:underline; }
+ul.feed .tent { color:var(--warn); font-size:16px; margin-left:6px; }
+.news-scroll { max-height:520px; overflow:auto; }
+#e-facts dd { white-space:normal; } #engine .kpi .ks, #engine .ks { white-space:normal !important; overflow:visible !important; text-overflow:clip !important; }
+.kvlist { display:grid; grid-template-columns:auto 1fr; gap:6px 12px; margin:0; align-items:baseline; }
+.kvlist dt { color:var(--gold); font:8.5px/1.6 var(--px); }
+.kvlist dd { margin:0; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:19px; }
+.meter { height:14px; background:#1a1a17; margin:10px 0 4px; position:relative; box-shadow:0 0 0 2px var(--frame); }
+.meter > div { position:absolute; inset:0 auto 0 0; background:repeating-linear-gradient(90deg, var(--gold) 0 6px, var(--gold2) 6px 8px); }
+.sigs { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+.sig { border:2px solid var(--frame); padding:0 6px; color:var(--ink2); font-size:18px; }
+.sig b { color:var(--ink); font-weight:400; }
+.scroll { overflow:auto; -webkit-overflow-scrolling:touch; } .tall { max-height:560px; }
+table { border-collapse:collapse; width:100%; font-size:19px; }
+th { position:sticky; top:0; z-index:1; background:var(--head); color:var(--gold); text-align:left; font:8.5px/1.4 var(--px);
+  padding:8px 9px; border-bottom:2px solid var(--frame); white-space:nowrap; }
+td { padding:3px 9px; border-bottom:1px solid var(--line); white-space:nowrap; }
+.n { text-align:right; }
+tbody tr:hover td { background:#191814; }
+tr.win td { background:var(--gain-bg); } tr.loss td { background:var(--loss-bg); }
+tr.win td:first-child { box-shadow:inset 4px 0 var(--gain); } tr.loss td:first-child { box-shadow:inset 4px 0 var(--loss); }
+tr.win:hover td { background:rgba(95,208,104,.19); } tr.loss:hover td { background:rgba(255,90,78,.2); }
+tr.dayrow td { background:#15140f; color:var(--gold); font:8.5px/1.4 var(--px); padding:9px 9px 6px; border-bottom:2px dashed var(--gray); }
+tr.total td { border-top:2px solid var(--frame); background:#13120e; color:var(--ink); }
+.tag { display:inline-block; min-width:74px; text-align:center; font:8.5px/1 var(--px); padding:5px 6px; }
+.tag.win { background:var(--gain); color:#000; box-shadow:2px 2px 0 #0b3d12; } .tag.loss { background:var(--loss); color:#000; box-shadow:2px 2px 0 #4d0f0a; }
+.tag.even { border:2px solid var(--muted); color:var(--ink2); } .tag.open { border:2px solid #2d5466; color:var(--buy); }
+.side { font:8.5px/1 var(--px); } .side.buy { color:var(--buy); } .side.sell { color:var(--gold); }
+.eng { color:var(--muted); }
+.why { color:var(--ink2); max-width:340px; overflow:hidden; text-overflow:ellipsis; }
+.tools { display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:10px; border-bottom:2px solid var(--line); }
+.seg { display:inline-flex; flex-wrap:wrap; gap:6px; }
+.seg button { background:#151512; color:var(--ink2); border:2px solid var(--frame); padding:6px 9px; cursor:pointer; font:8.5px/1 var(--px); box-shadow:2px 2px 0 #000; }
+.seg button:active { transform:translate(2px, 2px); box-shadow:none; }
+.seg button[aria-pressed="true"] { background:var(--gold); color:#000; border-color:var(--gold); }
+.seg button.fw[aria-pressed="true"] { background:var(--gain); border-color:var(--gain); }
+.seg button.fl[aria-pressed="true"] { background:var(--loss); border-color:var(--loss); }
+.seg button:focus-visible, select:focus-visible, .fkeys a:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+.tools label { font:8.5px/1 var(--px); }
+select { background:#151512; color:var(--ink); border:2px solid var(--frame); padding:3px 6px; font:18px var(--tx); }
+.score { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; margin:2px 2px 12px; }
+.score > div { background:#141310; padding:10px 6px 8px; text-align:center; box-shadow:0 0 0 2px var(--frame); }
+.big { font:26px/1.3 var(--px); } .lbl { font:8px/1.6 var(--px); color:var(--ink2); margin-top:4px; }
+.split { display:flex; height:22px; margin:4px 2px; box-shadow:0 0 0 2px var(--frame); font:8px/1 var(--px); color:#000; overflow:hidden; }
+.split > div { display:flex; align-items:center; padding:0 6px; white-space:nowrap; min-width:0; overflow:hidden; }
+.split .w { background:var(--gain); } .split .l { background:var(--loss); justify-content:flex-end; }
+.cap { display:flex; justify-content:space-between; color:var(--muted); font-size:17px; margin-top:4px; }
+.drow { display:grid; grid-template-columns:62px minmax(0, 1fr) 92px 64px; align-items:center; gap:8px; padding:3px 0; }
+.drow .nm { color:var(--gold); font:9px/1 var(--px); }
+.track { display:grid; grid-template-columns:1fr 1fr; height:14px; }
+.track > div { position:relative; } .track > div:first-child { border-right:2px solid var(--gray); }
+.track .neg { position:absolute; right:0; top:1px; bottom:1px; background:var(--loss); }
+.track .pos { position:absolute; left:0; top:1px; bottom:1px; background:var(--gain); }
+.rec { color:var(--ink2); font-size:17px; }
+h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
+.log { font:17px/1.3 var(--tx); color:var(--ink2); white-space:pre-wrap; word-break:break-word; max-height:360px; overflow:auto; margin:0; }
+.empty { color:var(--muted); padding:8px 0; }
+.foot { color:var(--muted); font-size:17px; }
+@media (prefers-reduced-motion: reduce) { .layer, .hero, .hero .fa, .dot.live { animation:none; } .hero .fb { display:none; } .tape-track { animation:none; } .tape { overflow-x:auto; } }
+.logo.ai { background:var(--buy); }
+.paper { max-width:980px; margin:0 auto; }
+.paper p, .paper li, .paper td, .paper dd { font:17px/1.6 Georgia, "Iowan Old Style", "Times New Roman", serif; color:var(--ink2); }
+.paper p { margin:0 0 12px; } .paper ul, .paper ol { margin:0 0 12px; padding-left:22px; } .paper li { margin:0 0 6px; }
+.paper strong { color:var(--ink); font-weight:600; } .paper em { color:var(--ink); }
+.paper h2 { color:var(--gold); font:11px/1.5 var(--px); margin:26px 0 10px; letter-spacing:.5px; }
+.paper h2 .n { color:var(--muted); margin-right:8px; }
+.paper h3 { font:9px/1.5 var(--px); color:var(--gold); margin:18px 0 8px; }
+.paper .abstract { border-left:4px solid var(--gold); background:#11100d; padding:12px 16px; margin:12px 0 18px; }
+.paper .abstract p { color:var(--ink); }
+.paper table { width:100%; border-collapse:collapse; margin:4px 0 14px; }
+.paper th { text-align:left; font:8.5px/1.6 var(--px); color:var(--gold); border-bottom:2px solid var(--frame); padding:6px 8px; vertical-align:bottom; }
+.paper td { border-bottom:1px solid var(--line); padding:6px 8px; vertical-align:top; font-size:16px; white-space:normal; overflow-wrap:anywhere; }
+.paper th { position:static; white-space:normal; background:transparent; }
+.paper td.n { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.paper code { font:15px/1.4 ui-monospace, Menlo, Consolas, monospace; color:var(--ink); background:#1a1916; padding:1px 4px; }
+.paper .cite { color:var(--muted); font-size:15px; }
+.paper figure { margin:8px 0 16px; } .paper figcaption { color:var(--muted); font:15px/1.4 Georgia, serif; margin-top:6px; }
+.paper .toc { columns:2 260px; margin:0 0 8px; } .paper .toc li { break-inside:avoid; }
+.livebar { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:12px; margin:10px 0 4px; }
+@media (max-width: 900px) { .livebar { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+.arch text { font-family:var(--tx); } .arch .bx { fill:#11100d; stroke:var(--frame); stroke-width:2; }
+.arch .bx.m { stroke:var(--gold); } .arch .bx.d { stroke:var(--buy); }
+.arch .t1 { fill:var(--ink); font-size:19px; } .arch .t2 { fill:var(--muted); font-size:15px; }
+.arch .ln { stroke:var(--muted); stroke-width:1.6; fill:none; marker-end:url(#arrow); }
+.arch .lb { fill:var(--ink2); font-size:14px; }
+</style></head><body>
+<header class="top">
+  <span class="logo">MIDAS</span><span class="logo ai">DIONYSUS</span>
+  <span class="cmd">RESEARCH OVERVIEW <b>· FOR REVIEWERS</b></span>
+  <nav class="fkeys" aria-label="Pages">
+    <a href="./"><b>1</b>MIDAS LIVE</a><a href="dionysus"><b>2</b>DIONYSUS</a><a href="memory"><b>3</b>HIS MEMORY</a><a href="#code"><b>4</b>CODE</a>
+  </nav>
+</header>
+<main><div class="paper">
+<h1 style="font:14px/1.5 var(--px);color:var(--ink);margin:6px 0 4px">An LLM as risk officer for a rules-based options strategy</h1>
+<p class="cite">Midas (rules) and Dionysus (a local language model) on an Alpaca paper account · MSBC 5220 project, continued as a six-month evaluation from Dec 2, 2026 · <a href="https://github.com/jones-benjam/alpaca-options-bot" target="_blank" rel="noopener">source code on GitHub</a></p>
+
+<div class="abstract">
+<p><strong>Abstract.</strong> We run a systematic options strategy (Midas) on a paper brokerage account, with a locally hosted language model (Dionysus, gpt-oss:20b) working beside it. A three-week class contest ended with the account down 38.5% while SPY rose 0.5%. A post-mortem traced the loss to eight measurable design errors: no stock-selection edge, nine positions that were really one bet, bet sizes that grew with profits, and rule changes made after seeing profit and loss, among others. Run 2 treats the original momentum rule as a <em>control</em> with no expected edge. It bounds risk with hard, pre-registered limits, and asks a narrower question of the model: can an LLM that may only <em>reduce</em> risk improve risk-adjusted results, and can its untraded picks show selection skill out of sample? Every model call is logged with the model build and a fingerprint of its prompt. Daily option chains are archived for testing, and all code changes are reviewed and tested before they ship.</p>
+</div>
+
+<h3>LIVE STATUS</h3>
+<div class="livebar" id="live">
+  <div class="kpi"><div class="kl">RUN 2 DAY</div><div class="kv sm" id="l-day">–</div><div class="ks">since Dec 2, 2026</div></div>
+  <div class="kpi"><div class="kl">ACCOUNT</div><div class="kv sm" id="l-acct">–</div><div class="ks" id="l-acct-s"></div></div>
+  <div class="kpi"><div class="kl">SPY, SAME PERIOD</div><div class="kv sm" id="l-spy">–</div><div class="ks">the benchmark</div></div>
+  <div class="kpi"><div class="kl">FROM THE HIGH</div><div class="kv sm" id="l-dd">–</div><div class="ks" id="l-dd-s">drawdown brake</div></div>
+  <div class="kpi"><div class="kl">DIONYSUS</div><div class="kv sm" id="l-ai">–</div><div class="ks" id="l-ai-s">last check-in</div></div>
+</div>
+
+<h2>CONTENTS</h2>
+<ol class="toc">
+  <li><a href="#q">Research questions</a></li><li><a href="#arch">System design</a></li>
+  <li><a href="#design">Experimental design</a></li><li><a href="#risk">Risk controls</a></li>
+  <li><a href="#llm">The language model's role and safeguards</a></li><li><a href="#contest">The contest run and its post-mortem</a></li>
+  <li><a href="#repro">Reproducibility and governance</a></li><li><a href="#limits">Limitations and threats to validity</a></li>
+  <li><a href="#code">Guide to the code</a></li>
+</ol>
+
+<h2 id="q"><span class="n">1</span>RESEARCH QUESTIONS</h2>
+<p><strong>The overall question.</strong> Run 2 is research, not a contest: can a rules-based options bot, with an AI risk desk, beat the market (SPY) <em>consistently</em>? That means on a risk-adjusted basis, out of sample, over months rather than weeks. Every trade, shadow trade and risk flag is a data point toward the answer, and success is a trustworthy answer, whether yes or no. The criteria were written down before any results (POLICY.md, "How the answer will be judged"). The verdict at the final review (about June 1, 2027) is <em>yes</em>, <em>no</em> or <em>inconclusive</em>. It rests on three sources that must agree: walk-forward lab tests on real option prices, shadow books on live prices, and live trading. Live trading alone gives too few trades, about 40 of the roughly 1,000 needed. Results are judged against SPY and against a risk-matched SPY scaled to the bot's actual exposure.</p>
+<p>Three narrower questions sit under it:</p>
+<ol>
+  <li><strong>Control.</strong> Does 12-1 month momentum, traded through 45-day at-the-money options with fixed 1.5% maximum-loss sizing, earn a risk-adjusted return above SPY after costs? The prior is <em>no</em>: in a five-year test the signal's information coefficient was about +0.03 (t ≈ 0.5). It serves as the baseline every other idea must beat.</li>
+  <li><strong>The LLM as risk officer.</strong> Do reduce-only risk flags from a language model (holding off new bets in one direction or one stock, or trimming a position) lower drawdowns and tail losses without giving up return? Each flag is scored by what the blocked or trimmed positions went on to do.</li>
+  <li><strong>The LLM as stock picker.</strong> Do the model's picks, recorded and scored but never traded, beat the rules' own top picks and random picks out of sample?</li>
+</ol>
+
+<h2 id="arch"><span class="n">2</span>SYSTEM DESIGN</h2>
+<figure>
+<svg class="arch" viewBox="0 0 900 410" role="img" aria-label="Architecture: Midas on Fly.io trades the Alpaca paper account and serves the dashboard; Dionysus on a Mac mini reads Midas's live data and posts notes to its inbox; GitHub holds the code, runs tests, the daily journal and the watchdog.">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <rect class="bx" x="20" y="20" width="230" height="88" rx="4"/><text class="t1" x="36" y="52">Alpaca paper account</text><text class="t2" x="36" y="76">orders, prices, option chains, news</text><text class="t2" x="36" y="96">paper endpoint hard-coded</text>
+  <rect class="bx m" x="330" y="20" width="250" height="118" rx="4"/><text class="t1" x="346" y="52">Midas · Fly.io</text><text class="t2" x="346" y="76">bot.py: signals, entries, exits</text><text class="t2" x="346" y="96">risk.py + POLICY.md: hard limits</text><text class="t2" x="346" y="116">live.py: dashboard, inbox</text>
+  <rect class="bx" x="660" y="20" width="220" height="88" rx="4"/><text class="t1" x="676" y="52">Public dashboard</text><text class="t2" x="676" y="76">live state, risk, market,</text><text class="t2" x="676" y="96">Dionysus, this page</text>
+  <rect class="bx d" x="330" y="230" width="250" height="130" rx="4"/><text class="t1" x="346" y="262">Dionysus · Mac mini</text><text class="t2" x="346" y="286">trader.py · gpt-oss:20b (Ollama)</text><text class="t2" x="346" y="306">dionysus_memory.py · SQLite</text><text class="t2" x="346" y="326">archive.py · events.py</text><text class="t2" x="346" y="346">no broker access, no keys to trade</text>
+  <rect class="bx" x="20" y="230" width="230" height="130" rx="4"/><text class="t1" x="36" y="262">GitHub</text><text class="t2" x="36" y="286">code, reviewed pull requests</text><text class="t2" x="36" y="306">tests on every change</text><text class="t2" x="36" y="326">daily journal · watchdog</text><text class="t2" x="36" y="346">audit log · option archive</text>
+  <rect class="bx" x="660" y="230" width="220" height="88" rx="4"/><text class="t1" x="676" y="262">A person</text><text class="t2" x="676" y="286">merges code, resumes after</text><text class="t2" x="676" y="306">a −25% brake, gets alerts</text>
+  <path class="ln" d="M330,64 L250,64"/><path class="ln" d="M250,84 L330,84"/><text class="lb" x="262" y="58">orders</text><text class="lb" x="262" y="102">data</text>
+  <path class="ln" d="M580,64 L660,64"/><text class="lb" x="592" y="58">live state</text>
+  <path class="ln" d="M420,138 L420,230"/><text class="lb" x="412" y="190" text-anchor="end">live facts (read-only)</text>
+  <path class="ln" d="M500,230 L500,138"/><text class="lb" x="508" y="166">notes, heartbeat,</text><text class="lb" x="508" y="182">memory copy (token)</text>
+  <path class="ln" d="M330,300 L250,300"/><text class="lb" x="256" y="292">audit log</text>
+  <path class="ln" d="M180,230 L380,138"/><text class="lb" x="214" y="174">code, calendars</text>
+  <path class="ln" d="M135,360 L135,382 L770,382 L770,318"/><text class="lb" x="452" y="402" text-anchor="middle">watchdog issues (email)</text>
+</svg>
+<figcaption>Figure 1. Only Midas can place orders. Dionysus reads Midas's public data and posts to a token-protected inbox; nothing he sends can place an order.</figcaption>
+</figure>
+<p>Midas runs on Fly.io as a single process. On each pass it rebuilds its book from the broker's order history, so it keeps no state that can drift. Dionysus runs on a Mac mini with a 20.9-billion-parameter open-weight model (gpt-oss:20b, MXFP4) served by Ollama, with no cloud AI service. GitHub holds the code; scheduled jobs there write the daily journal and watch both machines.</p>
+
+<h2 id="design"><span class="n">3</span>EXPERIMENTAL DESIGN</h2>
+<ul>
+  <li><strong>Benchmark and metrics</strong> (from <code>POLICY.md</code>): SPY total return over the same period. Results are judged risk-adjusted: the Sharpe ratio and the <em>deflated</em> Sharpe ratio (which allows for how many variants were tried), the maximum drawdown, and the information ratio against SPY. Each closed trade is split into market, sector and stock-specific parts.</li>
+  <li><strong>Pre-registration.</strong> Limits, gates and thresholds were written down before Run 2 traded. Rules change only at a monthly review, with out-of-sample evidence; a change that raises risk waits 5 trading days.</li>
+  <li><strong>Treatment arms for the model.</strong> (a) Risk flags (Phase 4, in development): log-only for the first 2 weeks, then applied automatically within the reduce-only menu, with a person able to veto. (b) Picks: scored over 1, 3 and 5 days against the rules' top picks and random picks, and planned as a "shadow book" that prices each pick as the exact option trade Midas would have made.</li>
+  <li><strong>Evidence gates before any idea gains capital.</strong> A strategy, including one built from the model's picks, gets capital only if it beats SPY out of sample, has a deflated Sharpe ratio above zero, and holds up in at least 3 months of shadow trading with the same risk engine. The model's picks influence the main book only after 400+ scored picks beat the rules at p &lt; 0.05. Live trades alone (about 40 in six months) cannot establish an edge, so out-of-sample shadow and walk-forward tests carry the weight.</li>
+</ul>
+
+<h2 id="risk"><span class="n">4</span>RISK CONTROLS</h2>
+<p>Enforced in code (<code>risk.py</code>) and checked against <code>POLICY.md</code> at every start; Midas refuses to trade if its settings break the policy.</p>
+<table>
+  <thead><tr><th>Control</th><th>Limit</th></tr></thead>
+  <tbody>
+    <tr><td>Bet size (maximum loss)</td><td>1.5% of the month's opening equity; same-day options 0.5%</td></tr>
+    <tr><td>Market exposure (SPY-equivalent, beta-weighted delta)</td><td>≤ 30% of equity net, ≤ 60% gross</td></tr>
+    <tr><td>Options held</td><td>≤ 20% of equity</td></tr>
+    <tr><td>Stress tests (Black-Scholes repricing)</td><td>SPY ±5% costs ≤ 5%; one stock ±15% costs ≤ 2%</td></tr>
+    <tr><td>Concentration</td><td>≤ 2 positions per group of related stocks, ≤ 5 in one direction</td></tr>
+    <tr><td>Drawdown brakes (from the high-water mark)</td><td>−10% halves new bets; −15% stops them; −25% sells everything with limit orders and stops until a person resumes</td></tr>
+    <tr><td>Losing streak; daily risk read</td><td>4 losses in a row halve bets; SPY below its 200-day average or 5-day volatility above 25% halves bets</td></tr>
+    <tr><td>Daily trim; earnings</td><td>At 3 pm the book is sold back inside every limit; no new bet within 5 days of a report, and positions sold before it</td></tr>
+  </tbody>
+</table>
+
+<h2 id="llm"><span class="n">5</span>THE LANGUAGE MODEL'S ROLE AND SAFEGUARDS</h2>
+<ul>
+  <li><strong>Asymmetric authority.</strong> The model may recommend reducing risk, never increasing it, choosing sizes or changing rules. In the contest it warned on Nov 18–20 that the book was one-way, but had no authority, and its own picks added to the same bet (its traded picks lost $13.7k, 1 of 5).</li>
+  <li><strong>Grounding.</strong> Every prompt is built from numbers Midas computed. Any dollar or percentage figure in the model's text that does not appear in those facts triggers a rewrite or is flagged (<code>unsupported_numbers</code> in <code>trader.py</code>). Structured outputs use a JSON schema, and when risk flags go live Midas will re-check every figure a flag cites before acting on it.</li>
+  <li><strong>Memory.</strong> One SQLite database (facts, every call, picks, flags, outcomes, notes). Prompts receive the 5 past days whose book most resembled today's, and what followed, capped at 1,500 characters, so prompts don't grow over time. A read-only copy is browsable on the <a href="memory">memory page</a>.</li>
+  <li><strong>Settings.</strong> Temperature 0.2 for picks and 0.4 for writing; context of 8,192 tokens per call.</li>
+</ul>
+
+<h2 id="contest"><span class="n">6</span>THE CONTEST RUN AND ITS POST-MORTEM</h2>
+<table>
+  <thead><tr><th>Nov 9 – Dec 1, 2026</th><th class="n">Value</th></tr></thead>
+  <tbody>
+    <tr><td>Whole account at the halt (from $100,000)</td><td class="n">$61,464 (−38.5%)</td></tr>
+    <tr><td>SPY over the same period</td><td class="n">+0.5%</td></tr>
+    <tr><td>Peak, Nov 20</td><td class="n">$238,173 (+138%)</td></tr>
+    <tr><td>Closed trades; winners</td><td class="n">37; 15 (40.5%)</td></tr>
+  </tbody>
+</table>
+<p>Each error below is measured by a script in <code>research/contest_review/</code>; none of the fixes was tuned and then evaluated on the same data.</p>
+<table>
+  <thead><tr><th>Error</th><th>Measurement</th><th>Run 2 response</th></tr></thead>
+  <tbody>
+    <tr><td>1. No selection edge</td><td>Favourable moves: +1.8% from the market, +0.7% from selection; selection edge t ≈ 1.1. Faster market-mood signals pointed the wrong way in 5 of 6 years.</td><td>Momentum demoted to control; mood no longer picks direction</td></tr>
+    <tr><td>2. One bet, nine positions</td><td>The Nov 20 book was about −930% of the sleeve in SPY-equivalent exposure: 1.6 independent bets</td><td>Exposure caps and stress tests before every entry</td></tr>
+    <tr><td>3. Sizing grew with profits</td><td>The same trades at fixed size: +53% instead of −71%</td><td>1.5% maximum loss on monthly capital</td></tr>
+    <tr><td>4. The option punished being right</td><td>On 2,190 real-price trades, "stock moved the right way, trade lost": 42% (14-day options) vs 9% (45-day debit spreads)</td><td>45-day options now; spreads next</td></tr>
+    <tr><td>5. Rules changed after P&amp;L</td><td>13 changes in 15 days</td><td>POLICY.md: monthly changes, out-of-sample evidence, 5-day wait to raise risk</td></tr>
+    <tr><td>6. A right warning with no authority</td><td>The model flagged the one-way book before the reversal</td><td>Reduce-only risk officer</td></tr>
+    <tr><td>7. Silent failures</td><td>The Mac mini was off about 4.5 days; failing tests reached a pull request</td><td>Heartbeat, watchdog alerts, tests on every change</td></tr>
+    <tr><td>8. Gaps</td><td>A 1-in-500 SPY day is 5.4%; one stock can gap 18.7% beyond its beta</td><td>Stress tests before entries and at 3 pm</td></tr>
+  </tbody>
+</table>
+
+<h2 id="repro"><span class="n">7</span>REPRODUCIBILITY AND GOVERNANCE</h2>
+<ul>
+  <li><strong>Exact code.</strong> The contest's trading code is the git tag <code>contest-final</code>; its records are frozen in <code>contest_2026/</code>. Run 2's changes land through reviewed pull requests, each with a written reason in <code>STRATEGY_LOG.md</code>.</li>
+  <li><strong>Tests.</strong> An offline simulation with a fake broker (<code>sim_test.py</code>) and self-tests for the model, memory, calendars and watchdog run on every pull request, on Python 3.9 and 3.12.</li>
+  <li><strong>Model provenance.</strong> Every model call is logged with its task, model build (digest), a SHA-256 fingerprint of the prompt, temperature, time and tokens. The rows are published monthly in <code>memory/log/</code>.</li>
+  <li><strong>Data.</strong> Each trading day's option chains (quotes, implied volatility and greeks) for all 16 stocks are saved to <code>archive/</code>, because these cannot be downloaded again later. Event dates come from the Federal Reserve, the Bureau of Labor Statistics and a weekly earnings calendar.</li>
+  <li><strong>Security.</strong> Paper trading only; keys live in environment secrets and were never committed. The model's machine holds no trading keys.</li>
+</ul>
+
+<h2 id="limits"><span class="n">8</span>LIMITATIONS AND THREATS TO VALIDITY</h2>
+<ul>
+  <li><strong>Paper fills.</strong> Free "indicative" option quotes make simulated fills somewhat optimistic; real slippage would be larger.</li>
+  <li><strong>Sample size and universe.</strong> Sixteen mostly large technology names, about five years of daily data, and option prices only from Feb 2024. Six months of live trading yields few independent trades.</li>
+  <li><strong>Model contamination.</strong> A language model may have seen historical market data and commentary in training, so it is never evaluated on periods before its use. Only forward, out-of-sample scoring counts.</li>
+  <li><strong>Model risk.</strong> Black-Scholes repricing at quoted implied volatility, and 60-day betas, are estimates. A gap beyond the stress scenarios can cost more than its limit.</li>
+  <li><strong>Multiple testing.</strong> Every variant is logged so the deflated Sharpe ratio can account for the number of trials.</li>
+  <li><strong>Single model, single regime.</strong> Results apply to one open-weight model and one market period.</li>
+</ul>
+
+<h2 id="code"><span class="n">9</span>GUIDE TO THE CODE</h2>
+<p>All standard-library Python 3.9+, with no third-party packages beyond time-zone data. Start with <code>README.md</code>, then <code>POLICY.md</code> and <code>STRATEGY_LOG.md</code>.</p>
+<table>
+  <thead><tr><th>File</th><th>What it does</th></tr></thead>
+  <tbody id="codemap"></tbody>
+</table>
+<p class="cite">This page reads live data from the bot every minute; nothing on it can place a trade.</p>
+</div></main>
+<script>window.OPTBOT_API = "https://msbc5220-optbot.fly.dev"; window.OPTBOT_FALLBACK = true;</script>
+<script>
+(function () {
+  "use strict";
+  var API = window.OPTBOT_API || "", REPO = "https://github.com/jones-benjam/alpaca-options-bot/blob/main/";
+  var FILES = [
+    ["bot.py", "Midas: signals, entries, exits, the ledger rebuilt from the broker, the main loop"],
+    ["risk.py", "The risk engine: beta-weighted exposure, premium, Black-Scholes stress tests, concentration, brakes"],
+    ["POLICY.md", "The hard limits and the rules for changing rules (enforced at startup)"],
+    ["config.py", "Every setting, with its reason"],
+    ["live.py", "The dashboard, this page, and Dionysus's token-protected inbox"],
+    ["trader.py", "Dionysus: prompts, number checks, picks, diary, desk notes, call logging"],
+    ["dionysus_memory.py", "His SQLite memory: recall by situation, search, audit log, heartbeat"],
+    ["events.py", "Earnings (weekly) and Fed/CPI/jobs calendars"],
+    ["archive.py", "Daily option-chain archive for research"],
+    ["watchdog.py", "Health checks that open and close a GitHub issue"],
+    ["sim_test.py", "Offline simulation with a fake broker"],
+    ["research/contest_review/README.md", "The eight contest errors, one script each"],
+    ["STRATEGY_LOG.md", "Every change with its reason, and the daily record"],
+    ["ROADMAP.md", "What comes next, and the evidence gates"]
+  ];
+  var tb = document.getElementById("codemap");
+  FILES.forEach(function (f) {
+    var tr = document.createElement("tr"), a = document.createElement("a"), td = document.createElement("td");
+    a.href = REPO + f[0]; a.target = "_blank"; a.rel = "noopener"; a.textContent = f[0]; td.appendChild(a); tr.appendChild(td);
+    var d = document.createElement("td"); d.textContent = f[1]; tr.appendChild(d); tb.appendChild(tr);
+  });
+  function set(id, t) { var e = document.getElementById(id); if (e) e.textContent = t; }
+  function pct(v) { return v == null ? "–" : (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1) + "%"; }
+  function ago(s) { s = Math.max(0, Math.round(s)); return s < 3600 ? Math.round(s / 60) + "m ago" : s < 172800 ? Math.round(s / 3600) + "h ago" : Math.round(s / 86400) + "d ago"; }
+  function poll() {
+    fetch(API + "/api/state", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (s) {
+      var a = s.account || {}, r = s.risk || {}, d = s.dionysus || {};
+      var start = new Date("2026-12-02T09:30:00-05:00"), days = Math.floor((Date.now() - start.getTime()) / 86400000) + 1;
+      set("l-day", days > 0 ? String(days) : "starts Dec 2");
+      set("l-acct", a.value ? "$" + Math.round(a.value).toLocaleString("en-US") : "–"); set("l-acct-s", pct(a.return_pct) + " since the start");
+      set("l-spy", pct(a.spy_return_pct));
+      set("l-dd", r.drawdown_pct != null ? pct(r.drawdown_pct) : "–"); set("l-dd-s", r.brake_text || "no brake");
+      set("l-ai", d.last_seen ? ago(d.age_seconds || 0) : d.waiting ? "waiting" : "–");
+      set("l-ai-s", d.quiet ? "quiet: may be offline" : d.waiting ? "the bot just restarted" : "last check-in");
+    }).catch(function () {});
+  }
+  poll(); setInterval(poll, 60000);
+})();
+</script></body></html>

@@ -314,3 +314,4 @@ Written automatically after each close once Run 2 is trading.
 
 | Date | Whole account | Account day | Bot's sleeve | Sleeve day | Sleeve profit | SPY day | SPY since start | Holding at close | Trades |
 |---|---|---|---|---|---|---|---|---|---|
+| 2026-12-03 (as of 10:40 ET) | $101,223 | +1.20% | $101,223 | n/a | +$1,223 | -0.44% | -0.48% | 1 COIN 01/15 110P (+47%), 4 NFLX 01/15 61P (+17%), 1 MSTR 01/15 90P (+58%), 1 IWM 01/15 280C (-9%), 1 AAPL 01/15 355C (-30%) | No trades |

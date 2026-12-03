@@ -66,6 +66,35 @@ button, select { font:inherit; }
 .hero .fa { animation:legs .36s steps(1) infinite; } .hero .fb { animation:legs .36s steps(1) infinite reverse; }
 @keyframes legs { 0% { opacity:1; } 50% { opacity:0; } }
 @keyframes bob { 50% { transform:translateY(-2px); } }
+/* ---- the race: the bison is Midas, the grey ghost is SPY; the gap is the live "vs SPY" figure ---- */
+.hero { transition:left 1.4s ease; cursor:pointer; z-index:2; }
+.ghost { position:absolute; left:30%; bottom:27px; width:64px; height:38px; z-index:3;
+  transition:left 1.4s ease; animation:bob .42s steps(1) infinite; }
+.ghost svg { width:64px; height:38px; overflow:visible; display:block; opacity:.5; }   /* see-through, so the bison shows behind it */
+.ghost .fa { animation:legs .42s steps(1) infinite; } .ghost .fb { animation:legs .42s steps(1) infinite reverse; }
+.tag { position:absolute; bottom:100%; left:50%; transform:translateX(-50%); margin-bottom:3px; font:7px/1 var(--px);
+  color:var(--ink2); background:rgba(0,0,0,.6); padding:2px 3px; white-space:nowrap; pointer-events:none; }
+.hero .tag { color:var(--gold); }
+.ghost .tag { bottom:auto; top:100%; margin:1px 0 0; color:#e4e4e4; }   /* under the ghost: readable when neck and neck */
+.hero.jump, .ghost.jump { animation:jump .62s cubic-bezier(.3,.7,.4,1); }
+@keyframes jump { 0% { transform:translateY(0); } 45% { transform:translateY(-30px); } 100% { transform:translateY(0); } }
+.hero.gold svg { filter:brightness(1.35) saturate(1.6) drop-shadow(0 0 4px #ffe08a); }
+/* signposts (day, data points, vs SPY) and hurdles (upcoming events) scroll past */
+.sign, .hurdle { position:absolute; left:100%; bottom:24px; z-index:3; white-space:nowrap; font:7px/1.4 var(--px);
+  pointer-events:none; animation:pass 10s linear forwards; }
+.sign { color:#000; background:var(--gold); padding:3px 5px; margin-bottom:14px; box-shadow:2px 2px 0 #000; }
+.sign::after { content:""; position:absolute; left:50%; top:100%; width:3px; height:14px; background:#6b5530; }
+.sign.gold { background:#ffe08a; }
+.hurdle { color:var(--ink); padding:0 2px 16px; text-shadow:1px 1px 0 #000; }
+.hurdle::after { content:""; position:absolute; left:0; right:0; bottom:0; height:12px; box-shadow:2px 2px 0 #000;
+  background:repeating-linear-gradient(90deg, var(--loss) 0 6px, #f3ecd9 6px 12px); }
+@keyframes pass { to { left:-30%; } }
+/* Dionysus on a ledge, his orb in the colour of the risk */
+.cameo { position:absolute; left:86%; bottom:66px; width:36px; height:28px; z-index:1; }
+.cameo svg { width:36px; height:28px; display:block; overflow:visible; }
+@media (max-width:600px) { .cameo { display:none; } }
+@media (prefers-reduced-motion: reduce) { .hero, .ghost { transition:none; animation:none; } .ghost .fa { animation:none; }
+  .ghost .fb { display:none; } .sign, .hurdle { display:none; } }
 .hud { position:absolute; top:8px; left:max(12px, env(safe-area-inset-left, 0px)); right:12px; display:flex; flex-wrap:wrap; gap:6px 18px;
   font:9px/1.6 var(--px); color:var(--ink); text-shadow:2px 2px 0 #000; }
 .hud b { font-weight:400; } .hud .w b { color:var(--gain); } .hud .l b { color:var(--loss); } .hud .g { color:var(--gold); }
@@ -107,6 +136,15 @@ svg { width:100%; height:auto; display:block; overflow:visible; }
 .area { fill:var(--wash); } .enddot { stroke:var(--panel); stroke-width:2; }
 .endlabel { fill:var(--ink); font-size:17px; font-family:var(--tx); }
 .barw { fill:var(--gain); } .barl { fill:var(--loss); }
+.valtext { fill:var(--ink2); font-size:15px; font-family:var(--tx); } .symtext { fill:var(--ink); font-size:16px; font-family:var(--tx); }
+ul.feed { list-style:none; margin:0; padding:0; } ul.feed li { padding:6px 0 7px; border-bottom:1px solid var(--line); font-size:19px; line-height:1.2; }
+ul.feed li:last-child { border-bottom:0; } ul.feed time { color:var(--gold); font:8.5px/1.8 var(--px); margin-right:8px; white-space:nowrap; }
+ul.feed .chip { display:inline-block; font:8px/1 var(--px); color:var(--ink); border:2px solid var(--frame); padding:3px 4px; margin-right:5px; }
+ul.feed .src { color:var(--muted); font-size:16px; margin-left:6px; } ul.feed a { color:var(--ink); text-decoration:none; }
+ul.feed a:hover, ul.feed a:focus-visible { color:var(--gold); text-decoration:underline; }
+ul.feed .tent { color:var(--warn); font-size:16px; margin-left:6px; }
+.news-scroll { max-height:520px; overflow:auto; }
+#e-facts dd { white-space:normal; } #engine .kpi .ks, #engine .ks { white-space:normal !important; overflow:visible !important; text-overflow:clip !important; }
 .kvlist { display:grid; grid-template-columns:auto 1fr; gap:6px 12px; margin:0; align-items:baseline; }
 .kvlist dt { color:var(--gold); font:8.5px/1.6 var(--px); }
 .kvlist dd { margin:0; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:19px; }
@@ -235,9 +273,9 @@ details[open] summary { margin-bottom:10px; }
 </head><body>
 <header class="top">
   <span class="logo ai">DIONYSUS</span>
-  <span class="cmd">THE AI TRADER <b>· WORKS WITH MIDAS</b></span>
+  <span class="cmd">THE RISK DESK <b>· WORKS WITH MIDAS</b></span>
   <nav class="fkeys" aria-label="Pages and sections">
-    <a href="./"><b>1</b>MIDAS LIVE</a><a href="#today"><b>2</b>TODAY</a><a href="#notes"><b>3</b>NOTES</a><a href="#record"><b>4</b>RECORD</a><a href="#journal"><b>5</b>JOURNAL</a><a href="#rules"><b>6</b>RULES</a>
+    <a href="./"><b>1</b>MIDAS LIVE</a><a href="#today"><b>2</b>TODAY</a><a href="#notes"><b>3</b>NOTES</a><a href="#record"><b>4</b>RECORD</a><a href="#journal"><b>5</b>JOURNAL</a><a href="#rules"><b>6</b>RULES</a><a href="memory"><b>7</b>MEMORY</a><a href="about"><b>8</b>RESEARCH</a>
   </nav>
   <span class="status"><span class="dot" id="statusdot"></span><span id="statustext">CONNECTING</span><span id="clock"></span></span>
 </header>
@@ -245,25 +283,49 @@ details[open] summary { margin-bottom:10px; }
   <div class="booth-row">
     <section class="panel" id="booth" aria-labelledby="booth-h"><div class="ph" id="booth-h">AT THE DESK <span class="sub" id="booth-sub"></span></div>
       <div class="pb">
-        <div class="stagebox"><canvas id="booth-cv" width="160" height="100" role="img" aria-label="Dionysus, an old trader with a long grey beard, at his desk"></canvas>
+        <div class="stagebox"><canvas id="booth-cv" width="160" height="100" role="img" aria-label="Dionysus, an old trader with a long grey beard, pondering a glowing orb at his risk desk"></canvas>
           <div class="closed-sign" id="booth-sign" hidden>CLOSED · OPENS 9:30 ET</div></div>
         <div class="speech"><b>DIONYSUS:</b> <span id="booth-line">…</span></div>
-        <p class="explain">Chalkboard: the account since the start, its lead over SPY in points, and today. The calendar crosses off the contest's trading days and the clock shows Eastern time. He toasts when Midas buys one of his picks.</p>
+        <p class="explain">The chalkboard reads N for net market exposure, G for gross (both as % of the account) and H for the distance from the account's high. The orb, the lamp and the stamp turn green, amber or red with the tightest limit; the gauge shows how much of it is used. He raises a red flag when a limit is broken or a brake is on, and dozes when the market is closed or his Mac mini goes quiet. The clock shows Eastern time.</p>
       </div></section>
-    <section class="panel" id="today"><div class="ph">HIS TRADE REQUESTS <span class="sub" id="today-sub"></span></div>
+    <section class="panel" id="today"><div class="ph">HIS PICKS <span class="sub" id="today-sub">scored, never traded</span></div>
       <div class="pb" id="today-body"><p class="empty">Loading…</p></div></section>
   </div>
 
-  <p class="lede"><i>Dionysus</i> is an AI trader running on the team's Mac mini. He suggests trades;
-    <b>Midas</b>, the bot, decides. Midas only buys a suggestion its own fixed rules approve, and it controls
-    every limit on risk. This page shows what Dionysus said, what Midas did about it, and how he is doing.</p>
+  <p class="lede"><i>Dionysus</i> is Midas's risk officer: an AI model running on the team's Mac mini. He watches
+    <b>Midas</b>'s book and says plainly where the risk is. He never trades: Midas, the bot, places every order under
+    fixed limits. This page shows his notes, his practice picks, and how the model itself is running.</p>
 
-  <section class="panel" aria-labelledby="how-h"><div class="ph" id="how-h">HOW A SUGGESTION BECOMES A TRADE</div>
+  <section class="panel" id="engine" aria-labelledby="engine-h"><div class="ph" id="engine-h">HIS MACHINE AND MODEL <span class="sub" id="engine-sub">from the Mac mini's latest check-in</span></div>
+    <div class="pb">
+      <div class="kpis k5" aria-label="The model and its machine">
+        <div class="kpi"><div class="kl">MODEL</div><div class="kv sm" id="e-model">–</div><div class="ks" id="e-model-s"></div></div>
+        <div class="kpi"><div class="kl">SIZE</div><div class="kv sm" id="e-size">–</div><div class="ks" id="e-size-s"></div></div>
+        <div class="kpi"><div class="kl">MACHINE</div><div class="kv sm" id="e-mach">–</div><div class="ks" id="e-mach-s"></div></div>
+        <div class="kpi"><div class="kl">SPEED</div><div class="kv sm" id="e-speed">–</div><div class="ks" id="e-speed-s"></div></div>
+        <div class="kpi"><div class="kl">LAST CHECK-IN</div><div class="kv sm" id="e-beat">–</div><div class="ks" id="e-beat-s"></div></div>
+      </div>
+      <div class="row r2" style="margin-top:14px">
+        <div><h3 style="margin-top:0">SPEED OF EACH MODEL CALL <span class="mut" style="letter-spacing:0">tokens a second, last 3 days</span></h3>
+          <div id="chart-speed"><p class="empty">No model calls recorded yet.</p></div></div>
+        <div><h3 style="margin-top:0">WHAT HIS CALLS WERE FOR <span class="mut" style="letter-spacing:0">last 3 days</span></h3>
+          <div id="chart-tasks"><p class="empty">No model calls recorded yet.</p></div></div>
+      </div>
+      <h3>CHECK-INS, LAST 24 HOURS <span class="mut" id="beats-sub" style="letter-spacing:0"></span></h3>
+      <div id="chart-beats"><p class="empty">No check-ins recorded since Midas last restarted.</p></div>
+      <dl class="kvlist" id="e-facts" style="margin-top:12px"></dl>
+      <p style="margin:10px 0 0"><a href="memory">Browse his memory database →</a></p>
+      <p class="explain">A token is about three-quarters of a word. The model runs entirely on the Mac mini, with no cloud service and no cost.
+        Each call's prompt is never sent anywhere; only its timing and size are shown here.</p>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="how-h"><div class="ph" id="how-h">HOW HE WORKS</div>
     <div class="pb"><div class="steps">
-      <div class="step"><div class="when">1 · EACH EVENING</div><div class="what"><i>Dionysus</i> studies the day and suggests up to 3 trades, each rated 1 to 5.</div></div>
-      <div class="step"><div class="when">2 · 9:45 AM ET</div><div class="what"><b>Midas</b> checks each rated 3 or more against its rules. Approved ones go first.</div></div>
-      <div class="step"><div class="when">3 · IF CASH IS SHORT</div><div class="what">For a 4 or 5, Midas may sell part of a winning bet Dionysus named, just enough to pay for it.</div></div>
-      <div class="step"><div class="when">4 · EACH NIGHT</div><div class="what"><i>Dionysus</i> reads how it went, writes lessons, and may change one of Midas's settings for the next day.</div></div>
+      <div class="step"><div class="when">1 · EVERY 30 MINUTES</div><div class="what"><i>Dionysus</i> reads Midas's live book and its risk numbers and writes a desk note.</div></div>
+      <div class="step"><div class="when">2 · EACH EVENING</div><div class="what">He writes his diary as risk officer and picks up to 3 trades. They are scored, never traded.</div></div>
+      <div class="step"><div class="when">3 · EACH NIGHT</div><div class="what">Everything goes into his memory. He writes lessons that are read back to him next time.</div></div>
+      <div class="step"><div class="when">4 · NEXT (PHASE 4)</div><div class="what">Reduce-only risk flags that <b>Midas</b> checks itself, logged only for the first 2 weeks.</div></div>
     </div></div>
   </section>
 
@@ -293,10 +355,10 @@ details[open] summary { margin-bottom:10px; }
 
   <section class="panel"><div class="pb"><details><summary>WHAT THE WORDS MEAN</summary><dl class="gloss">
     <dt>CALL / PUT</dt><dd>A call is a bet a stock rises; a put is a bet it falls. The most a bet can lose is what was paid for it.</dd>
-    <dt>CONVICTION</dt><dd>How sure Dionysus is, from 1 (a punt) to 5 (he would bet the desk). Midas ignores 1 and 2.</dd>
-    <dt>THREE-WEEK BET</dt><dd>Midas's main kind of trade: an option that expires in about three weeks. Dionysus's picks are always this kind.</dd>
-    <dt>SLEEVE</dt><dd>The $50,000 of the class account that Midas manages.</dd>
-    <dt>LEAD LOCK</dt><dd>A rule that protects the account's lead over SPY: when the lead is thin, Midas stops opening new bets.</dd>
+    <dt>CONVICTION</dt><dd>How sure Dionysus is about a practice pick, from 1 to 5. In Run 2 his picks are scored only; they never trade.</dd>
+    <dt>MAIN BET</dt><dd>Midas's main kind of trade: an option about 45 days from expiry, sold with 21 days left.</dd>
+    <dt>THE ACCOUNT</dt><dd>Run 2's $100,000 paper account, which Midas trades on its own.</dd>
+    <dt>BRAKE</dt><dd>Measured from the account's high: at -10% new bets are halved, at -15% they stop, at -25% Midas sells everything.</dd>
     <dt>RIGHT AFTER 1 DAY</dt><dd>A pick counts as right if the stock moved its way by the next day's close, whether or not it was traded.</dd>
   </dl></details></div></section>
   <p class="foot" id="foot">The page checks for news every minute; a new note can take up to 5 minutes to appear.</p>
@@ -312,7 +374,9 @@ window.Booth = (function () {
     "4": "101101111001001", "5": "111100111001111", "6": "111100111101111", "7": "111001001001001",
     "8": "111101111101111", "9": "111101111001111", "+": "000010111010000", "-": "000000111000000",
     ".": "000000000000010", "D": "110101101101110", "I": "111010010010111", "O": "111101101101111",
-    "N": "101111111101101", "Y": "101101010010010", "S": "111100111001111", "U": "101101101101111", " ": "000000000000000"
+    "N": "110101101101101", "Y": "101101010010010", "S": "111100111001111", "U": "101101101101111", " ": "000000000000000",
+    "G": "111100101101111", "H": "101101111101101", "E": "111100111100111", "T": "111010010010010", "R": "110101110101101",
+    "A": "010101111101101", "K": "101101110101101", "L": "100100100100111", "X": "101101010101101"
   };
   function make(cv) {
     var x = cv.getContext("2d");
@@ -337,7 +401,8 @@ window.Booth = (function () {
     var motes = []; for (var m = 0; m < 9; m++) motes.push([hash(m, 5) * 50 + 4, hash(m, 6) * 26 + 70, hash(m, 7)]);
 
     function head(cx, cy, mood, blink, t) {
-      var dn = mood === "down" || mood === "denied", shut = blink || mood === "closed";
+      var dn = mood === "alarmed" || mood === "watchful", shut = blink || mood === "closed" || mood === "dozing";
+      var look = mood === "calm" || mood === "watchful" ? 1 : 0;   // gazing down at the orb
       // long wild hair behind, falling to the shoulders
       for (var y = 28; y < 64; y++) for (var side = -1; side <= 1; side += 2) {
         var w0 = 4 + Math.floor((y - 28) / 8);
@@ -383,7 +448,7 @@ window.Booth = (function () {
       else {
         R("#5a3e2c", cx - 8, cy - 3, 4, 1); R("#5a3e2c", cx + 4, cy - 3, 4, 1);
         R("#e8dec8", cx - 8, cy - 2, 4, 1); R("#e8dec8", cx + 4, cy - 2, 4, 1);
-        R("#3a2a1e", cx - 7, cy - 2, 2, 1); R("#3a2a1e", cx + 5, cy - 2, 2, 1); R("#fff", cx - 7, cy - 2); R("#fff", cx + 5, cy - 2);
+        R("#3a2a1e", cx - 7 + look, cy - 2, 2, 1); R("#3a2a1e", cx + 5 + look, cy - 2, 2, 1); R("#fff", cx - 7 + look, cy - 2); R("#fff", cx + 5 + look, cy - 2);
       }
       R("#8a5e42", cx - 9, cy - 1, 5, 1); R("#9a6e50", cx - 8, cy, 4, 1); R("#7c5540", cx + 3, cy - 1, 5, 1); R("#8a5e42", cx + 4, cy, 4, 1);
       // crow's feet
@@ -434,15 +499,46 @@ window.Booth = (function () {
       // mouth
       var my2 = top + 6;
       R("#3a2a22", cx - 3, my2, 7, 1);
-      if (mood === "approved") { R("#3a2a22", cx - 4, my2 - 1); R("#3a2a22", cx + 4, my2 - 1); R("#8a5a48", cx - 2, my2 + 1, 5, 1); }
-      else if (mood === "down" || mood === "denied") { R("#3a2a22", cx - 4, my2 + 1); R("#3a2a22", cx + 4, my2 + 1); }
+      if (mood === "calm") { R("#3a2a22", cx - 4, my2 - 1); R("#3a2a22", cx + 4, my2 - 1); R("#8a5a48", cx - 2, my2 + 1, 5, 1); }
+      else if (mood === "alarmed") { R("#3a2a22", cx - 4, my2 + 1); R("#3a2a22", cx + 4, my2 + 1); }
       else R("#8a5a48", cx - 2, my2 + 1, 5, 1);
     }
 
-    function goblet(gx, gy) {
-      R("#9ea0a2", gx, gy, 7, 1); R("#5a1a2a", gx + 1, gy + 1, 5, 1); R("#7a2a3a", gx + 1, gy + 1, 2, 1);
-      R("#c4c6c8", gx, gy + 1, 1, 3); R("#9ea0a2", gx + 1, gy + 2, 4, 2); R("#6e7072", gx + 6, gy + 1, 1, 3); R("#c4c6c8", gx + 1, gy + 2);
-      R("#8e9092", gx + 1, gy + 4, 5, 1); R("#8e9092", gx + 2, gy + 5, 3, 1); R("#8e9092", gx + 3, gy + 6, 1, 2); R("#9ea0a2", gx + 1, gy + 8, 5, 1);
+    // the colours of risk: 0 inside every limit, 1 close to one, 2 over one (or a brake on)
+    var GLOW = [["#1f5a5e", "#3f9aa0", "#9fe0d8"], ["#6a4a12", "#c8922a", "#ffe08a"], ["#5a1a14", "#c0402e", "#ffb0a0"]];
+    function orb(ox, oy, level, t, dim) {
+      var g = dim ? ["#26262c", "#3a3a46", "#6a6a80"] : GLOW[level] || GLOW[0], r = 6;
+      if (!dim) { x.fillStyle = "rgba(" + (level === 2 ? "255,90,70" : level === 1 ? "255,200,90" : "120,220,210") + ",.13)";
+        x.beginPath(); x.arc(ox + 0.5, oy + 0.5, r + 3, 0, Math.PI * 2); x.fill(); }
+      for (var yy = -r; yy <= r; yy++) for (var xx = -r; xx <= r; xx++) {
+        var d2 = xx * xx + yy * yy; if (d2 > r * r + 2) continue;
+        var shade = (xx + yy) / (2 * r);           // lit from the banker's lamp, top left
+        R(d2 > (r - 1) * (r - 1) + 1 ? g[0] : shade < -0.35 ? g[2] : shade < 0.25 ? g[1] : g[0], ox + xx, oy + yy);
+      }
+      // the mist inside, turning slowly while he ponders
+      for (var i = 0; i < 4; i++) { var an = t / 9 + i * 1.57, rr = 2 + (i % 2);
+        R(dim ? g[1] : g[2], ox + Math.round(Math.cos(an) * rr), oy + Math.round(Math.sin(an) * rr * 0.7)); }
+      R("#ffffff", ox - 3, oy - 3); R("rgba(255,255,255,.6)", ox - 2, oy - 4);
+      // brass stand
+      R("#6b5530", ox - 4, oy + 6, 9, 2); R("#a88a4a", ox - 3, oy + 6, 7, 1); R("#6b5530", ox - 2, oy + 5, 5, 1);
+    }
+    function flag(fx, fy, t) {
+      R("#8f7d4a", fx, fy, 1, 18);
+      for (var fyy = 0; fyy < 6; fyy++) for (var fxx = 1; fxx < 11; fxx++) { var wave = Math.round(Math.sin(fxx / 2.5 + t / 3) * 0.8);
+        R(fxx > 8 ? "#8f2a22" : "#c0402e", fx + fxx, fy + fyy + wave); }
+    }
+    function gauge(gx, gy, used, closed) {
+      R("#3b2e22", gx - 7, gy - 7, 15, 8); R("#d8ccb0", gx - 6, gy - 6, 13, 6);
+      R("#4f7a3a", gx - 6, gy - 1, 4, 1); R("#c8922a", gx - 1, gy - 6, 3, 1); R("#c0402e", gx + 4, gy - 1, 3, 1);
+      var a = (-90 + Math.min(1.2, Math.max(0, (used || 0) / 100)) * 150) * Math.PI / 180;
+      for (var i = 0; i < 6; i++) R(closed ? "#5f5442" : "#2b2620", gx + Math.round(Math.sin(a) * i), gy - Math.round(Math.cos(a) * i));
+      R("#8f2a22", gx, gy);
+    }
+    function lamp(lx, ly, level, dim) {
+      R("#2b2620", lx, ly, 8, 20); R("#3b3830", lx, ly, 8, 1);
+      [["#c0402e", "#4a1c16", 2], ["#e0a83a", "#4a3a16", 1], ["#5fd068", "#1c3a20", 0]].forEach(function (c, i) {
+        var on = !dim && level === c[2]; R(on ? c[0] : c[1], lx + 2, ly + 2 + i * 6, 4, 4);
+        if (on) R("rgba(255,255,255,.7)", lx + 2, ly + 2 + i * 6); });
     }
     function hand(hx, hy, flip) {
       R("#b88a66", hx, hy, 6, 4); R("#d2a882", hx + (flip ? 3 : 0), hy, 3, 1); R("#9a6e50", hx, hy + 3, 6, 1);
@@ -458,9 +554,10 @@ window.Booth = (function () {
       // chalkboard
       R("#4a3a28", 20, 14, 38, 26); R("#26302a", 22, 16, 34, 22);
       for (var ch = 0; ch < 40; ch++) R("rgba(220,215,200,.06)", 22 + Math.floor(hash(ch, 1) * 34), 16 + Math.floor(hash(ch, 2) * 22), 2, 1);
-      (data.chalk || [["+239", 1], ["-38", -1], ["+46.5", 1]]).slice(0, 3).forEach(function (cl, i) {
-        var ink = cl[1] > 0 ? "#bfd9b0" : cl[1] < 0 ? "#d79a8e" : "#d9d4c8"; text(String(cl[0]).slice(0, 6), 25, 18 + i * 7, ink);
-        if (cl[1] > 0) { R(ink, 49, 20 + i * 7, 3, 1); R(ink, 50, 19 + i * 7); } else if (cl[1] < 0) { R(ink, 49, 20 + i * 7, 3, 1); R(ink, 50, 21 + i * 7); } });
+      // N: net market exposure, G: gross, H: distance from the high (all % of the account)
+      (data.chalk || [["N", "--", 0], ["G", "--", 0], ["H", "--", 0]]).slice(0, 3).forEach(function (cl, i) {
+        var ink = ["#bfd9b0", "#e6c37a", "#d79a8e"][cl[2]] || "#d9d4c8";
+        text(cl[0], 24, 18 + i * 7, "#d9d4c8"); text(String(cl[1]).slice(0, 5), 30, 18 + i * 7, ink); });
       R("#d9d4c8", 50, 37, 4, 1); R("#e8e2d2", 53, 37, 2, 1);
       // clock with the real Eastern time
       var cxk = 134, cyk = 22; for (var a = 0; a < 64; a++) { var an = a / 64 * Math.PI * 2; R("#8f7d4a", cxk + Math.round(Math.cos(an) * 8), cyk + Math.round(Math.sin(an) * 8)); }
@@ -469,14 +566,14 @@ window.Booth = (function () {
       var hh = now.h % 12 + now.m / 60, mm = now.m;
       function arm(len, ang, col) { for (var i = 1; i <= len; i++) R(col, cxk + Math.round(Math.sin(ang) * i), cyk - Math.round(Math.cos(ang) * i)); }
       arm(4, hh / 12 * Math.PI * 2, "#2b2620"); arm(6, mm / 60 * Math.PI * 2, "#2b2620"); R("#8f2a22", cxk, cyk);
-      // calendar counting down to Dec 2
-      R("#d8ccb0", 106, 34, 18, 18); R("#8f2a22", 106, 34, 18, 3);
-      var total = data.total || 17, played = data.played == null ? 9 : data.played;
-      for (var dd = 0; dd < total; dd++) { var dx = 107 + (dd % 6) * 3, dy = 39 + Math.floor(dd / 6) * 4, gone = dd < played; R(gone ? "#8f2a22" : "#5f5442", dx, dy, 2, 2); if (gone) R("#d8ccb0", dx, dy); }
+      // the risk lamp: green inside every limit, amber close to one, red over one or braking
+      var level = data.level || 0;
+      lamp(134, 33, level, closed || mood === "dozing");
       // shelves: ledgers, bottles, a cobweb
       [46, 56, 66].forEach(function (sy) { R("#3b3025", 18, sy + 9, 30, 1); }); R("#3b3025", 102, 75, 42, 1);
       books.forEach(function (b) { R(b[4], b[0], b[1], b[2], b[3]); R("rgba(255,255,255,.07)", b[0], b[1], 1, b[3]); R("rgba(0,0,0,.25)", b[0], b[1] + 2, b[2], 1); });
-      [[126, 0], [131, 1], [136, 0]].forEach(function (bt) { R("#24402b", bt[0], 64 + bt[1], 4, 11 - bt[1]); R("#24402b", bt[0] + 1, 60 + bt[1], 2, 4); R("#5a1a2a", bt[0] + 1, 59 + bt[1], 2, 1); R("#4f7a58", bt[0], 66 + bt[1], 1, 5); R("#CFB87C", bt[0], 69, 4, 2); });
+      // risk binders where the wine used to be
+      [[125, "#2f4a5a"], [130, "#5a2433"], [135, "#3f5a3f"], [140, "#8f7d4a"]].forEach(function (bd) { R(bd[1], bd[0], 62, 4, 13); R("rgba(255,255,255,.12)", bd[0], 62, 1, 13); R("#d8ccb0", bd[0] + 1, 66, 2, 3); });
       for (var cw = 0; cw < 7; cw++) { R("rgba(200,200,190,.18)", 19 + cw, 13 + cw); R("rgba(200,200,190,.12)", 19 + cw * 2, 13); R("rgba(200,200,190,.12)", 19, 13 + cw * 2); }
       // ticker tape across the top
       R("#100f0c", 0, 0, W, 10); R("#3b3830", 0, 10, W, 1);
@@ -495,7 +592,7 @@ window.Booth = (function () {
       // head, beard
       var dn = head(cx, 40 + oy, mood, blink, t);
       beard(cx, 45 + oy, mood, t);
-      if (mood === "down") { var drip = (t >> 1) % 12; R("#9fc3d4", cx + 12, 31 + oy + Math.floor(drip / 3), 1, 2); R("#cfe3ea", cx + 12, 31 + oy + Math.floor(drip / 3)); }
+      if (mood === "alarmed") { var drip = (t >> 1) % 12; R("#9fc3d4", cx + 12, 31 + oy + Math.floor(drip / 3), 1, 2); R("#cfe3ea", cx + 12, 31 + oy + Math.floor(drip / 3)); }
       // counter
       R("#5e4a34", 0, 80, W, 11); for (var gx2 = 0; gx2 < W; gx2 += 3) if (hash(gx2, 3) < 0.6) R("#4e3c2a", gx2, 82 + Math.floor(hash(gx2, 4) * 7), 2 + Math.floor(hash(gx2, 5) * 4), 1);
       R("#7a6040", 0, 80, W, 1); R("#7a6040", 0, 90, W, 1); R("#3b2e22", 0, 91, W, 9); R("#33281d", 4, 93, 50, 5); R("#33281d", 106, 93, 50, 5);
@@ -503,14 +600,15 @@ window.Booth = (function () {
       R("#6b5530", 60, 92, 40, 7); R("#a88a4a", 61, 93, 38, 5); R("#c9a96a", 61, 93, 38, 1); text("DIONYSUS", 64, 93, "#4a3a20");
       // the trade slip, pencil hand, ink pad, coins
       R("rgba(0,0,0,.35)", 59, 83, 28, 8); R("#d8ccb0", 58, 82, 28, 8); for (var ln = 0; ln < 3; ln++) R("#a89c80", 60, 84 + ln * 2, 14 - ln * 3, 1);
-      var sc = data.slip || (mood === "denied" ? "#8f2a22" : closed ? "#6b6252" : "#3f6b34"); R(sc, 77, 83, 7, 1); R(sc, 77, 87, 7, 1); R(sc, 77, 83, 1, 5); R(sc, 83, 83, 1, 5); R(sc, 79, 85, 3, 1);
+      var sc = closed ? "#6b6252" : ["#3f6b34", "#a8802a", "#8f2a22"][level]; R(sc, 77, 83, 7, 1); R(sc, 77, 87, 7, 1); R(sc, 77, 83, 1, 5); R(sc, 83, 83, 1, 5); R(sc, 79, 85, 3, 1);
       R("#c9a227", 52, 79, 1, 5); R("#2b2620", 52, 84); hand(48, 80, false);
-      R("#2b2620", 92, 84, 9, 4); R(mood === "denied" ? "#7a2620" : "#2f5a2a", 93, 85, 7, 2); R("#6b5a40", 95, 78, 3, 6); R("#8f7d4a", 94, 77, 5, 1);
-      [0, 1, 2, 3].forEach(function (cn) { R(cn % 2 ? "#a88a4a" : "#CFB87C", 116, 86 - cn * 2, 6, 2); }); R("#e8d9a8", 117, 80);
-      // goblet: raised in a toast when his pick is approved
-      var raise = mood === "approved" && ((t >> 3) % 6 < 4);
-      if (raise) { goblet(98, 52 + oy); hand(98, 61 + oy, true); R("#5a2433", 97, 65 + oy, 9, 15); }
-      else { goblet(104, 74); hand(110, 80, true); }
+      // the gauge: how much of the tightest limit is used
+      gauge(119, 88, data.used, closed);
+      // the orb he ponders; it takes the colour of the risk
+      orb(99, 72, level, closed || mood === "dozing" ? 0 : t, closed || mood === "dozing");
+      // a red flag goes up when a limit is broken or a brake is on
+      if (mood === "alarmed" && ((t >> 3) % 6 < 5)) { R("#5a2433", 106, 62 + oy, 8, 18); hand(106, 57 + oy, true); flag(111, 40 + oy, t); }
+      else hand(106, 77, true);
       // banker's lamp
       R("#a88a4a", 6, 87, 16, 3); R("#c9a96a", 6, 87, 16, 1); R("#8f7d4a", 13, 70, 2, 17);
       R("#2f5a3a", 3, 64, 22, 6); R("#4f8a5a", 4, 64, 20, 1); R("#5f9a6a", 6, 65, 6, 1); R("#1f3f28", 3, 69, 22, 1); R(closed ? "#5a5040" : "#f0dca0", 5, 70, 18, 1);
@@ -523,8 +621,9 @@ window.Booth = (function () {
       if (!closed) {
         x.fillStyle = "rgba(255,226,160," + (0.08 + (t % 41 === 0 ? 0.03 : 0)) + ")"; x.beginPath(); x.moveTo(4, 70); x.lineTo(24, 70); x.lineTo(70, 92); x.lineTo(0, 92); x.closePath(); x.fill();
         motes.forEach(function (mt, i) { var my = 72 + ((mt[1] - 70 + t * 0.15 * (0.5 + mt[2])) % 18), mx = mt[0] + Math.sin(t / 15 + i) * 2; R("rgba(255,240,200,.5)", Math.round(mx), Math.round(my)); });
-      } else {
-        x.fillStyle = "rgba(0,0,0,.42)"; x.fillRect(0, 0, W, H);
+      }
+      if (closed) { x.fillStyle = "rgba(0,0,0,.42)"; x.fillRect(0, 0, W, H); }
+      if (closed || mood === "dozing") {
         var z = (t >> 3) % 4; [[96, 28], [101, 22], [106, 16]].forEach(function (pz, i) { if (i < z) { R("#e6dcc3", pz[0], pz[1], 3, 1); R("#e6dcc3", pz[0] + 1, pz[1] + 1); R("#e6dcc3", pz[0], pz[1] + 2, 3, 1); } });
       }
     }
@@ -537,8 +636,102 @@ window.Booth = (function () {
 (function () {
   "use strict";
   var API = window.OPTBOT_API || "", DESK = window.MIDAS_DESK || API + "/api/dionysus/desk";
-  var desk = null, snap = null;
+  var desk = null, snap = null, beat = null;
   function $(id) { return document.getElementById(id); }
+  var SVG = "http://www.w3.org/2000/svg";
+  function sv(name, attrs, parent) { var e = document.createElementNS(SVG, name); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  var TASKS = { desk: "desk notes", diary: "diary", picks: "picks", reflect: "lessons", propose: "proposals",
+    tune: "settings changes", second_look: "second looks", risk: "risk reviews", chat: "chat" };
+  function hm(d) { return d.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }); }
+
+  function speedChart(box, calls) {
+    clear(box);
+    var pts = calls.filter(function (c) { return c.tps; });
+    if (pts.length < 2) { el("p", "empty", box, pts.length ? "One call so far; the chart starts at two." : "No model calls recorded yet."); return; }
+    var W = 520, H = 200, L = 44, R = 74, T = 10, B = 24, pw = W - L - R, ph = H - T - B;
+    var vals = pts.map(function (c) { return c.tps; }), top = Math.max.apply(null, vals);
+    var step = top > 80 ? 20 : top > 40 ? 10 : 5, hi = Math.ceil(top / step) * step || step;
+    var x = function (i) { return L + pw * (pts.length < 2 ? 0.5 : i / (pts.length - 1)); }, y = function (v) { return T + ph * (1 - v / hi); };
+    var svg = sv("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Tokens a second for each of his recent model calls" }, box);
+    for (var t = 0; t <= hi; t += step) { sv("line", { "class": t === 0 ? "zero" : "gridline", x1: L, x2: L + pw, y1: y(t), y2: y(t) }, svg);
+      sv("text", { "class": "tick", x: L - 6, y: y(t) + 4, "text-anchor": "end" }, svg).textContent = t; }
+    var sorted = vals.slice().sort(function (a, b) { return a - b; }), med = sorted[Math.floor(sorted.length / 2)];
+    sv("line", { x1: L, x2: L + pw, y1: y(med), y2: y(med), stroke: "var(--gold)", "stroke-width": 1.5, "stroke-dasharray": "5 4" }, svg);
+    sv("text", { "class": "valtext", x: L + pw + 6, y: y(med) + 5 }, svg).textContent = "median " + med.toFixed(0);
+    var d = ""; pts.forEach(function (c, i) { d += (i ? "L" : "M") + x(i).toFixed(1) + "," + y(c.tps).toFixed(1); });
+    sv("path", { d: d, fill: "none", stroke: "var(--buy)", "stroke-width": 1.5, "stroke-opacity": 0.45 }, svg);
+    pts.forEach(function (c, i) {
+      var g = sv("g", {}, svg);
+      sv("circle", { cx: x(i), cy: y(c.tps), r: 10, fill: "transparent" }, g);   // a bigger hover target than the dot
+      sv("circle", { cx: x(i), cy: y(c.tps), r: 4, fill: "var(--buy)", stroke: "var(--panel)", "stroke-width": 2 }, g);
+      sv("title", {}, g).textContent = new Date(c.at).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) +
+        " ET  " + (TASKS[c.task] || c.task) + "  " + c.tps + " tokens/s, " + (c.tokens || "?") + " tokens in " + (c.seconds || "?") + "s";
+    });
+    var f = new Date(pts[0].at), l = new Date(pts[pts.length - 1].at);
+    sv("text", { "class": "tick", x: L, y: H - 5 }, svg).textContent = f.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " " + hm(f);
+    sv("text", { "class": "tick", x: L + pw, y: H - 5, "text-anchor": "end" }, svg).textContent = l.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " " + hm(l);
+  }
+
+  function tasksChart(box, calls) {
+    clear(box);
+    if (!calls.length) { el("p", "empty", box, "No model calls recorded yet."); return; }
+    var by = {}; calls.forEach(function (c) { var k = TASKS[c.task] || c.task || "other"; by[k] = by[k] || { n: 0, s: 0 }; by[k].n++; by[k].s += c.seconds || 0; });
+    var rows = Object.keys(by).map(function (k) { return { k: k, n: by[k].n, s: by[k].s }; }).sort(function (a, b) { return b.n - a.n; });
+    var RH = 24, W = 520, L = 120, R = 120, T = 4, H = T + RH * rows.length + 4, pw = W - L - R, top = rows[0].n;
+    var svg = sv("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "How many model calls went to each task" }, box);
+    rows.forEach(function (r, i) {
+      var cy = T + RH * i + RH / 2, w = Math.max(2, pw * r.n / top);
+      sv("text", { "class": "symtext", x: L - 8, y: cy + 5, "text-anchor": "end" }, svg).textContent = r.k;
+      var g = sv("g", {}, svg);
+      sv("rect", { x: L, y: cy - RH / 2, width: pw + R, height: RH, fill: "transparent" }, g);
+      sv("rect", { x: L, y: cy - 8, width: w.toFixed(1), height: 16, rx: 2, fill: "var(--buy)" }, g);
+      sv("text", { "class": "valtext", x: L + w + 6, y: cy + 5 }, svg).textContent = r.n + (r.n === 1 ? " call" : " calls") + " · " + Math.round(r.s / 60) + " min";
+      sv("title", {}, g).textContent = r.k + ": " + r.n + " calls, " + Math.round(r.s) + " seconds of model time";
+    });
+  }
+
+  function beatsChart(box, beats) {
+    clear(box);
+    var now = Date.now(), slot = 30 * 60000, n = 48, filled = 0, times = (beats || []).map(function (b) { return new Date(b).getTime(); });
+    if (!times.length) { el("p", "empty", box, "No check-ins recorded since Midas last restarted."); $("beats-sub").textContent = ""; return; }
+    var W = 520, H = 46, L = 4, R = 4, cw = (W - L - R) / n;
+    var svg = sv("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Half-hours in the last day when the Mac mini checked in" }, box);
+    for (var i = 0; i < n; i++) {
+      var end = now - (n - 1 - i) * slot, start = end - slot;
+      var hit = times.some(function (t) { return t > start && t <= end; }); if (hit) filled++;
+      var g = sv("g", {}, svg);
+      sv("rect", { x: (L + i * cw + 1).toFixed(1), y: 4, width: (cw - 2).toFixed(1), height: 24, rx: 2,
+        fill: hit ? "var(--buy)" : "transparent", stroke: hit ? "none" : "var(--frame)", "stroke-width": 1.5 }, g);
+      sv("title", {}, g).textContent = hm(new Date(start)) + "–" + hm(new Date(end)) + " ET: " + (hit ? "checked in" : "no check-in");
+    }
+    sv("text", { "class": "tick", x: L, y: H - 2 }, svg).textContent = "24h ago";
+    sv("text", { "class": "tick", x: W - R, y: H - 2, "text-anchor": "end" }, svg).textContent = "now";
+    $("beats-sub").textContent = filled + " of 48 half-hours · last " + hm(new Date(Math.max.apply(null, times))) + " ET";
+  }
+
+  function renderEngine() {
+    var b = beat || {}, m = b.model_info || {}, mc = b.machine || {}, calls = b.calls || [], st = (snap && snap.dionysus) || {};
+    set("e-model", m.name || b.model || "–"); set("e-model-s", [m.family, m.format].filter(Boolean).join(" · ") + (m.digest ? " · build " + m.digest : ""));
+    set("e-size", m.parameters || "–");
+    set("e-size-s", ["parameters", m.quantization, m.size_gb ? m.size_gb + " GB on disk" : ""].filter(Boolean).join(" · "));
+    set("e-mach", mc.chip || "–"); set("e-mach-s", [mc.ram_gb ? mc.ram_gb + " GB memory" : "", mc.os].filter(Boolean).join(" · "));
+    var tps = calls.map(function (c) { return c.tps; }).filter(Boolean).sort(function (a, b) { return a - b; });
+    set("e-speed", tps.length ? Math.round(tps[Math.floor(tps.length / 2)]) + " tokens/s" : "–");
+    set("e-speed-s", tps.length ? "median of his last " + tps.length + " calls" + (m.loaded ? " · model in memory" + (m.memory_gb ? " (" + m.memory_gb + " GB)" : "") : " · model asleep, loads on the next call") : "no calls yet");
+    set("e-beat", st.last_seen ? ago(st.age_seconds || 0) : st.waiting ? "waiting" : "never", st.quiet ? "kv sm dn" : "kv sm");
+    set("e-beat-s", st.quiet ? "quiet: the Mac mini may be off or asleep" : st.waiting
+      ? "the bot restarted " + ago(st.up_seconds || 0) + "; he checks in every 30 minutes" : "checks in every 30 minutes");
+    speedChart($("chart-speed"), calls); tasksChart($("chart-tasks"), calls); beatsChart($("chart-beats"), st.beats);
+    var f = clear($("e-facts")), mem = b.memory || {}, r2 = mem.run2 || {}, ct = mem.contest || {};
+    function kv(k, v) { el("dt", "", f, k); el("dd", "", f, v); }
+    kv("MEMORY", "Run 2: " + (r2.facts || 0) + " days of facts, " + (r2.picks || 0) + " picks, " + (r2.notes || 0) + " notes, " + (r2.calls || 0) + " model calls. Contest (kept, never counted): " +
+      (ct.facts || 0) + " days, " + (ct.picks || 0) + " picks, " + (ct.notes || 0) + " notes.");
+    if (m.context) kv("CONTEXT", "He is given " + Number(m.context_used || 8192).toLocaleString("en-US") + " tokens per call (about 6,000 words); the model can take up to " +
+      Number(m.context).toLocaleString("en-US") + ".");
+    if (mc.ollama) kv("RUNS ON", "Ollama " + mc.ollama + ", on the Mac mini itself: no cloud service, no cost.");
+    if (b.schedule) kv("SCHEDULE", "Desk " + b.schedule.desk + ". Nightly run " + b.schedule.nightly + ".");
+    if (b.last_model_call) kv("LAST MODEL CALL", ago((Date.now() - new Date(b.last_model_call).getTime()) / 1000));
+  }
   function el(tag, cls, parent, text) {
     var e = document.createElement(tag); if (cls) e.className = cls;
     if (text != null) e.textContent = String(text); if (parent) parent.appendChild(e); return e; }
@@ -658,44 +851,44 @@ window.Booth = (function () {
   }
 
   var WISE = {
-    closed: ["The bell has rung. I'll read the tape tonight and file my requests by morning.", "Markets close. Ledgers don't.", "Rest is a position too. See you at the open."],
-    down: ["A red day. I have seen forty years of them. We hold the line.", "The tape is bleeding. The rules hold, and so do I.", "Losses are tuition. I have paid plenty and learned a little."],
-    approved: ["Patience, then conviction. Today the rules agree with me.", "A good trade is a dull trade. Pour me another.", "A toast, to discipline, not to luck."],
-    denied: ["Denied. Midas is right more often than I'd like to admit.", "No is an answer too. The rules keep an old man honest.", "Rejected again. The vine grows slowly."],
-    neutral: ["The tape speaks if you listen long enough.", "I watch, I wait, I file. That is the job.", "Every trend ends. The trick is not to end with it."] };
+    closed: ["The bell has rung. The orb rests, and so do I.", "Markets close. Risks don't. Tonight I read the calendar.", "Tomorrow's gaps are made tonight. Size for them now."],
+    dozing: ["Zzz.", "Zzz. (His Mac mini has gone quiet. Midas trades on its own limits.)"],
+    calm: ["The orb is clear. Every limit has room.", "A quiet book is a good book.", "I look for the risk nobody is pricing. Today I see none worth a flag."],
+    watchful: ["The orb clouds. One limit is close.", "Close to a line is not over it. I am watching.", "When the book leans, I lean the other way, in my notes."],
+    alarmed: ["Red in the orb. A limit is broken; the rules will trim it.", "Size first, opinions later.", "This is how November started. We do not repeat November."] };
   var booth = null, frame = 0, bMood = "neutral", bLine = "", typed = 0, bData = {};
-  var HOLIDAYS = { "2026-11-26": 1, "2026-12-25": 1 };
-  function etDate() { try { return new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" }); } catch (e) { return new Date().toISOString().slice(0, 10); } }
-  function contestDays(end) {
-    var out = [], d = new Date("2026-11-09T12:00:00Z"), stop = new Date((end || "2026-12-02") + "T12:00:00Z");
-    for (; d <= stop; d.setUTCDate(d.getUTCDate() + 1)) { var iso = d.toISOString().slice(0, 10), wd = d.getUTCDay();
-      if (wd > 0 && wd < 6 && !HOLIDAYS[iso]) out.push(iso); }
-    return out;
-  }
   function firstSentence(t) { t = String(t || "").replace(/\s+/g, " ").trim(); var m = t.match(/^.*?[.!?](\s|$)/), s = (m ? m[0] : t).trim();
     return s.length > 170 ? s.slice(0, 167).replace(/\s+\S*$/, "") + "…" : s; }
   function f1(v) { return v == null ? "" : (v >= 0 ? "+" : "-") + Math.abs(v).toFixed(1); }
+  // How close a number is to its limit: 0 comfortable, 1 close (80% of it), 2 over.
+  function near(v, cap) { if (v == null || !cap) return 0; var u = Math.abs(v) / cap; return u > 1.005 ? 2 : u >= 0.8 ? 1 : 0; }
+  function riskLevel(rk) {
+    var used = rk.closest_used_pct || 0;
+    if (rk.brake >= 2 || used > 100.5) return 2;
+    if (rk.brake === 1 || used >= 80 || rk.size_mult < 1 || rk.streak_halved) return 1;
+    return 0;
+  }
   function renderBooth() {
-    var a = (snap && snap.account) || {}, open = !!(snap && snap.market_open), ep = effectivePicks(), picks = ep ? ep.picks : [];
-    var bought = picks.filter(function (p) { return verdict(p.status).cls === "bought"; });
-    var denied = picks.filter(function (p) { return verdict(p.status).cls === "no"; });
-    var waiting = picks.filter(function (p) { return verdict(p.status).cls === "wait"; });
-    var mood = !snap ? "neutral" : !open ? "closed" : a.today_pct != null && a.today_pct <= -3 ? "down"
-      : bought.length || (a.today_pct != null && a.today_pct >= 2) ? "approved" : denied.length && !waiting.length ? "denied" : "neutral";
-    var days = contestDays(snap && snap.end_date), today = etDate(), t = etNow();
-    var played = days.filter(function (d) { return d < today || (d === today && (open || t.h * 60 + t.m >= 570)); }).length;
-    bData = { chalk: [[f1(a.return_pct), a.return_pct], [f1(a.lead_pts), a.lead_pts], [f1(a.today_pct), a.today_pct]],
-      total: days.length, played: played, signs: ((snap && snap.market) || []).map(function (m) { return m.chg_pct >= 0 ? 1 : -1; }),
-      slip: bought.length ? "#3f6b34" : denied.length ? "#8f2a22" : "#6b6252" };
+    var open = !!(snap && snap.market_open), rk = (snap && snap.risk) || {}, lim = rk.limits || {}, t = etNow();
+    var quiet = !!(snap && snap.dionysus && snap.dionysus.quiet), has = rk.net_pct !== undefined, level = has ? riskLevel(rk) : 0;
+    var mood = !snap ? "calm" : !open ? "closed" : quiet ? "dozing" : ["calm", "watchful", "alarmed"][level];
+    var dd = rk.drawdown_pct;
+    bData = { level: level, used: rk.closest_used_pct || 0,
+      chalk: [["N", has ? f1(rk.net_pct) : "--", near(rk.net_pct, lim.net_pct)],
+              ["G", has ? rk.gross_pct.toFixed(1) : "--", near(rk.gross_pct, lim.gross_pct)],
+              ["H", has ? f1(dd) : "--", dd == null ? 0 : dd <= -10 ? 2 : dd <= -5 ? 1 : 0]],
+      signs: ((snap && snap.market) || []).map(function (m) { return m.chg_pct >= 0 ? 1 : -1; }) };
     var notes = (desk && desk.notes) || [], last = notes[notes.length - 1], line;
-    if (open && last && Date.now() - new Date(last.at).getTime() < 45 * 60000) line = firstSentence(last.text);
-    else if (mood === "approved" && bought.length) line = "Midas approved my " + bought[0].symbol + " " + bought[0].kind + ". A toast, to discipline, not to luck.";
-    else { var pool = WISE[mood] || WISE.neutral; line = pool[(new Date().getDate() + t.h) % pool.length]; }
+    if (open && !quiet && last && Date.now() - new Date(last.at).getTime() < 45 * 60000) line = firstSentence(last.text);
+    else { var pool = WISE[mood] || WISE.calm; line = pool[(new Date().getDate() + t.h) % pool.length]; }
     if (line !== bLine) { bLine = line; typed = REDUCE ? line.length : 0; if (REDUCE) $("booth-line").textContent = line; }
     bMood = mood;
-    $("booth-sign").hidden = mood !== "closed";
-    $("booth-sub").textContent = { closed: "the market is closed", down: "sweating a red day", approved: "toasting an approved pick",
-      denied: "a request denied", neutral: "watching the tape" }[mood];
+    $("booth-sign").hidden = mood !== "closed" && mood !== "dozing";
+    $("booth-sign").textContent = mood === "dozing" ? "DOZING · MAC MINI QUIET" : "CLOSED · OPENS 9:30 ET";
+    $("booth-sub").textContent = { closed: "the market is closed", dozing: "his Mac mini has gone quiet",
+      calm: "pondering the orb · inside every limit", watchful: "pondering the orb · " + (rk.brake === 1 ? "bets halved"
+        : rk.size_mult < 1 ? "bets cut by the risk read" : "a limit is close: " + (rk.closest_limit || "")),
+      alarmed: rk.brake >= 2 ? "flag up · brake: " + rk.brake_text : "flag up · over the limit on " + (rk.closest_limit || "") }[mood];
     if (booth && REDUCE) booth.draw(bMood, 0, etNow(), bData);
   }
   var REDUCE = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -778,6 +971,8 @@ window.Booth = (function () {
   function status() {
     var dot = $("statusdot"), text = $("statustext"), notes = (desk && desk.notes) || [];
     var lastAt = notes.length ? new Date(notes[notes.length - 1].at).getTime() : 0;
+    if (snap && snap.dionysus && snap.dionysus.waiting) { dot.className = "dot";
+      text.textContent = "WAITING FOR HIS NEXT CHECK-IN · BOT RESTARTED " + ago(snap.dionysus.up_seconds || 0).toUpperCase(); return; }
     if (snap && snap.dionysus && snap.dionysus.quiet) { dot.className = "dot stale";
       text.textContent = snap.dionysus.last_seen ? "MAC MINI QUIET · LAST SEEN " + ago(snap.dionysus.age_seconds).toUpperCase()
         : "WAITING FOR THE MAC MINI"; return; }
@@ -786,7 +981,7 @@ window.Booth = (function () {
       dot.className = fresh ? "dot live" : "dot stale"; text.textContent = fresh ? "AT THE DESK" : "DESK QUIET"; }
     else { dot.className = "dot"; text.textContent = "MARKET CLOSED"; }
   }
-  function render() { renderTiles(); renderToday(); renderBooth(); renderNotes(); renderRecord(); renderRules(); renderJournal(); status();
+  function render() { renderTiles(); renderToday(); renderBooth(); renderEngine(); renderNotes(); renderRecord(); renderRules(); renderJournal(); status();
     if (desk && desk.updated) $("foot").textContent = "Dionysus runs on " + (desk.model || "a local model") +
       " on the team's Mac mini; every figure in his notes is checked against Midas's records. Updated " +
       ago((Date.now() - new Date(desk.updated).getTime()) / 1000) + "; this page checks every minute."; }
@@ -795,7 +990,9 @@ window.Booth = (function () {
       .then(function (d) { desk = d; }).catch(function () {});
     var b = fetch(API + "/api/state", { cache: "no-store" }).then(function (r) { return r.json(); })
       .then(function (s) { snap = s; }).catch(function () {});
-    Promise.all([a, b]).then(render);
+    var c = fetch(API + "/api/dionysus/heartbeat", { cache: "no-store" }).then(function (r) { if (!r.ok) throw r; return r.json(); })
+      .then(function (h) { beat = h; }).catch(function () {});
+    Promise.all([a, b, c]).then(render);
   }
   function clock() { try { $("clock").textContent = new Date().toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false }) + " ET"; } catch (e) {} }
   poll(); clock(); setInterval(poll, 60000); setInterval(boothTick, REDUCE ? 30000 : 120); boothTick(); setInterval(function () { clock(); if (desk) status(); }, 1000);

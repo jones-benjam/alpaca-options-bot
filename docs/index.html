@@ -66,6 +66,35 @@ button, select { font:inherit; }
 .hero .fa { animation:legs .36s steps(1) infinite; } .hero .fb { animation:legs .36s steps(1) infinite reverse; }
 @keyframes legs { 0% { opacity:1; } 50% { opacity:0; } }
 @keyframes bob { 50% { transform:translateY(-2px); } }
+/* ---- the race: the bison is Midas, the grey ghost is SPY; the gap is the live "vs SPY" figure ---- */
+.hero { transition:left 1.4s ease; cursor:pointer; z-index:2; }
+.ghost { position:absolute; left:30%; bottom:27px; width:64px; height:38px; z-index:3;
+  transition:left 1.4s ease; animation:bob .42s steps(1) infinite; }
+.ghost svg { width:64px; height:38px; overflow:visible; display:block; opacity:.5; }   /* see-through, so the bison shows behind it */
+.ghost .fa { animation:legs .42s steps(1) infinite; } .ghost .fb { animation:legs .42s steps(1) infinite reverse; }
+.tag { position:absolute; bottom:100%; left:50%; transform:translateX(-50%); margin-bottom:3px; font:7px/1 var(--px);
+  color:var(--ink2); background:rgba(0,0,0,.6); padding:2px 3px; white-space:nowrap; pointer-events:none; }
+.hero .tag { color:var(--gold); }
+.ghost .tag { bottom:auto; top:100%; margin:1px 0 0; color:#e4e4e4; }   /* under the ghost: readable when neck and neck */
+.hero.jump, .ghost.jump { animation:jump .62s cubic-bezier(.3,.7,.4,1); }
+@keyframes jump { 0% { transform:translateY(0); } 45% { transform:translateY(-30px); } 100% { transform:translateY(0); } }
+.hero.gold svg { filter:brightness(1.35) saturate(1.6) drop-shadow(0 0 4px #ffe08a); }
+/* signposts (day, data points, vs SPY) and hurdles (upcoming events) scroll past */
+.sign, .hurdle { position:absolute; left:100%; bottom:24px; z-index:3; white-space:nowrap; font:7px/1.4 var(--px);
+  pointer-events:none; animation:pass 10s linear forwards; }
+.sign { color:#000; background:var(--gold); padding:3px 5px; margin-bottom:14px; box-shadow:2px 2px 0 #000; }
+.sign::after { content:""; position:absolute; left:50%; top:100%; width:3px; height:14px; background:#6b5530; }
+.sign.gold { background:#ffe08a; }
+.hurdle { color:var(--ink); padding:0 2px 16px; text-shadow:1px 1px 0 #000; }
+.hurdle::after { content:""; position:absolute; left:0; right:0; bottom:0; height:12px; box-shadow:2px 2px 0 #000;
+  background:repeating-linear-gradient(90deg, var(--loss) 0 6px, #f3ecd9 6px 12px); }
+@keyframes pass { to { left:-30%; } }
+/* Dionysus on a ledge, his orb in the colour of the risk */
+.cameo { position:absolute; left:86%; bottom:66px; width:36px; height:28px; z-index:1; }
+.cameo svg { width:36px; height:28px; display:block; overflow:visible; }
+@media (max-width:600px) { .cameo { display:none; } }
+@media (prefers-reduced-motion: reduce) { .hero, .ghost { transition:none; animation:none; } .ghost .fa { animation:none; }
+  .ghost .fb { display:none; } .sign, .hurdle { display:none; } }
 .hud { position:absolute; top:8px; left:max(12px, env(safe-area-inset-left, 0px)); right:12px; display:flex; flex-wrap:wrap; gap:6px 18px;
   font:9px/1.6 var(--px); color:var(--ink); text-shadow:2px 2px 0 #000; }
 .hud b { font-weight:400; } .hud .w b { color:var(--gain); } .hud .l b { color:var(--loss); } .hud .g { color:var(--gold); }
@@ -107,6 +136,15 @@ svg { width:100%; height:auto; display:block; overflow:visible; }
 .area { fill:var(--wash); } .enddot { stroke:var(--panel); stroke-width:2; }
 .endlabel { fill:var(--ink); font-size:17px; font-family:var(--tx); }
 .barw { fill:var(--gain); } .barl { fill:var(--loss); }
+.valtext { fill:var(--ink2); font-size:15px; font-family:var(--tx); } .symtext { fill:var(--ink); font-size:16px; font-family:var(--tx); }
+ul.feed { list-style:none; margin:0; padding:0; } ul.feed li { padding:6px 0 7px; border-bottom:1px solid var(--line); font-size:19px; line-height:1.2; }
+ul.feed li:last-child { border-bottom:0; } ul.feed time { color:var(--gold); font:8.5px/1.8 var(--px); margin-right:8px; white-space:nowrap; }
+ul.feed .chip { display:inline-block; font:8px/1 var(--px); color:var(--ink); border:2px solid var(--frame); padding:3px 4px; margin-right:5px; }
+ul.feed .src { color:var(--muted); font-size:16px; margin-left:6px; } ul.feed a { color:var(--ink); text-decoration:none; }
+ul.feed a:hover, ul.feed a:focus-visible { color:var(--gold); text-decoration:underline; }
+ul.feed .tent { color:var(--warn); font-size:16px; margin-left:6px; }
+.news-scroll { max-height:520px; overflow:auto; }
+#e-facts dd { white-space:normal; } #engine .kpi .ks, #engine .ks { white-space:normal !important; overflow:visible !important; text-overflow:clip !important; }
 .kvlist { display:grid; grid-template-columns:auto 1fr; gap:6px 12px; margin:0; align-items:baseline; }
 .kvlist dt { color:var(--gold); font:8.5px/1.6 var(--px); }
 .kvlist dd { margin:0; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:19px; }
@@ -167,14 +205,16 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
   <span class="logo">MIDAS</span>
   <span class="cmd">MSBC 5220 <b>OPTIONS QUEST</b><span class="go">GO</span></span>
   <nav class="fkeys" aria-label="Sections">
-    <a href="#mon"><b>1</b>MON</a><a href="#pos"><b>2</b>POS</a><a href="#wl"><b>3</b>W/L</a><a href="#blt"><b>4</b>BLOTTER</a><a href="#log"><b>5</b>LOG</a><a href="dionysus"><b>6</b>DIONYSUS (AI)</a>
+    <a href="#mon"><b>1</b>MON</a><a href="#mkt"><b>2</b>MARKET</a><a href="#pos"><b>3</b>POS</a><a href="#wl"><b>4</b>W/L</a><a href="#blt"><b>5</b>BLOTTER</a><a href="#log"><b>6</b>LOG</a><a href="dionysus"><b>7</b>DIONYSUS (AI)</a><a href="memory"><b>8</b>HIS MEMORY</a><a href="about"><b>9</b>RESEARCH OVERVIEW</a>
   </nav>
   <span class="status"><span class="dot" id="statusdot"></span><span id="statustext">CONNECTING</span><span id="clock"></span></span>
 </header>
 <div class="stage" aria-hidden="true">
   <div class="stars"></div><div class="sun"></div>
   <div class="layer far"></div><div class="layer mid"></div><div class="layer coins"></div>
-  <div class="hero"><svg id="hero" viewBox="0 0 20 12" shape-rendering="crispEdges"></svg></div>
+  <div class="cameo"><svg id="cameo" viewBox="0 0 9 7" shape-rendering="crispEdges"></svg></div>
+  <div class="ghost" id="ghost" hidden><span class="tag">SPY</span><svg id="ghost-svg" viewBox="0 0 20 12" shape-rendering="crispEdges"></svg></div>
+  <div class="hero" title="Click me"><span class="tag" id="hero-tag">MIDAS</span><svg id="hero" viewBox="0 0 20 12" shape-rendering="crispEdges"></svg></div>
   <div class="layer ground"></div>
   <div class="hud"><span class="g" id="hud-day">DAY –</span><span class="w">▲ WINS <b id="hud-w">–</b></span><span class="l">▼ LOSSES <b id="hud-l">–</b></span><span>BOT P&amp;L <b id="hud-p">–</b></span></div>
 </div>
@@ -183,12 +223,12 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
 <section class="kpis" id="mon" aria-label="Summary">
   <div class="kpi"><div class="kl">ACCOUNT</div><div class="kv" id="k-acct">–</div><div class="ks" id="k-acct-s"></div></div>
   <div class="kpi"><div class="kl">TODAY</div><div class="kv" id="k-today">–</div><div class="ks" id="k-today-s"></div></div>
-  <div class="kpi"><div class="kl">LEAD OVER SPY</div><div class="kv" id="k-lead">–</div><div class="ks" id="k-lead-s"></div></div>
+  <div class="kpi"><div class="kl">VS SPY</div><div class="kv" id="k-lead">–</div><div class="ks" id="k-lead-s"></div></div>
   <div class="kpi"><div class="kl">BOT P&amp;L</div><div class="kv" id="k-pnl">–</div><div class="ks" id="k-pnl-s"></div></div>
   <div class="kpi"><div class="kl">REALIZED</div><div class="kv" id="k-real">–</div><div class="ks" id="k-real-s"></div></div>
   <div class="kpi"><div class="kl">UNREALIZED</div><div class="kv" id="k-unrl">–</div><div class="ks" id="k-unrl-s"></div></div>
   <div class="kpi"><div class="kl">WIN RATE</div><div class="kv" id="k-wr">–</div><div class="ks" id="k-wr-s"></div></div>
-  <div class="kpi"><div class="kl">MARKET MOOD</div><div class="kv" id="k-mood">–</div><div class="ks" id="k-mood-s"></div></div>
+  <div class="kpi"><div class="kl">EVIDENCE</div><div class="kv" id="k-mood">–</div><div class="ks" id="k-mood-s"></div></div>
 </section>
 
 <div class="row r3">
@@ -198,12 +238,29 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
   <section class="panel"><div class="ph">INTRADAY <span class="sub">whole account, minute by minute</span></div><div class="pb">
     <div class="legend"><span><span class="key" style="border-color:var(--acc)"></span>Account value</span></div>
     <div id="chart-intraday"><p class="empty">Builds up while the market is open.</p></div></div></section>
-  <section class="panel"><div class="ph">RISK <span class="sub">lead lock and next bets</span></div><div class="pb">
+  <section class="panel"><div class="ph">RISK <span class="sub">limits, brakes and next bets</span></div><div class="pb">
     <dl class="kvlist" id="risk"><dt>STATUS</dt><dd>Waiting for data</dd></dl>
     <div class="meter" aria-hidden="true"><div id="lock-fill" style="width:0"></div></div>
-    <div class="cap"><span>options held</span><span id="lock-cap">of allowed</span></div>
+    <div class="cap"><span id="lock-name">closest limit</span><span id="lock-cap">used</span></div>
     <h3>NEXT IN LINE</h3><div class="sigs" id="signals"><span class="mut">None</span></div>
-    <p class="foot" style="margin:10px 0 0">The account must stay 5 points ahead of SPY. The bot may hold options worth up to twice the cushion above that floor; no cushion closes everything.</p>
+    <p class="foot" style="margin:10px 0 0">Every new bet must fit: market exposure at most 30% of the account net and 60% gross, options worth at most 20%, a 5% SPY move costing at most 5%, a 15% move in one stock at most 2%. At 3 pm the book is trimmed back inside. From the account's high: &minus;10% halves bets, &minus;15% stops new ones, &minus;25% sells everything. Full rules: POLICY.md.</p>
+  </div></section>
+</div>
+
+<div class="row r2" id="mkt">
+  <section class="panel"><div class="ph">MARKET TODAY <span class="sub" id="mkt-sub">Midas's stocks, change since yesterday's close</span></div><div class="pb">
+    <div id="chart-moves"><p class="empty">Waiting for prices.</p></div>
+    <details style="margin-top:8px"><summary>TABLE: PRICE, MOMENTUM, TREND, EARNINGS</summary>
+    <div class="scroll"><table><thead><tr><th>STOCK</th><th class="n">PRICE</th><th class="n">TODAY</th><th class="n">5 DAYS</th><th class="n">12-1 MOM.</th><th>TREND</th><th>NEXT EARNINGS</th></tr></thead>
+    <tbody id="mkt-table"><tr><td colspan="7" class="empty">Waiting for prices.</td></tr></tbody></table></div></details>
+    <p class="foot" style="margin:8px 0 0">12-1 momentum, Midas's signal, is the return from about a year ago to a month ago: up means a call, down a put. TREND compares today's price with its 20-day average.</p>
+  </div></section>
+  <section class="panel"><div class="ph">NEWS AND EVENTS <span class="sub">what could move the book</span></div><div class="pb">
+    <h3 style="margin-top:0">COMING UP <span class="mut" style="letter-spacing:0">next 3 weeks · Eastern time</span></h3>
+    <ul class="feed" id="events"><li class="mut">Waiting for data.</li></ul>
+    <h3>HEADLINES <span class="mut" style="letter-spacing:0">Midas's stocks, newest first</span></h3>
+    <div class="news-scroll"><ul class="feed" id="news"><li class="mut">Waiting for data.</li></ul></div>
+    <p class="foot" style="margin:8px 0 0">Headlines come from Alpaca's free news feed, refreshed every 10 minutes. They are background only: Midas's rules don't read them. Event dates: the Fed, the Bureau of Labor Statistics and a weekly earnings calendar.</p>
   </div></section>
 </div>
 
@@ -251,7 +308,7 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
 
 <section class="panel" id="log"><div class="ph">BOT LOG <span class="sub">newest first</span></div><div class="pb"><pre class="log" id="logtext">Waiting for data.</pre></div></section>
 <p class="foot" id="fallback" hidden>The live data can't be reached right now. The <a href="report.html">daily report</a> has the figures as of the last close.</p>
-<p class="foot" id="foot">Practice money on Alpaca. The goal is to finish ahead of a portfolio that holds SPY. Refreshes every 15 seconds; nothing on this page can place a trade.</p>
+<p class="foot" id="foot">Practice money on Alpaca. Run 2 is research: can a rules-based options bot beat SPY consistently, on a risk-adjusted basis, over months? Every trade is a data point toward the answer. Refreshes every 15 seconds; nothing on this page can place a trade.</p>
 </main>
 <script>window.OPTBOT_API = "https://msbc5220-optbot.fly.dev"; window.OPTBOT_FALLBACK = true;</script>
 <script>
@@ -327,6 +384,76 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
     var l = document.createElement("div"); l.className = "l"; l.style.flex = String(b); l.textContent = b ? lb : ""; box.appendChild(l);
   }
 
+  function movesChart(box, m) {
+    box.textContent = "";
+    if (!m.length) { var p0 = document.createElement("p"); p0.className = "empty"; p0.textContent = "Waiting for prices."; box.appendChild(p0); return; }
+    var rows = m.slice().sort(function (a, b) { return b.chg_pct - a.chg_pct; });
+    var RH = 20, W = 520, L = 58, R = 58, T = 6, B = 22, H = T + B + RH * rows.length, pw = W - L - R;
+    var vals = rows.map(function (r) { return r.chg_pct; });
+    var tk = ticks(Math.min(0, Math.min.apply(null, vals)), Math.max(0, Math.max.apply(null, vals)), 4), lo = tk[0], hi = tk[tk.length - 1];
+    var x = function (v) { return L + pw * (v - lo) / ((hi - lo) || 1); };
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Each stock's change today, biggest rise first" }, box);
+    tk.forEach(function (t) { el("line", { "class": t === 0 ? "zero" : "gridline", x1: x(t), x2: x(t), y1: T, y2: H - B }, svg);
+      el("text", { "class": "tick", x: x(t), y: H - 5, "text-anchor": "middle" }, svg).textContent = pct(t, Math.abs(hi - lo) < 4 ? 1 : 0); });
+    rows.forEach(function (r, i) {
+      var cy = T + RH * i + RH / 2, x0 = x(0), x1 = x(r.chg_pct), bh = RH - 6;
+      el("text", { "class": "symtext", x: L - 8, y: cy + 5, "text-anchor": "end" }, svg).textContent = r.symbol;
+      var g = el("g", {}, svg);
+      el("rect", { x: L, y: cy - RH / 2, width: pw, height: RH, fill: "transparent" }, g);   // hover target: the whole row
+      el("rect", { "class": r.chg_pct >= 0 ? "barw" : "barl", x: Math.min(x0, x1).toFixed(1), y: (cy - bh / 2).toFixed(1),
+        width: Math.max(1, Math.abs(x1 - x0)).toFixed(1), height: bh, rx: 2 }, g);
+      var tx = r.chg_pct >= 0 ? Math.max(x0, x1) + 5 : Math.min(x0, x1) - 5;
+      el("text", { "class": "valtext", x: tx.toFixed(1), y: cy + 5, "text-anchor": r.chg_pct >= 0 ? "start" : "end" }, svg).textContent = arrow(r.chg_pct) + pct(r.chg_pct, 2);
+      el("title", {}, g).textContent = r.symbol + "  $" + r.px.toFixed(2) + "  today " + pct(r.chg_pct, 2) + "  5 days " + pct(r.r5_pct) +
+        (r.mom_pct !== null && r.mom_pct !== undefined ? "  12-1 momentum " + pct(r.mom_pct) : "");
+    });
+  }
+
+  function renderMarket(m) {
+    movesChart($("chart-moves"), m);
+    var up = m.filter(function (r) { return r.chg_pct > 0; }).length;
+    if (m.length) $("mkt-sub").textContent = up + " of " + m.length + " up today";
+    var tb = $("mkt-table"); tb.textContent = "";
+    if (!m.length) { var tr0 = document.createElement("tr"); cell(tr0, "Waiting for prices.", "empty").colSpan = 7; tb.appendChild(tr0); return; }
+    m.forEach(function (r) {
+      var tr = document.createElement("tr");
+      cell(tr, r.symbol); cell(tr, "$" + r.px.toFixed(2), "n");
+      cell(tr, arrow(r.chg_pct) + pct(r.chg_pct, 2), "n " + cls(r.chg_pct)); cell(tr, pct(r.r5_pct), "n " + cls(r.r5_pct));
+      cell(tr, r.mom_pct === null || r.mom_pct === undefined ? "–" : pct(r.mom_pct), "n " + cls(r.mom_pct));
+      cell(tr, r.above_trend ? "above 20-day" : "below 20-day", "mut");
+      cell(tr, r.earnings ? new Date(r.earnings + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "–", r.earnings ? "" : "mut");
+      tb.appendChild(tr);
+    });
+  }
+
+  function renderNews(news, events) {
+    var ev = $("events"); ev.textContent = "";
+    if (!events.length) { var e0 = document.createElement("li"); e0.className = "mut"; e0.textContent = "Nothing scheduled in the next 3 weeks."; ev.appendChild(e0); }
+    events.forEach(function (e) {
+      var li = document.createElement("li"), t = document.createElement("time");
+      t.textContent = new Date(e.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }).toUpperCase();
+      li.appendChild(t);
+      var c = document.createElement("span"); c.className = "chip"; c.textContent = ({ fomc: "FED", cpi: "CPI", jobs: "JOBS", earnings: "EARNINGS" })[e.kind] || "EVENT"; li.appendChild(c);
+      li.appendChild(document.createTextNode(e.what + (e.time ? " · " + e.time : "")));
+      if (e.tentative) { var tn = document.createElement("span"); tn.className = "tent"; tn.textContent = "(date tentative)"; li.appendChild(tn); }
+      ev.appendChild(li);
+    });
+    var ul = $("news"); ul.textContent = "";
+    if (!news.length) { var n0 = document.createElement("li"); n0.className = "mut"; n0.textContent = "No headlines in the last two days."; ul.appendChild(n0); return; }
+    news.forEach(function (n) {
+      var li = document.createElement("li"), t = document.createElement("time"), d = new Date(n.time);
+      t.textContent = isNaN(d) ? "" : d.toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).toUpperCase();
+      li.appendChild(t);
+      (n.symbols || []).forEach(function (sym) { var c = document.createElement("span"); c.className = "chip"; c.textContent = sym; li.appendChild(c); });
+      var h;
+      if (n.url && n.url.indexOf("https://") === 0) { h = document.createElement("a"); h.href = n.url; h.target = "_blank"; h.rel = "noopener noreferrer"; }
+      else h = document.createElement("span");
+      h.textContent = n.headline; li.appendChild(h);
+      if (n.source) { var src = document.createElement("span"); src.className = "src"; src.textContent = n.source; li.appendChild(src); }
+      ul.appendChild(li);
+    });
+  }
+
   function renderTape(m) {
     var tape = $("tape"); tape.textContent = "";
     if (!m || !m.length) { span(tape, "No prices yet", "tk"); return; }
@@ -380,30 +507,53 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
     set("k-today", a.today_pct === null ? "–" : arrow(a.today_pct) + pct(a.today_pct, 2), cls(a.today_pct));
     set("k-today-s", "vs the last official close");
     set("k-lead", a.lead_pts === null ? "–" : (a.lead_pts >= 0 ? "+" : "−") + Math.abs(a.lead_pts).toFixed(1) + " PTS", cls(a.lead_pts));
-    set("k-lead-s", a.spy_return_pct === null ? "" : "SPY " + pct(a.spy_return_pct, 2) + " since the start");
-    set("k-pnl", signed(sl.profit), cls(sl.profit)); set("k-pnl-s", "sleeve " + money(sl.value) + " on " + money(sl.capital));
+    set("k-lead-s", a.spy_return_pct === null ? "" : "SPY " + pct(a.spy_return_pct, 2) + " since Run 2 began");
+    set("k-pnl", signed(sl.profit), cls(sl.profit)); set("k-pnl-s", "account " + money(sl.value) + " on " + money(sl.capital));
     set("k-real", signed(sl.realized || 0), cls(sl.realized)); set("k-real-s", (st.sales || 0) + " sales, " + (st.buys || 0) + " buys");
     set("k-unrl", signed(sl.unrealized || 0), cls(sl.unrealized)); set("k-unrl-s", s.positions.length + " open, " + money(sl.cash) + " cash");
     set("k-wr", st.win_rate === null || st.win_rate === undefined ? "–" : st.win_rate.toFixed(0) + "%");
     set("k-wr-s", "of sales; whole trades " + (st.trade_win_rate === null || st.trade_win_rate === undefined ? "–" : st.trade_win_rate.toFixed(0) + "%"));
     var moods = { bear: "FALLING", bull: "RISING", mixed: "MIXED" };
-    set("k-mood", (s.regime === "bear" ? "▼ " : s.regime === "bull" ? "▲ " : "") + (moods[s.regime] || (s.regime || "–").toUpperCase()), s.regime === "bear" ? "dn" : s.regime === "bull" ? "up" : "warn");
-    set("k-mood-s", s.regime === "bear" ? "buying the dip with calls" : s.regime === "bull" ? "buying calls" : "SPY and QQQ disagree");
+    var ev = s.evidence || {};
+    set("k-mood", (ev.closed_trades || 0) + " / " + (ev.target || 1000).toLocaleString("en-US"));
+    set("k-mood-s", (ev.days || 0) + " day" + (ev.days === 1 ? "" : "s") + " · " + (ev.sharpe == null
+      ? "Sharpe after " + (ev.min_days || 20) + " days"
+      : "Sharpe " + ev.sharpe + " vs SPY " + ev.spy_sharpe + " · IR " + ev.info_ratio));
     var played = (s.daily || []).filter(function (r) { return r.date !== "start"; });
     var lastDay = played.length ? played[played.length - 1].date : "";
     var asDay = s.as_of.slice(0, 10), wd = new Date(asDay + "T12:00:00").getDay();  // as_of is in market time
     var tradedToday = asDay > lastDay && wd > 0 && wd < 6 && (s.market_open || s.as_of.slice(11, 16) >= "09:30");
     set("hud-day", "DAY " + (played.length + (tradedToday ? 1 : 0)));
+    scene(s, played.length + (tradedToday ? 1 : 0));
     set("hud-w", st.wins || 0); set("hud-l", st.losses || 0); set("hud-p", signed(sl.profit), cls(sl.profit));
     renderTape(s.market);
+    renderMarket(s.market || []); renderNews(s.news || [], s.events || []);
 
     var lk = s.lock, exposure = s.positions.reduce(function (t, p) { return t + (p.value || 0); }, 0);
-    var end = new Date(s.end_date + "T12:00:00"), daysLeft = Math.max(0, Math.round((end - new Date(s.as_of.slice(0, 10) + "T12:00:00")) / 864e5));
-    if (lk.enabled && lk.floor) {
+    var rk = s.risk || {};
+    if (rk.net_pct !== undefined) {
+      var lim = rk.limits || {}, pc = function (x) { return (x > 0 ? "+" : "") + x.toFixed(1) + "%"; };
+      facts($("risk"), [
+        ["BRAKE", rk.brake ? rk.brake_text.toUpperCase() : "none", rk.brake ? "warn" : ""],
+        ["HIGH", rk.hwm ? money(rk.hwm) : "-"],
+        ["FROM THE HIGH", pc(rk.drawdown_pct), rk.drawdown_pct < 0 ? "dn" : ""],
+        ["NET EXPOSURE", pc(rk.net_pct) + " / " + lim.net_pct + "%"],
+        ["GROSS EXPOSURE", rk.gross_pct.toFixed(1) + "% / " + lim.gross_pct + "%"],
+        ["OPTIONS HELD", rk.premium_pct.toFixed(1) + "% / " + lim.premium_pct + "%"],
+        ["SPY +5% / -5%", pc(rk.spy_up5_pct) + " / " + pc(rk.spy_down5_pct)],
+        ["ONE STOCK 15%", pc(rk.worst_single_pct) + " / -" + lim.stress_single_pct + "%"],
+        ["NEXT BET", money(rk.bet_dollars) + (rk.size_mult < 1 ? " (x" + rk.size_mult + ")" : ""), rk.size_mult < 1 ? "warn" : ""],
+        ["RISK READ", rk.read_mult < 1 ? "x" + rk.read_mult + (/200-day/.test(rk.read_why) ? " below 200-day" : " volatile") : "normal", rk.read_mult < 1 ? "warn" : ""],
+        ["LOSING STREAK", rk.streak_halved ? "bets halved" : "no"]]);
+      var u = Math.min(100, rk.closest_used_pct || 0);
+      $("lock-fill").style.width = u.toFixed(1) + "%"; $("lock-fill").style.background = u > 90 ? "var(--warn)" : "";
+      set("lock-name", "closest limit: " + (rk.closest_limit || "none"));
+      $("lock-cap").textContent = u.toFixed(0) + "% used";
+    } else if (lk.enabled && lk.floor) {
       var cushion = a.value - lk.floor, allowed = Math.max(0, lk.multiplier * cushion), used = allowed ? exposure / allowed * 100 : 100;
       facts($("risk"), [["FLOOR", money(lk.floor)], ["ACCOUNT", money(a.value)], ["CUSHION", signed(cushion), cls(cushion)],
         ["OPTIONS HELD", money(exposure)], ["ALLOWED", money(allowed)], ["ROOM FOR NEW", money(lk.room || 0), lk.room > 0 ? "" : "warn"],
-        ["CONTEST ENDS", end.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " · " + daysLeft + " days"]]);
+        ]);
       $("lock-fill").style.width = Math.min(100, used).toFixed(1) + "%"; $("lock-fill").style.background = used > 90 ? "var(--warn)" : "";
       $("lock-cap").textContent = used.toFixed(0) + "% of allowed";
     } else { facts($("risk"), [["LEAD LOCK", "off"], ["OPTIONS HELD", money(exposure)]]); }
@@ -485,7 +635,7 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
     renderBlotter();
 
     $("logtext").textContent = (s.log || []).slice().reverse().join("\n") || "Nothing yet.";
-    $("foot").textContent = "Data as of " + s.as_of_text + ". Practice money on Alpaca; the goal is to finish ahead of a portfolio that holds SPY. Contest ends " + s.end_date + ". Refreshes every 15 seconds; nothing on this page can place a trade.";
+    $("foot").textContent = "Data as of " + s.as_of_text + ". Practice money on Alpaca. Run 2 is research: can a rules-based options bot beat SPY consistently, on a risk-adjusted basis, over months? Every trade is a data point toward the answer. Refreshes every 15 seconds; nothing on this page can place a trade.";
     status();
   }
 
@@ -526,6 +676,104 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
     frame(BODY, 0); frame(LEGS[0], 9, "fa"); frame(LEGS[1], 9, "fb");
   }
   drawHero();
+
+  // ---- the race, signposts and easter eggs ------------------------------------------------
+  // The bison is Midas; the grey ghost bull is SPY. The gap between them is the live
+  // "vs SPY" figure. Signposts count Run 2's days and data points; upcoming events are
+  // hurdles the runners jump. Decoration only: every entry point is fenced, so missing or
+  // odd data can never stop the rest of the page.
+  var STAGE = { el: document.querySelector(".stage"), hero: document.querySelector(".hero"), ghost: $("ghost"),
+    reduce: !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches),
+    data: null, live: [], turn: 0 };
+  function drawSprite(svg, paint) {
+    if (!svg) return;
+    function frame(rows, top, c) { var g = el("g", c ? { "class": c } : {}, svg);
+      rows.forEach(function (r, y) { for (var x = 0; x < r.length; x++) if (paint[r[x]]) el("rect", { x: x, y: y + top, width: 1, height: 1, fill: paint[r[x]] }, g); }); }
+    frame(BODY, 0); frame(LEGS[0], 9, "fa"); frame(LEGS[1], 9, "fb");
+  }
+  var ORB = ["#3f9aa0", "#c8922a", "#c0402e"];
+  function drawCameo(level) {
+    var svg = $("cameo"); if (!svg) return; svg.textContent = "";
+    // a 9 x 7 Dionysus: white hair and beard, green eyeshade, maroon robe, an orb beside him
+    var map = ["..www....", ".gggg....", ".wssw....", ".wwww..o.", "rrwwrr.O.", "rrrrrr.b.", "rrrrrr..."],
+      paint = { w: "#d9d4c8", g: "#3f6b4a", s: "#b88a66", r: "#5a2433", o: ORB[level] || ORB[0], O: ORB[level] || ORB[0], b: "#8f7d4a" };
+    map.forEach(function (row, y) { for (var x = 0; x < row.length; x++) if (paint[row[x]]) el("rect", { x: x, y: y, width: 1, height: 1, fill: paint[row[x]] }, svg); });
+  }
+  function jump(runner) {
+    if (!runner || STAGE.reduce || runner.hidden) return;
+    runner.classList.remove("jump"); void runner.offsetWidth; runner.classList.add("jump");
+    setTimeout(function () { runner.classList.remove("jump"); }, 700);
+  }
+  function eventLabel(e) {
+    var d = new Date(e.date + "T12:00:00"), when = isNaN(d) ? e.date : d.toLocaleDateString("en-US", { month: "short", day: "numeric" }).toUpperCase();
+    var what = e.kind === "fomc" ? "FED" : e.kind === "cpi" ? "CPI" : e.kind === "jobs" ? "JOBS REPORT"
+      : String(e.what || "EVENT").replace(/ earnings.*/i, " EARNINGS").toUpperCase();
+    return what + " · " + when;
+  }
+  function scene(s, day) {
+    try {
+      var a = s.account || {}, ev = s.evidence || {}, rk = s.risk || {}, today = String(s.as_of || "").slice(0, 10);
+      var lead = typeof a.lead_pts === "number" && isFinite(a.lead_pts) ? a.lead_pts : null;
+      var soon = (s.events || []).filter(function (e) {
+        if (!e || !e.date || e.date < today) return false;
+        return (new Date(e.date + "T12:00:00") - new Date(today + "T12:00:00")) / 864e5 <= 7; });
+      var used = +rk.closest_used_pct || 0, level = rk.brake >= 2 || used > 100.5 ? 2 : rk.brake === 1 || used >= 80 ? 1 : 0;
+      STAGE.data = { lead: lead, day: day || 0, points: +ev.closed_trades || 0, target: +ev.target || 1000, events: soon };
+      var tag = $("hero-tag");
+      if (lead === null) {
+        STAGE.ghost.hidden = true; STAGE.hero.style.left = "14%"; tag.textContent = "MIDAS";
+      } else {
+        STAGE.ghost.hidden = false; STAGE.ghost.style.left = "30%";
+        STAGE.hero.style.left = Math.max(6, Math.min(60, 30 + lead * 4)) + "%";
+        tag.textContent = "MIDAS " + (lead >= 0 ? "+" : "") + lead.toFixed(1);
+      }
+      if (STAGE.level !== level) { STAGE.level = level; drawCameo(level); }
+    } catch (e) { /* the scene is decoration: never let it stop the page */ }
+  }
+  function spawn(text, kind) {
+    if (!STAGE.el || STAGE.live.length >= 2) return;
+    var n = document.createElement("div"); n.className = kind; n.textContent = text;
+    n.addEventListener("animationend", function () { n.remove(); STAGE.live = STAGE.live.filter(function (x) { return x !== n; }); });
+    STAGE.el.appendChild(n); STAGE.live.push(n);
+  }
+  function nextSign() {
+    try {
+      var d = STAGE.data; if (!d || document.hidden || STAGE.reduce) return;
+      var msgs = [["RUN 2 · DAY " + d.day, "sign"], ["DATA " + d.points + " / " + d.target.toLocaleString("en-US"), "sign"]];
+      if (d.lead !== null) msgs.push(["VS SPY " + (d.lead >= 0 ? "+" : "") + d.lead.toFixed(1) + " PTS", "sign"]);
+      d.events.forEach(function (e) { msgs.push([eventLabel(e), "hurdle"]); });
+      var m = msgs[STAGE.turn++ % msgs.length]; spawn(m[0], m[1]);
+    } catch (e) {}
+  }
+  function watchHurdles() {   // a runner jumps when a hurdle reaches it
+    try {
+      STAGE.live.forEach(function (h) {
+        if (h.className !== "hurdle") return;
+        var r = h.getBoundingClientRect();
+        [STAGE.hero, STAGE.ghost].forEach(function (runner, i) {
+          if (!runner || runner.hidden || h["j" + i]) return;
+          var q = runner.getBoundingClientRect();
+          if (r.left < q.right - q.width * 0.35 && r.right > q.left) { h["j" + i] = true; jump(runner); }
+        });
+      });
+    } catch (e) {}
+    requestAnimationFrame(watchHurdles);
+  }
+  // Easter eggs: click the bison to make it jump; the Konami code gives it the Midas touch.
+  var KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"], typed = 0;
+  try {
+    drawSprite($("ghost-svg"), { "#": "#A2A4A3", o: "#6e7072", e: "#000", h: "#e4e4e4" });
+    STAGE.level = -1; drawCameo(0);
+    STAGE.hero.addEventListener("click", function () { jump(STAGE.hero); });
+    document.addEventListener("keydown", function (e) {
+      typed = e.key === KONAMI[typed] ? typed + 1 : e.key === KONAMI[0] ? 1 : 0;
+      if (typed === KONAMI.length) {
+        typed = 0; STAGE.hero.classList.add("gold"); spawn("MIDAS TOUCH!", "sign gold"); jump(STAGE.hero);
+        setTimeout(function () { STAGE.hero.classList.remove("gold"); }, 15000);
+      }
+    });
+    if (!STAGE.reduce) { setInterval(nextSign, 7000); requestAnimationFrame(watchHurdles); }
+  } catch (e) {}
   poll(); clock(); setInterval(poll, 15000); setInterval(function () { status(); clock(); }, 1000);
 })();
 </script></body></html>

@@ -1,22 +1,28 @@
 # Review of the bot's trades
 
-Generated Tue Dec 1, 2026, 4:53 PM ET (market closed) by `python3 bot.py memory`. Do not edit by hand; it is rewritten every day.
+Generated Thu Dec 3, 2026, 10:40 AM ET by `python3 bot.py memory`. Do not edit by hand; it is rewritten every day.
 This report is produced by fixed rules, not by an AI model. It describes what happened; it does not predict anything.
 
 ## Scoreboard
 
-- **Sleeve:** $100,000 on $100,000 of capital (+$0).
+- **Sleeve:** $101,313 on $100,000 of capital (+$1,313).
 - **Closed trades:** 0, of which 0 made money.
-- **Banked profit or loss:** +$0.
-- **Market mood now:** bull.
+- **Banked profit or loss:** +$30.
+- **Market mood now:** mixed.
 
 ## Things to look at first
 
-- Nothing flagged.
+- **Bets against the market's mood:** #1 COIN put (2026-12-02), #2 NFLX put (2026-12-02), #3 MSTR put (2026-12-02). The rules have blocked these for same-day bets since Nov 11, so this looks like a bug.
 
 ## Open bets
 
-None.
+| Bet | Paid | Now | Result so far |
+|---|---|---|---|
+| 1 COIN 01/15 110P | $11.50 | $17.16 | +49% |
+| 4 NFLX 01/15 61P | $3.25 | $3.78 | +16% |
+| 1 MSTR 01/15 90P | $13.30 | $21.41 | +61% |
+| 1 IWM 01/15 280C | $5.35 | $4.93 | -8% |
+| 1 AAPL 01/15 355C | $9.55 | $6.91 | -28% |
 
 ## What the bot did with the AI trader's suggestions
 
@@ -30,7 +36,9 @@ No suggestions yet.
 
 Neither set is traded. Each pick is judged on what the stock did afterwards, in the direction of the pick. With only a handful of picks this is a scoreboard, not proof of skill.
 
-No pick is old enough to score yet.
+| | Picks scored | Right after 1 day | Average 1-day move | Average 5-day move |
+|---|---|---|---|---|
+| The rules' top three | 3 | 2 of 3 | +0.46% | too early |
 
 ## Where the rest of the memory lives
 
