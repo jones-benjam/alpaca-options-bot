@@ -1,14 +1,14 @@
 # Review of the bot's trades
 
-Generated Thu Dec 3, 2026, 10:40 AM ET by `python3 bot.py memory`. Do not edit by hand; it is rewritten every day.
+Generated Thu Dec 3, 2026, 3:59 PM ET by `python3 bot.py memory`. Do not edit by hand; it is rewritten every day.
 This report is produced by fixed rules, not by an AI model. It describes what happened; it does not predict anything.
 
 ## Scoreboard
 
-- **Sleeve:** $101,313 on $100,000 of capital (+$1,313).
+- **Sleeve:** $101,440 on $100,000 of capital (+$1,440).
 - **Closed trades:** 0, of which 0 made money.
 - **Banked profit or loss:** +$30.
-- **Market mood now:** mixed.
+- **Market mood now:** bull.
 
 ## Things to look at first
 
@@ -18,11 +18,11 @@ This report is produced by fixed rules, not by an AI model. It describes what ha
 
 | Bet | Paid | Now | Result so far |
 |---|---|---|---|
-| 1 COIN 01/15 110P | $11.50 | $17.16 | +49% |
-| 4 NFLX 01/15 61P | $3.25 | $3.78 | +16% |
-| 1 MSTR 01/15 90P | $13.30 | $21.41 | +61% |
-| 1 IWM 01/15 280C | $5.35 | $4.93 | -8% |
-| 1 AAPL 01/15 355C | $9.55 | $6.91 | -28% |
+| 1 COIN 01/15 110P | $11.50 | $18.08 | +57% |
+| 4 NFLX 01/15 61P | $3.25 | $3.31 | +2% |
+| 1 MSTR 01/15 90P | $13.30 | $22.64 | +70% |
+| 1 IWM 01/15 280C | $5.35 | $5.31 | -1% |
+| 1 AAPL 01/15 355C | $9.55 | $7.53 | -21% |
 
 ## What the bot did with the AI trader's suggestions
 
