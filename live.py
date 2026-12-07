@@ -162,6 +162,8 @@ def _daily_history(bot, today):
 
 MOODS = {"bear": "market falling", "bull": "market rising", "mixed": "market mixed"}
 EXIT_TEXT = {
+    "rebalance": "3 pm trim: sold to get back inside the risk limits",
+    "brake": "Drawdown brake: selling everything",
     "stop": "Stop loss", "trail": "Trailing stop", "be": "Breakeven stop",
     "flip": "Trend flipped", "swap": "Switched to a call", "time": "Time stop", "earn": "Earnings exit",
     "half": "Took profit on half", "exp": "Expiry-day exit", "flat": "Closed out",
@@ -185,6 +187,9 @@ def _reason(ev):
             return "Final bet: one large bet held to the end of the contest"
         if ev.get("tag") == "odte":
             what = f"Broke the opening range by {sig:.2f}%" if sig is not None else "Opening-range breakout"
+        elif C.SIGNAL == "mom12_1" and sig is not None:
+            up = "C" in (ev.get("symbol") or "")[-9:-8]
+            return f"12-month trend: the stock {'rose' if up else 'fell'} {sig:.0f}% over the past year"
         else:
             word = "Buying the dip, weakness" if "dip" in parts[3:] else "Momentum signal"
             what = f"{word} {sig:.1f}%" if sig is not None else word
@@ -194,6 +199,105 @@ def _reason(ev):
     if meta.startswith("x_"):
         return EXIT_TEXT.get(meta[2:], meta[2:].replace("_", " ").capitalize())
     return "Entry" if ev["side"] == "buy" else "Exit"
+
+
+def _money(x):
+    return f"${x:,.2f}"
+
+
+# NYSE full-day closures in Run 2's window, so a plan can name the real selling day.
+MARKET_CLOSED = {"2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-04-02", "2027-05-31", "2027-06-18"}
+
+
+def _next_session(d):
+    while d.weekday() >= 5 or d.isoformat() in MARKET_CLOSED:
+        d += dt.timedelta(days=1)
+    return d
+
+
+def _plan(bot, p, mark, now, view, led):
+    """Why Midas bought this position, what it is aiming for, and exactly when it will
+    sell, in plain words with the prices that trigger each exit. Read-only: it restates
+    the rules in config.py and bot.py, it does not decide anything."""
+    B = _bot_module(bot)
+    today = now.date()
+    avg, call = p.avg, p.kind == "call"
+    first = next((e for e in led.events if e["symbol"] == p.symbol and e["side"] == "buy"), None)
+    meta = (first or {}).get("meta") or ""
+    try:
+        sig = int(meta.split("_")[2]) / 100
+    except (IndexError, ValueError):
+        sig = None
+    v = view.get(p.und) or {}
+    stock = f"{p.und} (now ${v['px']:,.2f})" if v.get("px") else p.und
+    if p.tag == "odte":
+        why = (f"{p.und} broke out of its first 30 minutes' range"
+               + (f" by {sig:.2f}%" if sig is not None else "") + f", so Midas bet on the move continuing today.")
+        goal = "A quick move the same day. It is always sold by 3 pm, well before the option expires."
+        rules = [{"name": "Stop loss", "state": "armed", "text": f"Sell if the option falls to {_money(avg * (1 + C.ODTE_STOP))} ({C.ODTE_STOP:+.0%})."},
+                 {"name": "Take profit", "state": "armed", "text": f"Sell half at {_money(avg * (1 + C.ODTE_TP1))} ({C.ODTE_TP1:+.0%}), then trail the rest {C.ODTE_TRAIL:.0%} below its best."},
+                 {"name": "Time", "state": "armed", "text": "Sold by 3:00 pm today whatever happens."}]
+        return {"why": why, "goal": goal, "rules": rules, "max_loss": round(p.cost)}
+    peaks = (getattr(bot, "state", None) or {}).get("peaks") or {}
+    peak = max(peaks.get(p.symbol, avg), mark or avg)
+    trail = B.core_trail(p.expiry, today)
+    sell_by = B.must_sell_by(p.expiry)
+    earn = B.earnings_exit_by(p.und)
+    earn = earn if earn and today.isoformat() <= earn <= sell_by.isoformat() else None
+    mom = v.get("mom")
+    if sig is not None:
+        why = (f"{p.und}'s price {'rose' if call else 'fell'} {sig:.0f}% from 12 months ago to 1 month ago. "
+               f"Midas's rule bets that a trend like that keeps going, so it bought a "
+               f"{'call, which gains if the stock rises' if call else 'put, which gains if the stock falls'}.")
+    else:
+        why = f"Midas's trend rule picked {p.und} for a {'call' if call else 'put'}."
+    sells_on = _next_session(sell_by)
+    goal = (f"Ride the trend until {sells_on:%b %-d} at the latest. The most it can lose is the "
+            f"${p.cost:,.0f} paid, about {p.cost / C.SLEEVE_START:.1%} of the account, and that is the plan's "
+            f"worst case: a stop cannot help if the price gaps overnight.")
+    rules = []
+    stop = avg * (1 + C.CORE_STOP)
+    rules.append({"name": "Stop loss", "state": "armed", "trigger": round(stop, 2),
+                  "text": f"Sell if the option falls to {_money(stop)} ({C.CORE_STOP:+.0%} on the {_money(avg)} paid), "
+                          f"seen on two checks in a row."})
+    if p.qty >= 2 and p.sold == 0:
+        tp = avg * (1 + C.CORE_TP1)
+        rules.append({"name": "Take profit", "state": "armed", "trigger": round(tp, 2),
+                      "text": f"Sell half if it reaches {_money(tp)} ({C.CORE_TP1:+.0%}), and let the rest run."})
+    else:
+        rules.append({"name": "Take profit", "state": "n/a",
+                      "text": "No half-sale: " + ("there is only one contract." if p.qty < 2 else "half was already sold.")})
+    on = peak >= avg * (1 + C.CORE_TRAIL_FROM)
+    rules.append({"name": "Trailing stop", "state": "armed" if on else "waiting",
+                  "trigger": round(peak * (1 - trail), 2) if on else round(avg * (1 + C.CORE_TRAIL_FROM), 2),
+                  "text": (f"Armed: its best price so far is {_money(peak)}, so it sells if the option falls {trail:.0%} "
+                           f"below that, to {_money(peak * (1 - trail))}." if on else
+                           f"Starts once the option reaches {_money(avg * (1 + C.CORE_TRAIL_FROM))} ({C.CORE_TRAIL_FROM:+.0%}); "
+                           f"from then it sells if the price falls {trail:.0%} below its best.")})
+    be = peak >= avg * 1.5
+    rules.append({"name": "Protect a gain", "state": "armed" if be else "waiting",
+                  "trigger": round(avg * 1.05, 2) if be else round(avg * 1.5, 2),
+                  "text": (f"Armed: it has been up 50% or more, so it sells if the option slides back to {_money(avg * 1.05)}, "
+                           f"just above what was paid." if be else
+                           f"Once the option has been up 50% ({_money(avg * 1.5)}), it sells if it slides back to {_money(avg * 1.05)}.")})
+    flipped = mom is not None and ((call and mom < 0) or (not call and mom > 0))
+    rules.append({"name": "Trend turns", "state": "triggered" if flipped else "watching",
+                  "text": (f"Checked near each close: sell if {p.und}'s 12-month trend turns "
+                           f"{'negative' if call else 'positive'}. "
+                           + (f"Now {mom * 100:+.0f}%, so the trend still {'agrees' if not flipped else 'disagrees'}." if mom is not None else ""))})
+    rules.append({"name": "Time", "state": "armed", "trigger_date": sells_on.isoformat(),
+                  "text": f"Sell by {sells_on:%a %b %-d}" + (f" (the 21-days-left mark, {sell_by:%a %b %-d}, is not a trading day)"
+                          if sells_on != sell_by else " (21 days before expiry)")
+                          + f". The option expires on {p.expiry:%b %-d}, and options lose value fastest in their last weeks."})
+    if earn:
+        rules.append({"name": "Earnings", "state": "armed", "trigger_date": earn,
+                      "text": f"Sell before {p.und}'s earnings report: the last day to hold it is {earn}."})
+    rules.append({"name": "Risk limits", "state": "watching",
+                  "text": "At 3 pm each day, if the whole book has grown past a risk limit, part of it is sold "
+                          "(\"3 pm trim\"). A drawdown of 25% from the account's high sells everything."})
+    return {"why": why, "goal": goal, "rules": rules, "max_loss": round(p.cost), "peak": round(peak, 2),
+            "peak_pct": round((peak / avg - 1) * 100, 1), "sell_by": sells_on.isoformat(), "stock": stock,
+            "signal_now_pct": round(mom * 100, 1) if mom is not None else None}
 
 
 def _held(seconds):
@@ -410,6 +514,11 @@ def publish(bot, now, market_open, led, view, regime, quotes=None, min_gap=15):
                 "expires": p.expiry.isoformat(), "dte": (p.expiry - now.date()).days,
                 "opened": first_buy.get(symbol),
             })
+            try:
+                positions[-1]["plan"] = _plan(bot, p, mark, now, view, led)
+            except Exception as err:   # the plan is an explanation; never let it stop a publish
+                positions[-1]["plan"] = None
+                LOG_LINES.append(f"(dashboard) plan for {symbol} unavailable: {err}")
         unrealized = sum(p["upnl"] for p in positions if p["upnl"] is not None)
         market = []
         B = _bot_module(bot)
@@ -753,6 +862,20 @@ select { background:#151512; color:var(--ink); border:2px solid var(--frame); pa
 .track .pos { position:absolute; left:0; top:1px; bottom:1px; background:var(--gain); }
 .rec { color:var(--ink2); font-size:17px; }
 h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
+/* trade plans: why each position was bought, its goal, and the rules that will sell it */
+.plans { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap:12px; }
+.plan { border:2px solid var(--frame); background:#0b0b0a; padding:10px 12px; box-shadow:3px 3px 0 #000; }
+.plan h4 { margin:0 0 4px; font:10px/1.5 var(--px); color:var(--gold); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.plan .k { font:8px/1.4 var(--px); color:var(--muted); margin:10px 0 3px; letter-spacing:.04em; }
+.plan p { margin:0; color:var(--ink2); line-height:1.25; }
+.plan ul { list-style:none; margin:2px 0 0; padding:0; }
+.plan li { display:grid; grid-template-columns:96px 1fr; gap:8px; padding:5px 0; border-top:1px dashed var(--line); color:var(--ink2); line-height:1.2; }
+.plan li b { display:block; font:7px/1.4 var(--px); color:var(--ink); font-weight:400; margin-bottom:3px; }
+.rst { font:7px/1.5 var(--px); padding:2px 4px; border:1px solid currentColor; justify-self:start; height:fit-content; }
+.rst.armed { color:var(--gain); } .rst.waiting, .rst.n\/a { color:var(--muted); } .rst.watching { color:var(--buy); } .rst.triggered { color:var(--warn); }
+.sold { list-style:none; margin:0; padding:0; }
+.sold li { padding:6px 0; border-top:1px dashed var(--line); color:var(--ink2); }
+.sold li .wl { font:7px/1 var(--px); padding:2px 4px; margin-right:6px; }
 .log { font:17px/1.3 var(--tx); color:var(--ink2); white-space:pre-wrap; word-break:break-word; max-height:360px; overflow:auto; margin:0; }
 .empty { color:var(--muted); padding:8px 0; }
 .foot { color:var(--muted); font-size:17px; }
@@ -762,7 +885,7 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
   <span class="logo">MIDAS</span>
   <span class="cmd">MSBC 5220 <b>OPTIONS QUEST</b><span class="go">GO</span></span>
   <nav class="fkeys" aria-label="Sections">
-    <a href="#mon"><b>1</b>MON</a><a href="#mkt"><b>2</b>MARKET</a><a href="#pos"><b>3</b>POS</a><a href="#wl"><b>4</b>W/L</a><a href="#blt"><b>5</b>BLOTTER</a><a href="#log"><b>6</b>LOG</a><a href="dionysus"><b>7</b>DIONYSUS (AI)</a><a href="memory"><b>8</b>HIS MEMORY</a><a href="about"><b>9</b>RESEARCH OVERVIEW</a>
+    <a href="#mon"><b>1</b>MON</a><a href="#mkt"><b>2</b>MARKET</a><a href="#pos"><b>3</b>POS · PLANS</a><a href="#wl"><b>4</b>W/L</a><a href="#blt"><b>5</b>BLOTTER</a><a href="#log"><b>6</b>LOG</a><a href="dionysus"><b>7</b>DIONYSUS (AI)</a><a href="memory"><b>8</b>HIS MEMORY</a><a href="about"><b>9</b>RESEARCH OVERVIEW</a>
   </nav>
   <span class="status"><span class="dot" id="statusdot"></span><span id="statustext">CONNECTING</span><span id="clock"></span></span>
 </header>
@@ -824,8 +947,17 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
 <section class="panel" id="pos"><div class="ph">OPEN POSITIONS <span class="sub" id="pos-sub"></span></div>
   <div class="scroll"><table><thead><tr><th>CONTRACT</th><th>ENGINE</th><th class="n">QTY</th><th>OPENED</th><th class="n">DAYS LEFT</th><th class="n">PAID</th><th class="n">MARK</th><th class="n">COST</th><th class="n">VALUE</th><th class="n">UNRL P&amp;L</th><th class="n">UNRL %</th></tr></thead>
   <tbody id="positions"><tr><td colspan="11" class="empty">Waiting for data.</td></tr></tbody></table></div>
-  <div class="pb foot">P is a put, a bet the price falls; C is a call, a bet it rises. MARK is the middle of the current bid and ask.</div>
+  <div class="pb foot">P is a put, a bet the price falls; C is a call, a bet it rises. MARK is the middle of the current bid and ask. Each position's plan is just below.</div>
 </section>
+
+<section class="panel" id="plans"><div class="ph">TRADE PLANS <span class="sub">why Midas bought, what it aims for, when it sells</span></div><div class="pb">
+  <p class="explain" style="margin:0 0 12px">How every trade works: Midas buys an option about 45 days from expiry on a stock with a strong 12-month trend
+    (a call if it has been rising, a put if falling), sized so the most it can lose is about 1.5% of the account. It then sells on
+    whichever comes first: a loss limit, a gain it locks in, the trend turning, or 21 days before expiry. These rules are fixed in
+    advance; nobody decides on the day. Each card shows the exact prices for this position.</p>
+  <div class="plans" id="plan-cards"><p class="empty">Waiting for data.</p></div>
+  <h3>WHY IT SOLD</h3><ul class="sold" id="sold-list"><li class="empty">No sales yet.</li></ul>
+</div></section>
 
 <div class="row r2" id="wl">
   <section class="panel"><div class="ph">WIN / LOSS RECORD <span class="sub">every sale, scored against what was paid</span></div><div class="pb">
@@ -880,6 +1012,40 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
   function arrow(v) { return v > 0 ? "▲ " : v < 0 ? "▼ " : ""; }
   function set(id, text, c) { var e = $(id); e.textContent = text; if (c !== undefined) e.className = e.className.split(" ")[0] + (c ? " " + c : ""); }
   function cell(tr, text, c) { var td = document.createElement("td"); td.textContent = text; if (c) td.className = c; tr.appendChild(td); return td; }
+  function renderPlans(s) {
+    function h(tag, c, parent, text) { var n = document.createElement(tag); if (c) n.className = c; if (text != null) n.textContent = String(text); if (parent) parent.appendChild(n); return n; }
+    var box = $("plan-cards"); box.textContent = "";
+    if (!s.positions.length) h("p", "empty", box, "No open positions right now. When Midas buys, the plan for each one appears here.");
+    s.positions.forEach(function (p) {
+      var pl = p.plan, c = h("article", "plan", box), hd = h("h4", "", c);
+      h("span", "", hd, p.qty + " × " + p.label);
+      h("span", p.pnl_pct == null ? "" : p.pnl_pct >= 0 ? "up" : "dn", hd, p.pnl_pct == null ? "–" : (p.pnl_pct >= 0 ? "▲ +" : "▼ ") + p.pnl_pct.toFixed(0) + "%");
+      if (!pl) { h("p", "", c, "The plan for this position is not available right now."); return; }
+      h("div", "k", c, "WHY IT BOUGHT"); h("p", "", c, pl.why);
+      h("div", "k", c, "THE GOAL"); h("p", "", c, pl.goal);
+      h("div", "k", c, "WHERE IT STANDS");
+      h("p", "", c, "Bought " + (p.opened || "") + " at $" + p.paid.toFixed(2) + ", now " + (p.now == null ? "no quote" : "$" + p.now.toFixed(2))
+        + (pl.peak_pct != null ? "; best so far " + (pl.peak_pct >= 0 ? "+" : "") + pl.peak_pct.toFixed(0) + "% ($" + pl.peak.toFixed(2) + ")" : "")
+        + (pl.signal_now_pct != null ? "; the stock's 12-month trend is now " + (pl.signal_now_pct >= 0 ? "+" : "") + pl.signal_now_pct.toFixed(0) + "%" : "") + ".");
+      h("div", "k", c, "WHEN IT SELLS · whichever comes first");
+      var ul = h("ul", "", c);
+      (pl.rules || []).forEach(function (r) {
+        var li = h("li", "", ul), left = h("div", "", li); h("b", "", left, r.name.toUpperCase());
+        h("span", "rst " + r.state, left, r.state === "n/a" ? "N/A" : r.state.toUpperCase());
+        h("span", "", li, r.text);
+      });
+    });
+    var sold = $("sold-list"); sold.textContent = "";
+    var sales = (s.trades || []).filter(function (t) { return t.side === "sell"; }).slice(0, 10);
+    if (!sales.length) h("li", "empty", sold, "No sales yet. Each sale will say which rule sold it and what it made or lost.");
+    sales.forEach(function (t) {
+      var li = h("li", "", sold), win = (t.pnl || 0) >= 0;
+      h("span", "wl " + (win ? "up" : "dn"), li, win ? "WIN" : "LOSS");
+      h("span", "", li, t.when + " · sold " + t.qty + " × " + t.label + " at $" + (+t.px).toFixed(2) + " · "
+        + (win ? "+" : "−") + "$" + Math.abs(Math.round(t.pnl || 0)).toLocaleString("en-US")
+        + (t.pnl_pct != null ? " (" + (t.pnl_pct >= 0 ? "+" : "") + t.pnl_pct.toFixed(0) + "%)" : "") + " · why: " + t.reason);
+    });
+  }
   function span(parent, text, c) { var s = document.createElement("span"); s.textContent = text; if (c) s.className = c; parent.appendChild(s); return s; }
   function empty(tb, text, cols) { var tr = tb.insertRow(); var td = cell(tr, text, "empty"); td.colSpan = cols; }
   function facts(dl, rows) { dl.textContent = ""; rows.forEach(function (r) { var dt = document.createElement("dt"); dt.textContent = r[0]; dl.appendChild(dt);
@@ -1129,6 +1295,7 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
     lineChart($("chart-intraday"), [{ cls: "lineacc", color: "var(--acc)", area: true, values: intra.map(function (p) { return p.account; }) }],
       intra.map(function (p) { return p.t; }), function (v, axis) { return axis ? "$" + Math.round(v / 1000) + "K" : money(v); });
 
+    try { renderPlans(s); } catch (e) { /* explanations only: never stop the page */ }
     var tb = $("positions"); tb.textContent = "";
     var tc = 0, tv = 0, tu = 0;
     if (!s.positions.length) empty(tb, "No open positions.", 11);
