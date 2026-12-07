@@ -49,7 +49,8 @@ class FakeAlpaca:
         return dict(self.closes)
 
     def account(self):
-        return {"options_buying_power": "100000", "cash": str(self.cash), "equity": str(self.equity)}
+        return {"options_buying_power": "100000", "cash": str(self.cash), "equity": str(self.equity),
+                "last_equity": str(self.equity)}
 
     def option_bars(self, symbol, start, timeframe="15Min", end=None):
         return [{"c": c} for c in self.history.get(bot.parse_occ(symbol)[0], [])]
@@ -964,6 +965,7 @@ def run2_tests():
     test_evidence()
     test_page_scripts()
     test_trade_plans()
+    test_journal_backfill()
     test_risk_engine()
     test_mom12_1_signal()
     test_run2_entries()
@@ -983,6 +985,38 @@ def test_run2_defaults_inert():
     assert C.CORE_SLOT_PCT <= 0.015 and C.ODTE_RISK_PCT <= 0.005, "max loss per bet is small"
     assert C.CORE_DTE_TARGET == 45 and C.CORE_MIN_DTE_EXIT == 21 and C.CORE_STOP == -0.50
     assert bot.must_sell_by(dt.date(2027, 1, 15)) == dt.date(2026, 12, 25), "no end date: the time stop rules"
+
+
+def test_journal_backfill():
+    """A trading day with no row (GitHub skipped its runs) is filled in, in date order,
+    from Alpaca's official figures; existing rows are left alone and nothing doubles."""
+    print("\n--- journal fills a skipped day ---")
+    FakeAlpaca.NBARS = 300
+    saved_log = bot.LOG_PATH
+    tmp = Path(tempfile.mkdtemp()) / "STRATEGY_LOG.md"
+    try:
+        b, f, _ = harness(trend=1)
+        days = sorted(d for d in {b2["t"][:10] for b2 in f.daily_bars(["SPY"], "")["SPY"]})
+        d1, d2, d3 = days[-4], days[-3], days[-2]          # three sessions before "today"
+        use({"START_DATE": d1})
+        f.closes = {days[-5]: 100_000.0, d1: 100_100.0, d2: 100_250.0, d3: 100_400.0}
+        header = ("# Strategy log\n\n## Daily record\n\n| Date | Whole account | Account day | Bot's sleeve | Sleeve day | "
+                  "Sleeve profit | SPY day | SPY since start | Holding at close | Trades |\n|---|---|---|---|---|---|---|---|---|---|\n")
+        row3 = f"| {d3} | $100,400 | +0.15% | $100,400 | n/a | +$400 | +0.10% | +0.20% | Nothing | No trades |"
+        tmp.write_text(header + row3 + "\n")
+        bot.LOG_PATH = tmp
+        bot.journal(b, d3)                     # an ordinary run for the latest official day...
+        bot.journal(b)                          # ...and a normal run, which looks for gaps
+        rows = [l[2:12] for l in tmp.read_text().splitlines() if l.startswith("| 20")]
+        assert d1 in rows and d2 in rows, f"skipped days filled in: {rows}"
+        assert rows == sorted(rows), "rows stay in date order"
+        assert len(rows) == len(set(rows)), "no day appears twice"
+        bot.journal(b)
+        assert [l[2:12] for l in tmp.read_text().splitlines() if l.startswith("| 20")] == rows, "repeating changes nothing"
+    finally:
+        bot.LOG_PATH = saved_log
+        use({"START_DATE": "2026-12-02"})
+        FakeAlpaca.NBARS = 60
 
 
 def test_trade_plans():
