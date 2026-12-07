@@ -963,6 +963,7 @@ def run2_tests():
     test_policy()
     test_evidence()
     test_page_scripts()
+    test_trade_plans()
     test_risk_engine()
     test_mom12_1_signal()
     test_run2_entries()
@@ -982,6 +983,35 @@ def test_run2_defaults_inert():
     assert C.CORE_SLOT_PCT <= 0.015 and C.ODTE_RISK_PCT <= 0.005, "max loss per bet is small"
     assert C.CORE_DTE_TARGET == 45 and C.CORE_MIN_DTE_EXIT == 21 and C.CORE_STOP == -0.50
     assert bot.must_sell_by(dt.date(2027, 1, 15)) == dt.date(2026, 12, 25), "no end date: the time stop rules"
+
+
+def test_trade_plans():
+    """The dashboard's trade plans restate the bot's real rules, with the real prices."""
+    import live
+    print("\n--- trade plans match the rules ---")
+    assert live._next_session(dt.date(2026, 12, 25)) == dt.date(2026, 12, 28), "Christmas Friday: sells Monday"
+    assert live._next_session(dt.date(2026, 12, 23)) == dt.date(2026, 12, 23)
+    FakeAlpaca.NBARS = 300
+    try:
+        b, f, step = harness(trend=1)
+        f.growth.update(NVDA=0.004, TSLA=0.003, COIN=0.003)
+        led, _ = step("Phase 1: positions for the plans")
+        view = b.market_view(f.now)[0]
+        assert led.pos
+        for sym, p in led.pos.items():
+            pl = live._plan(b, p, p.avg, f.now, view, led)
+            rules = {r["name"]: r for r in pl["rules"]}
+            assert abs(rules["Stop loss"]["trigger"] - round(p.avg * (1 + C.CORE_STOP), 2)) < 0.011
+            assert rules["Time"]["trigger_date"] == live._next_session(bot.must_sell_by(p.expiry)).isoformat()
+            assert "12 months ago" in pl["why"] and ("call" in pl["why"] or "put" in pl["why"]), pl["why"]
+            assert f"${p.cost:,.0f}" in pl["goal"], "the most it can lose is what was paid"
+            assert rules["Trailing stop"]["state"] in ("armed", "waiting") and rules["Trend turns"]["state"] == "watching"
+            if p.qty >= 2:
+                assert abs(rules["Take profit"]["trigger"] - round(p.avg * (1 + C.CORE_TP1), 2)) < 0.011
+        snap = live._state["snapshot"]
+        assert snap and all(x.get("plan") for x in snap["positions"]), "every published position carries its plan"
+    finally:
+        FakeAlpaca.NBARS = 60
 
 
 def test_page_scripts():
