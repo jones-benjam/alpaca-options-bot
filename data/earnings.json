@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-02T01:10:15+00:00",
+ "updated": "2026-12-08T13:30:03+00:00",
  "source": "Alpha Vantage EARNINGS_CALENDAR (3month)",
  "note": "exit_by is the last session safe to hold through the report; Midas uses the earlier of this and config.EARNINGS_EXIT_BY",
  "dates": {
@@ -13,6 +13,11 @@
    "time": "post-market",
    "exit_by": "2026-12-09"
   },
+  "META": {
+   "report": "2027-01-27",
+   "time": "unknown",
+   "exit_by": "2027-01-26"
+  },
   "MSFT": {
    "report": "2027-01-27",
    "time": "unknown",
@@ -22,6 +27,11 @@
    "report": "2027-01-19",
    "time": "unknown",
    "exit_by": "2027-01-18"
+  },
+  "TSLA": {
+   "report": "2027-01-27",
+   "time": "unknown",
+   "exit_by": "2027-01-26"
   }
  }
 }
