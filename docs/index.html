@@ -196,6 +196,20 @@ select { background:#151512; color:var(--ink); border:2px solid var(--frame); pa
 .track .pos { position:absolute; left:0; top:1px; bottom:1px; background:var(--gain); }
 .rec { color:var(--ink2); font-size:17px; }
 h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
+/* trade plans: why each position was bought, its goal, and the rules that will sell it */
+.plans { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap:12px; }
+.plan { border:2px solid var(--frame); background:#0b0b0a; padding:10px 12px; box-shadow:3px 3px 0 #000; }
+.plan h4 { margin:0 0 4px; font:10px/1.5 var(--px); color:var(--gold); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.plan .k { font:8px/1.4 var(--px); color:var(--muted); margin:10px 0 3px; letter-spacing:.04em; }
+.plan p { margin:0; color:var(--ink2); line-height:1.25; }
+.plan ul { list-style:none; margin:2px 0 0; padding:0; }
+.plan li { display:grid; grid-template-columns:96px 1fr; gap:8px; padding:5px 0; border-top:1px dashed var(--line); color:var(--ink2); line-height:1.2; }
+.plan li b { display:block; font:7px/1.4 var(--px); color:var(--ink); font-weight:400; margin-bottom:3px; }
+.rst { font:7px/1.5 var(--px); padding:2px 4px; border:1px solid currentColor; justify-self:start; height:fit-content; }
+.rst.armed { color:var(--gain); } .rst.waiting, .rst.n\/a { color:var(--muted); } .rst.watching { color:var(--buy); } .rst.triggered { color:var(--warn); }
+.sold { list-style:none; margin:0; padding:0; }
+.sold li { padding:6px 0; border-top:1px dashed var(--line); color:var(--ink2); }
+.sold li .wl { font:7px/1 var(--px); padding:2px 4px; margin-right:6px; }
 .log { font:17px/1.3 var(--tx); color:var(--ink2); white-space:pre-wrap; word-break:break-word; max-height:360px; overflow:auto; margin:0; }
 .empty { color:var(--muted); padding:8px 0; }
 .foot { color:var(--muted); font-size:17px; }
@@ -205,7 +219,7 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
   <span class="logo">MIDAS</span>
   <span class="cmd">MSBC 5220 <b>OPTIONS QUEST</b><span class="go">GO</span></span>
   <nav class="fkeys" aria-label="Sections">
-    <a href="#mon"><b>1</b>MON</a><a href="#mkt"><b>2</b>MARKET</a><a href="#pos"><b>3</b>POS</a><a href="#wl"><b>4</b>W/L</a><a href="#blt"><b>5</b>BLOTTER</a><a href="#log"><b>6</b>LOG</a><a href="dionysus"><b>7</b>DIONYSUS (AI)</a><a href="memory"><b>8</b>HIS MEMORY</a><a href="about"><b>9</b>RESEARCH OVERVIEW</a>
+    <a href="#mon"><b>1</b>MON</a><a href="#mkt"><b>2</b>MARKET</a><a href="#pos"><b>3</b>POS · PLANS</a><a href="#wl"><b>4</b>W/L</a><a href="#blt"><b>5</b>BLOTTER</a><a href="#log"><b>6</b>LOG</a><a href="dionysus"><b>7</b>DIONYSUS (AI)</a><a href="memory"><b>8</b>HIS MEMORY</a><a href="about"><b>9</b>RESEARCH OVERVIEW</a>
   </nav>
   <span class="status"><span class="dot" id="statusdot"></span><span id="statustext">CONNECTING</span><span id="clock"></span></span>
 </header>
@@ -267,8 +281,17 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
 <section class="panel" id="pos"><div class="ph">OPEN POSITIONS <span class="sub" id="pos-sub"></span></div>
   <div class="scroll"><table><thead><tr><th>CONTRACT</th><th>ENGINE</th><th class="n">QTY</th><th>OPENED</th><th class="n">DAYS LEFT</th><th class="n">PAID</th><th class="n">MARK</th><th class="n">COST</th><th class="n">VALUE</th><th class="n">UNRL P&amp;L</th><th class="n">UNRL %</th></tr></thead>
   <tbody id="positions"><tr><td colspan="11" class="empty">Waiting for data.</td></tr></tbody></table></div>
-  <div class="pb foot">P is a put, a bet the price falls; C is a call, a bet it rises. MARK is the middle of the current bid and ask.</div>
+  <div class="pb foot">P is a put, a bet the price falls; C is a call, a bet it rises. MARK is the middle of the current bid and ask. Each position's plan is just below.</div>
 </section>
+
+<section class="panel" id="plans"><div class="ph">TRADE PLANS <span class="sub">why Midas bought, what it aims for, when it sells</span></div><div class="pb">
+  <p class="explain" style="margin:0 0 12px">How every trade works: Midas buys an option about 45 days from expiry on a stock with a strong 12-month trend
+    (a call if it has been rising, a put if falling), sized so the most it can lose is about 1.5% of the account. It then sells on
+    whichever comes first: a loss limit, a gain it locks in, the trend turning, or 21 days before expiry. These rules are fixed in
+    advance; nobody decides on the day. Each card shows the exact prices for this position.</p>
+  <div class="plans" id="plan-cards"><p class="empty">Waiting for data.</p></div>
+  <h3>WHY IT SOLD</h3><ul class="sold" id="sold-list"><li class="empty">No sales yet.</li></ul>
+</div></section>
 
 <div class="row r2" id="wl">
   <section class="panel"><div class="ph">WIN / LOSS RECORD <span class="sub">every sale, scored against what was paid</span></div><div class="pb">
@@ -323,6 +346,40 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
   function arrow(v) { return v > 0 ? "▲ " : v < 0 ? "▼ " : ""; }
   function set(id, text, c) { var e = $(id); e.textContent = text; if (c !== undefined) e.className = e.className.split(" ")[0] + (c ? " " + c : ""); }
   function cell(tr, text, c) { var td = document.createElement("td"); td.textContent = text; if (c) td.className = c; tr.appendChild(td); return td; }
+  function renderPlans(s) {
+    function h(tag, c, parent, text) { var n = document.createElement(tag); if (c) n.className = c; if (text != null) n.textContent = String(text); if (parent) parent.appendChild(n); return n; }
+    var box = $("plan-cards"); box.textContent = "";
+    if (!s.positions.length) h("p", "empty", box, "No open positions right now. When Midas buys, the plan for each one appears here.");
+    s.positions.forEach(function (p) {
+      var pl = p.plan, c = h("article", "plan", box), hd = h("h4", "", c);
+      h("span", "", hd, p.qty + " × " + p.label);
+      h("span", p.pnl_pct == null ? "" : p.pnl_pct >= 0 ? "up" : "dn", hd, p.pnl_pct == null ? "–" : (p.pnl_pct >= 0 ? "▲ +" : "▼ ") + p.pnl_pct.toFixed(0) + "%");
+      if (!pl) { h("p", "", c, "The plan for this position is not available right now."); return; }
+      h("div", "k", c, "WHY IT BOUGHT"); h("p", "", c, pl.why);
+      h("div", "k", c, "THE GOAL"); h("p", "", c, pl.goal);
+      h("div", "k", c, "WHERE IT STANDS");
+      h("p", "", c, "Bought " + (p.opened || "") + " at $" + p.paid.toFixed(2) + ", now " + (p.now == null ? "no quote" : "$" + p.now.toFixed(2))
+        + (pl.peak_pct != null ? "; best so far " + (pl.peak_pct >= 0 ? "+" : "") + pl.peak_pct.toFixed(0) + "% ($" + pl.peak.toFixed(2) + ")" : "")
+        + (pl.signal_now_pct != null ? "; the stock's 12-month trend is now " + (pl.signal_now_pct >= 0 ? "+" : "") + pl.signal_now_pct.toFixed(0) + "%" : "") + ".");
+      h("div", "k", c, "WHEN IT SELLS · whichever comes first");
+      var ul = h("ul", "", c);
+      (pl.rules || []).forEach(function (r) {
+        var li = h("li", "", ul), left = h("div", "", li); h("b", "", left, r.name.toUpperCase());
+        h("span", "rst " + r.state, left, r.state === "n/a" ? "N/A" : r.state.toUpperCase());
+        h("span", "", li, r.text);
+      });
+    });
+    var sold = $("sold-list"); sold.textContent = "";
+    var sales = (s.trades || []).filter(function (t) { return t.side === "sell"; }).slice(0, 10);
+    if (!sales.length) h("li", "empty", sold, "No sales yet. Each sale will say which rule sold it and what it made or lost.");
+    sales.forEach(function (t) {
+      var li = h("li", "", sold), win = (t.pnl || 0) >= 0;
+      h("span", "wl " + (win ? "up" : "dn"), li, win ? "WIN" : "LOSS");
+      h("span", "", li, t.when + " · sold " + t.qty + " × " + t.label + " at $" + (+t.px).toFixed(2) + " · "
+        + (win ? "+" : "−") + "$" + Math.abs(Math.round(t.pnl || 0)).toLocaleString("en-US")
+        + (t.pnl_pct != null ? " (" + (t.pnl_pct >= 0 ? "+" : "") + t.pnl_pct.toFixed(0) + "%)" : "") + " · why: " + t.reason);
+    });
+  }
   function span(parent, text, c) { var s = document.createElement("span"); s.textContent = text; if (c) s.className = c; parent.appendChild(s); return s; }
   function empty(tb, text, cols) { var tr = tb.insertRow(); var td = cell(tr, text, "empty"); td.colSpan = cols; }
   function facts(dl, rows) { dl.textContent = ""; rows.forEach(function (r) { var dt = document.createElement("dt"); dt.textContent = r[0]; dl.appendChild(dt);
@@ -572,6 +629,7 @@ h3 { color:var(--gold); font:9px/1.4 var(--px); margin:16px 0 6px; }
     lineChart($("chart-intraday"), [{ cls: "lineacc", color: "var(--acc)", area: true, values: intra.map(function (p) { return p.account; }) }],
       intra.map(function (p) { return p.t; }), function (v, axis) { return axis ? "$" + Math.round(v / 1000) + "K" : money(v); });
 
+    try { renderPlans(s); } catch (e) { /* explanations only: never stop the page */ }
     var tb = $("positions"); tb.textContent = "";
     var tc = 0, tv = 0, tu = 0;
     if (!s.positions.length) empty(tb, "No open positions.", 11);

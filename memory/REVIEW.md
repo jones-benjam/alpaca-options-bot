@@ -1,28 +1,28 @@
 # Review of the bot's trades
 
-Generated Sat Dec 5, 2026, 4:09 PM ET (market closed) by `python3 bot.py memory`. Do not edit by hand; it is rewritten every day.
+Generated Tue Dec 8, 2026, 2:07 AM ET (market closed) by `python3 bot.py memory`. Do not edit by hand; it is rewritten every day.
 This report is produced by fixed rules, not by an AI model. It describes what happened; it does not predict anything.
 
 ## Scoreboard
 
-- **Sleeve:** $102,767 on $100,000 of capital (+$2,767).
+- **Sleeve:** $101,955 on $100,000 of capital (+$1,955).
 - **Closed trades:** 0, of which 0 made money.
 - **Banked profit or loss:** +$30.
 - **Market mood now:** bear.
 
 ## Things to look at first
 
-- **Bets against the market's mood:** #1 COIN put (2026-12-02), #2 NFLX put (2026-12-02), #3 MSTR put (2026-12-02). The rules have blocked these for same-day bets since Nov 11, so this looks like a bug.
+- Nothing flagged.
 
 ## Open bets
 
 | Bet | Paid | Now | Result so far |
 |---|---|---|---|
-| 1 COIN 01/15 110P | $11.50 | $22.33 | +94% |
-| 4 NFLX 01/15 61P | $3.25 | $4.36 | +34% |
-| 1 MSTR 01/15 90P | $13.30 | $28.14 | +112% |
-| 1 IWM 01/15 280C | $5.35 | $5.05 | -6% |
-| 1 AAPL 01/15 355C | $9.55 | $7.12 | -25% |
+| 1 COIN 01/15 110P | $11.50 | $17.32 | +51% |
+| 4 NFLX 01/15 61P | $3.25 | $3.87 | +19% |
+| 1 MSTR 01/15 90P | $13.30 | $26.95 | +103% |
+| 1 IWM 01/15 280C | $5.35 | $3.41 | -36% |
+| 1 AAPL 01/15 355C | $9.55 | $8.80 | -8% |
 
 ## What the bot did with the AI trader's suggestions
 
@@ -38,7 +38,7 @@ Neither set is traded. Each pick is judged on what the stock did afterwards, in 
 
 | | Picks scored | Right after 1 day | Average 1-day move | Average 5-day move |
 |---|---|---|---|---|
-| The rules' top three | 6 | 4 of 6 | +0.41% | too early |
+| The rules' top three | 9 | 4 of 9 | -1.34% | too early |
 
 ## Where the rest of the memory lives
 
