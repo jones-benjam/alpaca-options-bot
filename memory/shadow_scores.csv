@@ -16,4 +16,4 @@ date,who,symbol,direction,move_1d_pct,move_3d_pct,move_5d_pct
 2026-12-08,rules,NFLX,put,-0.81,,
 2026-12-09,rules,AMD,call,,,
 2026-12-09,rules,COIN,put,,,
-2026-12-09,rules,NFLX,put,,,
+2026-12-09,rules,MSTR,put,,,
