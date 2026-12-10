@@ -1,14 +1,15 @@
 # Review of the bot's trades
 
-Generated Wed Dec 9, 2026, 12:46 AM ET (market closed) by `python3 bot.py memory`. Do not edit by hand; it is rewritten every day.
+Generated Wed Dec 9, 2026, 10:57 PM ET (market closed) by `python3 bot.py memory`. Do not edit by hand; it is rewritten every day.
 This report is produced by fixed rules, not by an AI model. It describes what happened; it does not predict anything.
 
 ## Scoreboard
 
-- **Sleeve:** $101,924 on $100,000 of capital (+$1,924).
-- **Closed trades:** 1, of which 0 made money (0%).
-- **Banked profit or loss:** -$238.
-- **Best and worst:** #4 IWM -$238, #4 IWM -$238.
+- **Sleeve:** $100,949 on $100,000 of capital (+$949).
+- **Closed trades:** 2, of which 1 made money (50%).
+- **Banked profit or loss:** -$168.
+- **Typical winner and loser:** +$70 against -$238.
+- **Best and worst:** #1 COIN +$70, #4 IWM -$238.
 - **Market mood now:** bear.
 
 ## Things to look at first
@@ -19,11 +20,10 @@ This report is produced by fixed rules, not by an AI model. It describes what ha
 
 | Bet | Paid | Now | Result so far |
 |---|---|---|---|
-| 1 COIN 01/15 110P | $11.50 | $16.71 | +45% |
-| 4 NFLX 01/15 61P | $3.25 | $3.53 | +8% |
-| 1 MSTR 01/15 90P | $13.30 | $27.06 | +103% |
-| 1 AAPL 01/15 355C | $9.55 | $10.68 | +12% |
-| 1 IWM 01/22 271C | $7.16 | $7.56 | +6% |
+| 4 NFLX 01/15 61P | $3.25 | $3.44 | +6% |
+| 1 MSTR 01/15 90P | $13.30 | $22.29 | +68% |
+| 1 AAPL 01/15 355C | $9.55 | $9.62 | +1% |
+| 1 IWM 01/22 271C | $7.16 | $8.51 | +19% |
 
 ## Where the profit and loss came from
 
@@ -33,30 +33,32 @@ Closed trades only. With this few trades these tables show what happened, not wh
 
 | | Trades | Won | Profit |
 |---|---|---|---|
-| three-week bet | 1 | 0 of 1 | -$238 |
+| three-week bet | 2 | 1 of 2 | -$168 |
 
 ### By who chose it
 
 | | Trades | Won | Profit |
 |---|---|---|---|
-| the rules alone | 1 | 0 of 1 | -$238 |
+| the rules alone | 2 | 1 of 2 | -$168 |
 
 ### By direction
 
 | | Trades | Won | Profit |
 |---|---|---|---|
+| puts (bets on a fall) | 1 | 1 of 1 | +$70 |
 | calls (bets on a rise) | 1 | 0 of 1 | -$238 |
 
 ### By the market's mood when the bet was placed
 
 | | Trades | Won | Profit |
 |---|---|---|---|
-| rising | 1 | 0 of 1 | -$238 |
+| rising | 2 | 1 of 2 | -$168 |
 
 ### By the reason it was sold
 
 | | Trades | Won | Profit |
 |---|---|---|---|
+| trailing stop | 1 | 1 of 1 | +$70 |
 | rebalance+stop | 1 | 0 of 1 | -$238 |
 
 ## What the bot did with the AI trader's suggestions
@@ -73,7 +75,7 @@ Neither set is traded. Each pick is judged on what the stock did afterwards, in 
 
 | | Picks scored | Right after 1 day | Average 1-day move | Average 5-day move |
 |---|---|---|---|---|
-| The rules' top three | 12 | 4 of 12 | -1.26% | +0.99% |
+| The rules' top three | 15 | 5 of 15 | -1.36% | +0.99% |
 
 ## Where the rest of the memory lives
 
