@@ -1681,6 +1681,14 @@ def journal(bot, day=None):
         })
         for earlier_day in unfinished:
             journal(bot, earlier_day)
+        # Days with no row at all: GitHub sometimes skips a scheduled run (Dec 2, 2026
+        # was never recorded). Any official trading day since the start that is
+        # missing is written now, in date order, from Alpaca's official figures.
+        have = {line[2:12] for line in LOG_PATH.read_text().splitlines() if re.match(r"^\| \d{4}-\d{2}-\d{2}", line)}
+        missing = sorted(d for d in official if C.START_DATE <= d < day and d in closes and d not in have)
+        for earlier_day in missing:
+            print(f"Backfilling {earlier_day}: no row had been written for it (a skipped run)")
+            journal(bot, earlier_day)
 
     spy_day = closes[day] / closes[before] - 1
     base = [closes[d] for d in sessions if d < C.START_DATE]
