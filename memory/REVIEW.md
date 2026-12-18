@@ -1,11 +1,11 @@
 # Review of the bot's trades
 
-Generated Thu Dec 17, 2026, 7:35 PM ET (market closed) by `python3 bot.py memory`. Do not edit by hand; it is rewritten every day.
+Generated Fri Dec 18, 2026, 12:59 PM ET by `python3 bot.py memory`. Do not edit by hand; it is rewritten every day.
 This report is produced by fixed rules, not by an AI model. It describes what happened; it does not predict anything.
 
 ## Scoreboard
 
-- **Sleeve:** $100,612 on $100,000 of capital (+$612).
+- **Sleeve:** $100,444 on $100,000 of capital (+$444).
 - **Closed trades:** 4, of which 1 made money (25%).
 - **Banked profit or loss:** -$1,025.
 - **Typical winner and loser:** +$70 against -$365.
@@ -20,9 +20,9 @@ This report is produced by fixed rules, not by an AI model. It describes what ha
 
 | Bet | Paid | Now | Result so far |
 |---|---|---|---|
-| 4 NFLX 01/15 61P | $3.25 | $2.68 | -17% |
-| 1 MSTR 01/15 90P | $13.30 | $31.50 | +137% |
-| 1 IWM 01/29 266C | $6.64 | $7.07 | +7% |
+| 4 NFLX 01/15 61P | $3.25 | $1.94 | -40% |
+| 1 MSTR 01/15 90P | $13.30 | $32.28 | +143% |
+| 1 IWM 01/29 266C | $6.64 | $7.58 | +14% |
 
 ## Where the profit and loss came from
 
@@ -77,7 +77,7 @@ Neither set is traded. Each pick is judged on what the stock did afterwards, in 
 
 | | Picks scored | Right after 1 day | Average 1-day move | Average 5-day move |
 |---|---|---|---|---|
-| The rules' top three | 30 | 16 of 30 | +0.52% | +2.72% |
+| The rules' top three | 33 | 19 of 33 | +0.54% | +3.64% |
 
 ## Where the rest of the memory lives
 
