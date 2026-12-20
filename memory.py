@@ -308,8 +308,11 @@ def flags(trades, closed, led, bot, now, equity):
     """Plain-English warnings: things a reviewer should look at first."""
     out = []
     recent = (now.date() - dt.timedelta(days=5)).isoformat()   # older mistakes are history, not news
+    # Only same-day bets must follow the market's mood (ODTE_WITH_REGIME). In Run 2 the
+    # three-week bets take their direction from 12-1 momentum, so going against the mood is normal.
+    mood_rules = (lambda t: t.get("engine") == "odte") if C.SIGNAL == "mom12_1" else (lambda t: True)
     against = [t for t in trades if not t.get("dip") and (t["regime"], t["direction"]) in (("bear", "call"), ("bull", "put"))
-               and t["opened"][:10] >= recent]
+               and t["opened"][:10] >= recent and mood_rules(t)]
     if against:
         names = ", ".join(f"#{t['id']} {t['underlying']} {t['direction']} ({t['opened'][:10]})" for t in against)
         out.append(f"**Bets against the market's mood:** {names}. The rules have blocked these for "

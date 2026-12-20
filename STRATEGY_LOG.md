@@ -308,6 +308,26 @@ value. The limits it must stay inside are in [POLICY.md](POLICY.md).
      (Phase 2: less exposure per bet, so more bets fit) and shadow books
      (Phase 3: many virtual trades a month) ahead of everything else.
 
+### Sat Dec 19, 2026: Two fixes from a check-up (bug fixes, no rule change)
+
+- **What:**
+  - **The watchdog's recheck** compared whole messages. "Quiet for 163.2
+    hours" and, 10 minutes later, "quiet for 163.4 hours" didn't match, so it
+    reported all clear. It now compares what each problem is about, ignoring
+    its numbers.
+  - **Midas's daily review** flagged any bet against the market's mood as
+    "looks like a bug". That was a contest-era rule. In Run 2 only same-day
+    bets must follow the mood; three-week bets take their direction from 12-1
+    momentum. The review now flags only same-day bets.
+- **Why:**
+  - **The watchdog:** the Mac mini restarted on Dec 13 (probably a power
+    interruption) and, because FileVault is on, waited at the login screen
+    until Dec 19. Dionysus wrote nothing for a week, and the watchdog's recheck
+    bug meant no alert was sent. Market archives for Dec 14 to 18 were missed.
+  - **The review:** the false flag reached Dionysus's facts, and on Dec 11
+    and 14 his diary called the legitimate IWM call a bug.
+- **Effect on trading:** None.
+
 ## Daily record
 
 Written automatically after each close once Run 2 is trading.
