@@ -18,6 +18,7 @@ Reads only public pages; needs GITHUB_TOKEN and GITHUB_REPOSITORY for the issue.
 import datetime as dt
 import json
 import os
+import re
 import sys
 import time
 import urllib.request
@@ -118,13 +119,24 @@ def report(found, api=gh, now=None):
     return "all clear"
 
 
+def kind(problem):
+    """What a problem is about, without its changing numbers ("quiet for 163.2 hours"
+    and "quiet for 163.4 hours" are the same problem)."""
+    return re.sub(r"[\d.,]+", "#", problem.split(":")[0])
+
+
+def confirmed(first, again):
+    """Problems seen on both checks, worded as on the second."""
+    seen = {kind(p) for p in first}
+    return [p for p in again if kind(p) in seen]
+
+
 def run():
     first = check_now()
     if first:
         print("Possible problems, checking again in 10 minutes:\n- " + "\n- ".join(first))
         time.sleep(RECHECK_SECONDS)
-        again = check_now()
-        found = [p for p in again if p.split(":")[0] in {q.split(":")[0] for q in first}]
+        found = confirmed(first, check_now())
     else:
         found = []
     print(("Problems:\n- " + "\n- ".join(found)) if found else "All clear.")
@@ -144,6 +156,11 @@ def selftest():
     assert "since Midas last restarted" in problems(fresh, {"last_seen": None}, now)[0]
     assert problems(fresh, {"last_seen": None, "waiting": True}, now) == [], \
         "right after a restart, no check-in yet is not a problem"
+
+    q1 = problems(fresh, {"last_seen": "2026-11-25T05:31:04+00:00"}, now)
+    q2 = problems(fresh, {"last_seen": "2026-11-25T05:31:04+00:00"}, now + dt.timedelta(minutes=10))
+    assert q1 != q2 and confirmed(q1, q2) == q2, "a problem whose numbers changed in 10 minutes is still confirmed"
+    assert confirmed(q1, []) == [] and confirmed([], q2) == [], "a problem must show on both checks"
 
     calls, issues = [], []
 

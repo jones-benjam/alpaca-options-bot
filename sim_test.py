@@ -893,6 +893,22 @@ def use(settings):
     return saved
 
 
+def test_mood_flag_run2():
+    """Run 2: a three-week bet against the market's mood is normal (12-1 momentum picks
+    the direction); only a same-day bet against it is flagged."""
+    import memory
+    import types
+
+    now = dt.datetime(2026, 12, 15, 16, 0, tzinfo=dt.timezone.utc)
+    trades = [{"id": 7, "engine": "core", "underlying": "IWM", "direction": "call", "regime": "bear", "opened": "2026-12-14 10:00"},
+              {"id": 8, "engine": "odte", "underlying": "SPY", "direction": "call", "regime": "bear", "opened": "2026-12-14 11:00"}]
+    led = types.SimpleNamespace(pos={})
+    fake = types.SimpleNamespace(api=types.SimpleNamespace(account=lambda: {"cash": "100000"}))
+    out = " ".join(memory.flags(trades, [], led, fake, now, 100000.0))
+    assert "#8 SPY" in out and "#7 IWM" not in out, out
+    print("\n--- review: only same-day bets must follow the market's mood in Run 2 ---")
+
+
 def test_earnings_calendar():
     """Midas uses the earlier of config's and the weekly calendar's earnings date."""
     import json
@@ -959,6 +975,7 @@ def run2_tests():
     bot.fetch_ai_picks = bot.fetch_free_up = bot.fetch_dials = lambda: ""
     bot.fetch_earnings_file = lambda: ""
     test_earnings_calendar()
+    test_mood_flag_run2()
     test_run2_defaults_inert()
     test_policy()
     test_evidence()
