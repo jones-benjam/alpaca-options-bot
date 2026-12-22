@@ -8,6 +8,7 @@ a dry run never reaches: fills, the ledger, every exit rule, restart recovery
 and the kill switch. Prices are made up; this tests the plumbing, not the
 strategy's profitability.
 """
+import json
 import datetime as dt
 import itertools
 import tempfile
@@ -371,6 +372,7 @@ def test_shadow_scoring():
     b, f, step = harness(trend=1)
     tmp = Path(tempfile.mkdtemp())
     memory.PICKS, memory.CANDIDATES, memory.SCORES = tmp / "p.csv", tmp / "c.csv", tmp / "s.csv"
+    memory.PICK_LOG = tmp / "log"
     day, last = "2026-09-10", "2026-10-30"   # dates inside the fake price history
     memory.write_csv(memory.PICKS, ["date", "symbol", "direction", "conviction", "why"], [
         {"date": day, "symbol": "NVDA", "direction": "call", "conviction": 5, "why": "rising"},
@@ -390,6 +392,30 @@ def test_shadow_scoring():
     assert {r["symbol"] for r in rows if r["who"] == "rules"} == {"NVDA", "TSLA", "COIN"}, "rules = top three only"
     text = "\n".join(memory.shadow_section(rows))
     assert "| trader (AI persona) | 2 | 1 of 2" in text, "the review counts only scored picks"
+    # On GitHub his picks file does not exist (it stays on the Mac mini): they are read from
+    # the audit trail he commits. Until Dec 22, 2026 none of his picks were ever scored.
+    memory.PICKS.unlink()
+    memory.PICK_LOG.mkdir()
+    pick = {"table": "picks", "day": day, "name": "Dionysus", "symbol": "NVDA", "direction": "call", "conviction": 3}
+    (memory.PICK_LOG / "2026-09.jsonl").write_text("\n".join(json.dumps(r) for r in [
+        pick, pick, dict(pick, symbol="", direction=""), {"table": "notes", "day": day}, dict(pick, day="2026-01-05")])
+        + "\nnot json\n")
+    start = C.START_DATE
+    C.START_DATE = "2026-09-01"
+    try:
+        his = [r for r in memory.score_shadow(b) if r["who"] == "Dionysus"]
+    finally:
+        C.START_DATE = start
+    assert len(his) == 1 and his[0]["move_1d_pct"] > 0, "a committed pick is scored once; passes and old runs are not"
+
+    # A losing streak is counted in the order trades were sold, not bought.
+    trade = lambda i, profit, closed: {"id": i, "engine": "core", "underlying": "X", "direction": "call", "exit": "stop",
+                                       "regime": "bull", "profit": profit, "profit_pct": -10, "closed": closed, "opened": closed}
+    book = [trade(1, 70, "2026-12-09 09:31"), trade(2, -1, "2026-12-08 12:34"), trade(3, -1, "2026-12-11 09:45"),
+            trade(4, -1, "2026-12-14 11:34"), trade(5, -1, "2026-12-21 09:41")]
+    said = lambda ts: any("Losing streak" in x for x in memory.flags(ts, ts, b.build_ledger(f.now), b, f.now, 100_000))
+    assert not said(book), "three losses since the last win is not four"
+    assert said(book + [trade(6, -1, "2026-12-22 10:00")]), "a fourth is"
     print("\n--- shadow picks scored: persona 1 of 2 right, rules judged on their top three ---")
 
 
@@ -861,7 +887,12 @@ def test_archive():
         api.clock_now = {"is_open": False, "timestamp": "2026-11-19T20:00:00-05:00",
                          "next_close": "2026-11-20T16:00:00-05:00"}
         assert archive.run("near", api) is None, "the desk run does nothing after the close"
+        assert archive.run("backup", api) and archive.load("2026-11-19")["late"], "GitHub saves a day the Mac mini missed"
+        assert not archive.path_for("2026-11-19").exists(), "in its own folder, never the Mac mini's file"
+        assert archive.run("backup", api) is None, "once"
         assert archive.run("late", api) and archive.load("2026-11-19")["late"], "the nightly run fills a missed day"
+        archive.backup_path("2026-11-19").unlink()
+        assert archive.run("backup", api) is None, "no backup when the Mac mini saved the day"
     finally:
         archive.ARCHIVE, archive.midas_view = real
         archive.dt.datetime = real_now
@@ -983,6 +1014,7 @@ def run2_tests():
     test_page_scripts()
     test_trade_plans()
     test_journal_backfill()
+    test_exposure()
     test_risk_engine()
     test_mom12_1_signal()
     test_run2_entries()
@@ -1034,6 +1066,64 @@ def test_journal_backfill():
         bot.LOG_PATH = saved_log
         use({"START_DATE": "2026-12-02"})
         FakeAlpaca.NBARS = 60
+
+
+def test_exposure():
+    """Each finished day's exposure is rebuilt from fills and closing prices, once."""
+    import exposure
+    import risk
+
+    iv = exposure.implied_vol(risk.bs(100, 100, 30, 0.42, "put"), 100, 100, 30, "put")
+    assert abs(iv - 0.42) < 1e-6, "the volatility behind a price is recovered"
+    assert exposure.implied_vol(0.5, 110, 100, 30, "call") is None, "a stale price below intrinsic value gives none"
+
+    day1, day2, symbol = "2026-12-02", "2026-12-03", "AAA270115P00100000"
+    days = [(dt.date(2026, 9, 1) + dt.timedelta(days=i)).isoformat() for i in range(94)]
+    spy = {d: 700 * (1.01 if i % 2 else 1.0) for i, d in enumerate(days)}
+    bars = lambda px: [{"t": d + "T05:00:00Z", "c": c} for d, c in px.items()]
+    calls = []
+
+    class Api:
+        official = {"2026-12-01": 100_000.0, day1: 101_000.0}
+
+        def official_closes(self, period):
+            return self.official
+
+        def daily_bars(self, symbols, start):
+            calls.append(start)
+            return {s: bars(spy if s == "SPY" else {d: 100 * (1.02 if i % 2 else 1.0) for i, d in enumerate(days)})
+                    for s in symbols}
+
+        def option_bars(self, s, start, tf):
+            return bars({day1: 6.0, day2: 6.0})
+
+    class Fake:
+        api = Api()
+
+        def build_ledger(self, now, until=None):
+            led = bot.Ledger()
+            p = led.pos.setdefault(symbol, bot.Pos(symbol, "core"))
+            p.qty = 2
+            return led
+
+    real, start = exposure.FILE, C.START_DATE
+    exposure.FILE, C.START_DATE = Path(tempfile.mkdtemp()) / "exposure.csv", day1
+    try:
+        rows = exposure.update(Fake(), None)
+        assert [r["date"] for r in rows] == [day1] and rows[0]["day_pct"] == 1.0, "only finished days of this run"
+        assert rows[0]["premium_pct"] == round(1200 / 101_000 * 100, 1)
+        assert rows[0]["net_pct"] < -10 and rows[0]["gross_pct"] == -rows[0]["net_pct"], "puts are negative exposure (beta 2)"
+        Api.official = dict(Api.official, **{day2: 102_010.0})
+        rows, n = exposure.update(Fake(), None), len(calls)
+        assert [r["date"] for r in rows] == [day1, day2], "the next day is added"
+        exposure.update(Fake(), None)
+        assert len(calls) == n, "recorded days are never recomputed"
+        c = exposure.compare([{"day_pct": 1, "spy_day_pct": 2, "net_pct": 50, "gross_pct": 50}])
+        assert abs(c["matched"] - 0.6) < 1e-9, "SPY scaled to net exposure, at most 30% (POLICY.md)"
+        assert "Risk-matched SPY" in "\n".join(exposure.section(rows)) and exposure.section([]) == []
+    finally:
+        exposure.FILE, C.START_DATE = real, start
+    print("\n--- exposure: rebuilt per finished day, risk-matched SPY capped at 30% ---")
 
 
 def test_trade_plans():

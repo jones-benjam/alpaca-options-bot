@@ -1,0 +1,61 @@
+===== exits_recheck.py
+LIVE TRADES replayed on 5-minute closes (last trade prices, not quotes)
+COIN  paid 11.50 actual +6% sold     | cur: Dec 09 09:30 @ 11.85 (+3%, best +101%) | new: Dec 07 13:30 @ 17.22 (+50%, best +101%)
+NFLX  paid  3.25 actual -56% sold    | cur: Dec 21 09:35 @ 1.61 (-50%, best +37%) | new: Dec 09 10:10 @ 3.05 (-6%, best +37%)
+MSTR  paid 13.30 actual +140% open   | cur: still open @ 32.05 (+141%, best +188%) | new: Dec 09 10:15 @ 22.00 (+65%, best +127%)
+AAPL  paid  9.55 actual -52% sold    | cur: Dec 11 09:45 @ 4.77 (-50%, best +13%) | new: Dec 11 09:45 @ 4.77 (-50%, best +13%)
+IWM2  paid  5.35 actual -50% sold    | cur: Dec 09 14:05 @ 2.60 (-51%, best +12%) | new: Dec 09 14:05 @ 2.60 (-51%, best +12%)
+IWM2  paid  7.16 actual -51% sold    | cur: Dec 14 11:50 @ 3.38 (-53%, best +11%) | new: Dec 14 11:50 @ 3.38 (-53%, best +11%)
+total $ {'cur': 123, 'new': 231}
+
+PAIRED by expiry month: rule minus CURRENT
+ momentum side  TRAIL25 from +30%            all +0.2% +-3.1% (t +0.1, better in 20/33 months) | test -0.6% +-4.1% (t -0.1, better in 9/18 months)
+ momentum side  TP75: sell all at +75%       all -1.5% +-4.4% (t -0.3, better in 18/33 months) | test -5.8% +-6.6% (t -0.9, better in 9/18 months)
+ momentum side  HOLD (stop and time only)    all +1.5% +-2.2% (t +0.7, better in 13/33 months) | test +3.6% +-3.2% (t +1.1, better in 7/18 months)
+ momentum side  TP50: sell all at +50%       all -6.2% +-5.5% (t -1.1, better in 19/33 months) | test -6.7% +-8.4% (t -0.8, better in 10/18 months)
+ both sides     TRAIL25 from +30%            all +0.5% +-1.9% (t +0.3, better in 19/33 months) | test -1.7% +-2.5% (t -0.7, better in 8/18 months)
+ both sides     TP75: sell all at +75%       all +1.9% +-3.2% (t +0.6, better in 21/33 months) | test -1.3% +-5.0% (t -0.3, better in 10/18 months)
+ both sides     HOLD (stop and time only)    all +0.2% +-1.5% (t +0.1, better in 15/33 months) | test +2.7% +-1.9% (t +1.4, better in 9/18 months)
+ both sides     TP50: sell all at +50%       all +0.6% +-3.9% (t +0.2, better in 20/33 months) | test +0.2% +-6.2% (t +0.0, better in 10/18 months)
+
+STOP LEVEL (current profit rules), momentum side: avg / sd / worst-quartile
+  stop -35% train avg +16% sd 0.90 median -35%
+  stop -35% test  avg +10% sd 0.97 median -38%
+  stop -50% train avg +19% sd 0.94 median -0%
+  stop -50% test  avg +8% sd 1.00 median -39%
+  stop -65% train avg +18% sd 0.96 median -0%
+  stop -65% test  avg +4% sd 1.03 median -31%
+  stop -100% train avg +20% sd 0.96 median +1%
+  stop -100% test  avg +4% sd 1.06 median -14%
+===== signal_stability.py
+data 2019-06-03 2026-12-18
+point-to-point (live)    sign flips per name-year  4.0 | rank IC +0.007 (t +0.2) | signed next-16-session return +0.015 (t +2.4) n=102
+5-day averaged ends      sign flips per name-year  1.8 | rank IC +0.008 (t +0.2) | signed next-16-session return +0.014 (t +2.3) n=102
+11-day averaged ends     sign flips per name-year  1.5 | rank IC +0.018 (t +0.5) | signed next-16-session return +0.015 (t +2.4) n=102
+always long (baseline)   next-16-session return +0.021 (t +2.8)
+
+normal entry, next 16 sessions in bet's direction: +2.00% (t +2.2), right 55%, n=279
+re-entry right after a stop:                       +0.73% (t +0.7), right 51%, n=140
+
+risk read since Dec 2: [('12-02', 1.0), ('12-03', 1.0), ('12-04', 1.0), ('12-07', 0.5), ('12-08', 0.5), ('12-09', 0.5), ('12-10', 0.5), ('12-11', 0.5), ('12-14', 0.5), ('12-15', 0.5), ('12-16', 0.5), ('12-17', 0.5), ('12-18', 0.5), ('next', 0.5)]
+halved on 20% of days since 2020-08-11
+SPY Dec1->last raw -1.58% total return -1.26% 2026-12-18
+===== affordability.py
+SINGLE vs SPREAD (mid prices now)
+SPY   call single $ 1370 gross   37% | spread 735/755 $  942 gross   18%
+QQQ   put  single $ 1712 gross   48% | spread 679/647 $  938 gross   24%
+IWM   call single $  557 gross   12% | spread 269/278 $  359 gross    6%
+NVDA  put  single $  778 gross   22% | spread 140/125 $  493 gross   12%
+TSLA  put  single $ 2367 gross   36% | spread 395/360 $ 1407 gross   17%
+AMD   call single $ 3800 gross   85% | spread 505/580 $ 2512 gross   44%
+META  put  single $ 4382 gross   44% | spread 735/665 $ 2725 gross   22%
+AMZN  call single $ 1098 gross   16% | spread 270/290 $  772 gross    9%
+AAPL  call single $  955 gross    9% | spread 345/360 $  578 gross    4%
+MSFT  call single $ 2010 gross   22% | spread 465/500 $ 1253 gross   11%
+GOOGL put  single $ 1350 gross   17% | spread 295/275 $  807 gross    8%
+AVGO  put  single $ 2078 gross   41% | spread 400/365 $ 1277 gross   21%
+NFLX  put  single $  495 gross    2% | spread 65/58 $  325 gross    1%
+PLTR  put  single $ 1072 gross   20% | spread 205/190 $  568 gross    9%
+COIN  put  single $ 1055 gross   10% | spread 100/85 $  652 gross    5%
+MSTR  put  single $ 1127 gross    8% | spread 65/50 $  777 gross    4%
+affordable: single full/half 10 2 spread full/half 14 6 of 16

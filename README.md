@@ -59,8 +59,8 @@ What runs, and where:
 - **Fly.io:** one machine runs Midas and serves the dashboard. Its secrets
   hold only the paper keys and `DIONYSUS_TOKEN`.
 - **GitHub Actions:** `Daily journal` (after each close), `Tests` (every pull
-  request and push to main, Python 3.9 and 3.12) and `Watchdog` (every 30
-  minutes: opens a `watchdog` issue if Midas or the Mac mini needs a person).
+  request and push to main, Python 3.9 and 3.12) and `Watchdog` (several
+  times a day, as GitHub allows, and after each journal: opens a `watchdog` issue if Midas or the Mac mini needs a person).
 - **Mac mini:** Dionysus's desk notes every 30 minutes, his nightly run, the
   daily option archive, and the weekly earnings calendar.
 
@@ -76,12 +76,13 @@ What runs, and where:
 | `bot.py` | Midas: signals, entries, exits, the ledger rebuilt from Alpaca |
 | `config.py` | Every setting; each can be overridden by an environment variable of the same name (risk settings need `RISK_OVERRIDE_REASON`) |
 | `risk.py`, `POLICY.md` | The risk engine (exposure, premium, stress test, concentration) and the hard limits Midas enforces at startup |
+| `exposure.py` | Midas's exposure at each close (`memory/exposure.csv`) and the risk-matched SPY |
 | `alpaca.py` | The paper-trading API client |
 | `trader.py` | Dionysus: the local-LLM side. Logs every model call (model build, prompt hash, temperature) |
 | `dionysus_memory.py` | His memory: one SQLite database on the Mac mini, recall by situation, full-text search, the daily audit log, and pushes to the inbox |
 | `memory.py`, `memory/` | Midas's trade table and review (written by GitHub's daily job), and `memory/log/`, Dionysus's committed audit trail |
 | `live.py`, `dashboard.py`, `docs/` | The live dashboard, Dionysus's inbox (`/api/dionysus`) and the GitHub Pages report |
-| `archive.py`, `archive/` | Daily option-chain snapshots, kept as research data for both runs |
+| `archive.py`, `archive/` | Daily option-chain snapshots, kept as research data for both runs. `archive/backup/` holds days GitHub saved because the Mac mini did not |
 | `events.py`, `data/` | Earnings (weekly, Alpha Vantage) and Fed/CPI/jobs calendars |
 | `watchdog.py`, `.github/workflows/` | Health checks that open and close a GitHub issue; the test, journal and watchdog jobs |
 | `backtest_signal.py`, `measure_option_cost.py` | Research tools |

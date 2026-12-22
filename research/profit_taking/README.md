@@ -2,6 +2,11 @@
 
 Evidence for the **Jan 4, 2027 monthly review**. Nothing here changes trading.
 
+> **Corrected Dec 22, 2026.** The conclusion below overstates the 25% trailing stop. It was
+> picked after seeing both halves, a paired test shows no measurable gain (+0.2%, +/-3.1%),
+> and on its real path it would have sold MSTR at +65% on Dec 9, not held it to +119%. See
+> [the Jan 4 review](../../reviews/2027-01-04.md).
+
 ## The problem, live
 
 | Position | Best it reached | How it ended |
