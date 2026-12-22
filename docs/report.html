@@ -50,8 +50,8 @@ ul { margin:0; padding-left:20px; } li { margin-bottom:6px; }
 <h1>Midas: the evidence so far</h1>
 <p class="sub">Run 2 is research on practice money: can a rules-based options bot beat SPY consistently, on a
 risk-adjusted basis, over months? Every trade is a data point toward the answer; a few weeks prove nothing either way.
-As of 2026-12-18.</p>
-<div class="tiles"><div class="tile"><div class="k">Whole account</div><div class="v">$100,476</div><div class="d up">▲ +0.5% since the start</div></div><div class="tile"><div class="k">SPY, the benchmark</div><div class="v">−1.3%</div><div class="d ">since Run 2 began</div></div><div class="tile"><div class="k">Vs SPY</div><div class="v">+1.8 pts</div><div class="d up">▲ ahead of SPY, before adjusting for risk</div></div><div class="tile"><div class="k">The bot&#x27;s profit</div><div class="v">+$477</div><div class="d ">on an account now worth $100,477</div></div><div class="tile"><div class="k">Closed trades</div><div class="v">1 of 4</div><div class="d ">made money</div></div></div>
+As of 2026-12-21 (preliminary).</p>
+<div class="tiles"><div class="tile"><div class="k">Whole account</div><div class="v">$100,043</div><div class="d up">▲ +0.0% since the start</div></div><div class="tile"><div class="k">SPY, the benchmark</div><div class="v">−0.7%</div><div class="d ">since Run 2 began</div></div><div class="tile"><div class="k">Vs SPY</div><div class="v">+0.8 pts</div><div class="d up">▲ ahead of SPY, before adjusting for risk</div></div><div class="tile"><div class="k">The bot&#x27;s profit</div><div class="v">+$44</div><div class="d ">on an account now worth $100,044</div></div><div class="tile"><div class="k">Closed trades</div><div class="v">1 of 5</div><div class="d ">made money</div></div></div>
 
 <section class="card">
   <h2>The account against SPY</h2>
@@ -60,7 +60,7 @@ As of 2026-12-18.</p>
     <span><span class="key" style="border-color:var(--spy)"></span>SPY</span></div>
   <div class="chartwrap" id="line-wrap"><svg viewBox="0 0 720 300" role="img" aria-labelledby="lc-title lc-desc" class="chart" id="line-chart">
 <title id="lc-title">Account and SPY, percent change since the start</title>
-<desc id="lc-desc">The account is at +0.5% and SPY at −1.3% as of Dec 18.</desc>
+<desc id="lc-desc">The account is at +0.0% and SPY at −0.7% as of Dec 21*.</desc>
 <line class="grid" x1="46" x2="608" y1="270.0" y2="270.0"/>
 <text class="tick" x="38" y="274.0" text-anchor="end">-8%</text>
 <line class="grid" x1="46" x2="608" y1="227.3" y2="227.3"/>
@@ -76,36 +76,37 @@ As of 2026-12-18.</p>
 <line class="grid" x1="46" x2="608" y1="14.0" y2="14.0"/>
 <text class="tick" x="38" y="18.0" text-anchor="end">4%</text>
 <text class="tick" x="46.0" y="292" text-anchor="middle">Start</text>
-<text class="tick" x="148.2" y="292" text-anchor="middle">Dec 4</text>
-<text class="tick" x="250.4" y="292" text-anchor="middle">Dec 8</text>
-<text class="tick" x="352.5" y="292" text-anchor="middle">Dec 10</text>
-<text class="tick" x="454.7" y="292" text-anchor="middle">Dec 15</text>
-<text class="tick" x="556.9" y="292" text-anchor="middle">Dec 17</text>
-<text class="tick" x="608.0" y="292" text-anchor="middle">Dec 18</text>
-<path class="line s-spy" d="M46.0,99.3 L97.1,99.8 L148.2,131.1 L199.3,151.4 L250.4,141.4 L301.5,141.4 L352.5,202.4 L403.6,196.8 L454.7,245.5 L505.8,223.5 L556.9,157.4 L608.0,126.6"/>
-<path class="line s-account" d="M46.0,99.3 L97.1,67.2 L148.2,39.5 L199.3,58.5 L250.4,59.7 L301.5,80.9 L352.5,87.6 L403.6,90.8 L454.7,76.8 L505.8,77.9 L556.9,86.3 L608.0,89.2"/>
-<circle class="dot s-account" cx="608.0" cy="89.2" r="4.5"/>
-<text class="endlabel" x="618.0" y="93.2"><tspan class="strong">+0.5%</tspan> Account</text>
-<circle class="dot s-spy" cx="608.0" cy="126.6" r="4.5"/>
-<text class="endlabel" x="618.0" y="130.6"><tspan class="strong">−1.3%</tspan> SPY</text>
+<text class="tick" x="139.7" y="292" text-anchor="middle">Dec 4</text>
+<text class="tick" x="233.3" y="292" text-anchor="middle">Dec 8</text>
+<text class="tick" x="327.0" y="292" text-anchor="middle">Dec 10</text>
+<text class="tick" x="420.7" y="292" text-anchor="middle">Dec 15</text>
+<text class="tick" x="514.3" y="292" text-anchor="middle">Dec 17</text>
+<text class="tick" x="608.0" y="292" text-anchor="middle">Dec 21*</text>
+<path class="line s-spy" d="M46.0,99.3 L92.8,99.8 L139.7,131.1 L186.5,151.4 L233.3,141.4 L280.2,141.4 L327.0,202.4 L373.8,196.8 L420.7,245.5 L467.5,223.5 L514.3,157.4 L561.2,126.6 L608.0,114.5"/>
+<path class="line s-account" d="M46.0,99.3 L92.8,67.2 L139.7,39.5 L186.5,58.5 L233.3,59.7 L280.2,80.9 L327.0,87.6 L373.8,90.8 L420.7,76.8 L467.5,77.9 L514.3,86.3 L561.2,89.2 L608.0,98.4"/>
+<circle class="dot s-account" cx="608.0" cy="98.4" r="4.5"/>
+<text class="endlabel" x="618.0" y="102.4"><tspan class="strong">+0.0%</tspan> Account</text>
+<circle class="dot s-spy" cx="608.0" cy="114.5" r="4.5"/>
+<text class="endlabel" x="618.0" y="118.5"><tspan class="strong">−0.7%</tspan> SPY</text>
 <line class="crosshair" id="crosshair" x1="0" x2="0" y1="14" y2="270" visibility="hidden"/>
-<rect class="hit" data-i="0" data-x="46.0" x="46.0" y="14" width="25.5" height="256" tabindex="0" aria-label="Start: account +0.0%, SPY +0.0%"/>
-<rect class="hit" data-i="1" data-x="97.1" x="71.5" y="14" width="51.1" height="256" tabindex="0" aria-label="Dec 3: account +1.5%, SPY −0.0%"/>
-<rect class="hit" data-i="2" data-x="148.2" x="122.6" y="14" width="51.1" height="256" tabindex="0" aria-label="Dec 4: account +2.8%, SPY −1.5%"/>
-<rect class="hit" data-i="3" data-x="199.3" x="173.7" y="14" width="51.1" height="256" tabindex="0" aria-label="Dec 7: account +1.9%, SPY −2.4%"/>
-<rect class="hit" data-i="4" data-x="250.4" x="224.8" y="14" width="51.1" height="256" tabindex="0" aria-label="Dec 8: account +1.9%, SPY −2.0%"/>
-<rect class="hit" data-i="5" data-x="301.5" x="275.9" y="14" width="51.1" height="256" tabindex="0" aria-label="Dec 9: account +0.9%, SPY −2.0%"/>
-<rect class="hit" data-i="6" data-x="352.5" x="327.0" y="14" width="51.1" height="256" tabindex="0" aria-label="Dec 10: account +0.6%, SPY −4.8%"/>
-<rect class="hit" data-i="7" data-x="403.6" x="378.1" y="14" width="51.1" height="256" tabindex="0" aria-label="Dec 11: account +0.4%, SPY −4.6%"/>
-<rect class="hit" data-i="8" data-x="454.7" x="429.2" y="14" width="51.1" height="256" tabindex="0" aria-label="Dec 15: account +1.1%, SPY −6.8%"/>
-<rect class="hit" data-i="9" data-x="505.8" x="480.3" y="14" width="51.1" height="256" tabindex="0" aria-label="Dec 16: account +1.0%, SPY −5.8%"/>
-<rect class="hit" data-i="10" data-x="556.9" x="531.4" y="14" width="51.1" height="256" tabindex="0" aria-label="Dec 17: account +0.6%, SPY −2.7%"/>
-<rect class="hit" data-i="11" data-x="608.0" x="582.5" y="14" width="25.5" height="256" tabindex="0" aria-label="Dec 18: account +0.5%, SPY −1.3%"/>
+<rect class="hit" data-i="0" data-x="46.0" x="46.0" y="14" width="23.4" height="256" tabindex="0" aria-label="Start: account +0.0%, SPY +0.0%"/>
+<rect class="hit" data-i="1" data-x="92.8" x="69.4" y="14" width="46.8" height="256" tabindex="0" aria-label="Dec 3: account +1.5%, SPY −0.0%"/>
+<rect class="hit" data-i="2" data-x="139.7" x="116.3" y="14" width="46.8" height="256" tabindex="0" aria-label="Dec 4: account +2.8%, SPY −1.5%"/>
+<rect class="hit" data-i="3" data-x="186.5" x="163.1" y="14" width="46.8" height="256" tabindex="0" aria-label="Dec 7: account +1.9%, SPY −2.4%"/>
+<rect class="hit" data-i="4" data-x="233.3" x="209.9" y="14" width="46.8" height="256" tabindex="0" aria-label="Dec 8: account +1.9%, SPY −2.0%"/>
+<rect class="hit" data-i="5" data-x="280.2" x="256.8" y="14" width="46.8" height="256" tabindex="0" aria-label="Dec 9: account +0.9%, SPY −2.0%"/>
+<rect class="hit" data-i="6" data-x="327.0" x="303.6" y="14" width="46.8" height="256" tabindex="0" aria-label="Dec 10: account +0.6%, SPY −4.8%"/>
+<rect class="hit" data-i="7" data-x="373.8" x="350.4" y="14" width="46.8" height="256" tabindex="0" aria-label="Dec 11: account +0.4%, SPY −4.6%"/>
+<rect class="hit" data-i="8" data-x="420.7" x="397.2" y="14" width="46.8" height="256" tabindex="0" aria-label="Dec 15: account +1.1%, SPY −6.8%"/>
+<rect class="hit" data-i="9" data-x="467.5" x="444.1" y="14" width="46.8" height="256" tabindex="0" aria-label="Dec 16: account +1.0%, SPY −5.8%"/>
+<rect class="hit" data-i="10" data-x="514.3" x="490.9" y="14" width="46.8" height="256" tabindex="0" aria-label="Dec 17: account +0.6%, SPY −2.7%"/>
+<rect class="hit" data-i="11" data-x="561.2" x="537.8" y="14" width="46.8" height="256" tabindex="0" aria-label="Dec 18: account +0.5%, SPY −1.3%"/>
+<rect class="hit" data-i="12" data-x="608.0" x="584.6" y="14" width="23.4" height="256" tabindex="0" aria-label="Dec 21*: account +0.0%, SPY −0.7%"/>
 </svg><div class="tip" id="line-tip"></div></div>
-  
+  <p class="small">* The latest day uses prices from when the page was built. It is replaced with Alpaca's official close afterwards.</p>
   <details><summary>Show the numbers</summary><div class="scroll"><table>
     <tr><th>Day</th><th class="n">Account</th><th class="n">Account change</th><th class="n">SPY change</th></tr>
-    <tr><td>Start</td><td class='n'>$100,000</td><td class='n'>+0.0%</td><td class='n'>+0.0%</td></tr><tr><td>Dec 3</td><td class='n'>$101,505</td><td class='n'>+1.5%</td><td class='n'>−0.0%</td></tr><tr><td>Dec 4</td><td class='n'>$102,807</td><td class='n'>+2.8%</td><td class='n'>−1.5%</td></tr><tr><td>Dec 7</td><td class='n'>$101,914</td><td class='n'>+1.9%</td><td class='n'>−2.4%</td></tr><tr><td>Dec 8</td><td class='n'>$101,859</td><td class='n'>+1.9%</td><td class='n'>−2.0%</td></tr><tr><td>Dec 9</td><td class='n'>$100,866</td><td class='n'>+0.9%</td><td class='n'>−2.0%</td></tr><tr><td>Dec 10</td><td class='n'>$100,551</td><td class='n'>+0.6%</td><td class='n'>−4.8%</td></tr><tr><td>Dec 11</td><td class='n'>$100,400</td><td class='n'>+0.4%</td><td class='n'>−4.6%</td></tr><tr><td>Dec 15</td><td class='n'>$101,058</td><td class='n'>+1.1%</td><td class='n'>−6.8%</td></tr><tr><td>Dec 16</td><td class='n'>$101,004</td><td class='n'>+1.0%</td><td class='n'>−5.8%</td></tr><tr><td>Dec 17</td><td class='n'>$100,612</td><td class='n'>+0.6%</td><td class='n'>−2.7%</td></tr><tr><td>Dec 18</td><td class='n'>$100,476</td><td class='n'>+0.5%</td><td class='n'>−1.3%</td></tr></table></div></details>
+    <tr><td>Start</td><td class='n'>$100,000</td><td class='n'>+0.0%</td><td class='n'>+0.0%</td></tr><tr><td>Dec 3</td><td class='n'>$101,505</td><td class='n'>+1.5%</td><td class='n'>−0.0%</td></tr><tr><td>Dec 4</td><td class='n'>$102,807</td><td class='n'>+2.8%</td><td class='n'>−1.5%</td></tr><tr><td>Dec 7</td><td class='n'>$101,914</td><td class='n'>+1.9%</td><td class='n'>−2.4%</td></tr><tr><td>Dec 8</td><td class='n'>$101,859</td><td class='n'>+1.9%</td><td class='n'>−2.0%</td></tr><tr><td>Dec 9</td><td class='n'>$100,866</td><td class='n'>+0.9%</td><td class='n'>−2.0%</td></tr><tr><td>Dec 10</td><td class='n'>$100,551</td><td class='n'>+0.6%</td><td class='n'>−4.8%</td></tr><tr><td>Dec 11</td><td class='n'>$100,400</td><td class='n'>+0.4%</td><td class='n'>−4.6%</td></tr><tr><td>Dec 15</td><td class='n'>$101,058</td><td class='n'>+1.1%</td><td class='n'>−6.8%</td></tr><tr><td>Dec 16</td><td class='n'>$101,004</td><td class='n'>+1.0%</td><td class='n'>−5.8%</td></tr><tr><td>Dec 17</td><td class='n'>$100,612</td><td class='n'>+0.6%</td><td class='n'>−2.7%</td></tr><tr><td>Dec 18</td><td class='n'>$100,476</td><td class='n'>+0.5%</td><td class='n'>−1.3%</td></tr><tr><td>Dec 21*</td><td class='n'>$100,043</td><td class='n'>+0.0%</td><td class='n'>−0.7%</td></tr></table></div></details>
 </section>
 
 <section class="card">
@@ -115,49 +116,51 @@ As of 2026-12-18.</p>
     <span><span class="sw" style="background:var(--loss)"></span>Lost money (below the line)</span></div>
   <div class="chartwrap" id="bar-wrap"><svg viewBox="0 0 720 260" role="img" aria-labelledby="bc-title bc-desc" class="chart" id="bar-chart">
 <title id="bc-title">Profit or loss of each closed trade</title>
-<desc id="bc-desc">1 of 4 closed trades made money. Best +$70, worst −$495.</desc>
+<desc id="bc-desc">1 of 5 closed trades made money. Best +$70, worst −$732.</desc>
 <line class="grid" x1="56" x2="704" y1="226.0" y2="226.0"/>
-<text class="tick" x="48" y="230.0" text-anchor="end">−$600</text>
+<text class="tick" x="48" y="230.0" text-anchor="end">−$750</text>
 <line class="grid" x1="56" x2="704" y1="175.0" y2="175.0"/>
-<text class="tick" x="48" y="179.0" text-anchor="end">−$400</text>
+<text class="tick" x="48" y="179.0" text-anchor="end">−$500</text>
 <line class="grid" x1="56" x2="704" y1="124.0" y2="124.0"/>
-<text class="tick" x="48" y="128.0" text-anchor="end">−$200</text>
+<text class="tick" x="48" y="128.0" text-anchor="end">−$250</text>
 <line class="axis" x1="56" x2="704" y1="73.0" y2="73.0"/>
 <text class="tick" x="48" y="77.0" text-anchor="end">$0</text>
 <line class="grid" x1="56" x2="704" y1="22.0" y2="22.0"/>
-<text class="tick" x="48" y="26.0" text-anchor="end">$200</text>
-<path class="bar gain" d="M125.0,73.0 V59.1 Q125.0,55.1 129.0,55.1 H145.0 Q149.0,55.1 149.0,59.1 V73.0 Z" tabindex="0" data-tip="#1 COIN put: +$70 (trailing stop)" aria-label="#1 COIN put: +$70 (trailing stop)"/>
-<text class="barlabel" x="137.0" y="49.1" text-anchor="middle">+$70</text>
-<text class="tick" x="137.0" y="250" text-anchor="middle">#1</text>
-<path class="bar loss" d="M287.0,73.0 V129.7 Q287.0,133.7 291.0,133.7 H307.0 Q311.0,133.7 311.0,129.7 V73.0 Z" tabindex="0" data-tip="#4 IWM call: −$238 (rebalance then stop loss)" aria-label="#4 IWM call: −$238 (rebalance then stop loss)"/>
-<text class="tick" x="299.0" y="250" text-anchor="middle">#4</text>
-<path class="bar loss" d="M449.0,73.0 V195.2 Q449.0,199.2 453.0,199.2 H469.0 Q473.0,199.2 473.0,195.2 V73.0 Z" tabindex="0" data-tip="#5 AAPL call: −$495 (stop loss)" aria-label="#5 AAPL call: −$495 (stop loss)"/>
-<text class="barlabel" x="461.0" y="213.2" text-anchor="middle">−$495</text>
-<text class="tick" x="461.0" y="250" text-anchor="middle">#5</text>
-<path class="bar loss" d="M611.0,73.0 V161.3 Q611.0,165.3 615.0,165.3 H631.0 Q635.0,165.3 635.0,161.3 V73.0 Z" tabindex="0" data-tip="#6 IWM call: −$362 (stop loss)" aria-label="#6 IWM call: −$362 (stop loss)"/>
-<text class="tick" x="623.0" y="250" text-anchor="middle">#6</text>
+<text class="tick" x="48" y="26.0" text-anchor="end">$250</text>
+<path class="bar gain" d="M108.8,73.0 V62.7 Q108.8,58.7 112.8,58.7 H128.8 Q132.8,58.7 132.8,62.7 V73.0 Z" tabindex="0" data-tip="#1 COIN put: +$70 (trailing stop)" aria-label="#1 COIN put: +$70 (trailing stop)"/>
+<text class="barlabel" x="120.8" y="52.7" text-anchor="middle">+$70</text>
+<text class="tick" x="120.8" y="250" text-anchor="middle">#1</text>
+<path class="bar loss" d="M238.4,73.0 V218.3 Q238.4,222.3 242.4,222.3 H258.4 Q262.4,222.3 262.4,218.3 V73.0 Z" tabindex="0" data-tip="#2 NFLX put: −$732 (stop loss)" aria-label="#2 NFLX put: −$732 (stop loss)"/>
+<text class="barlabel" x="250.4" y="236.3" text-anchor="middle">−$732</text>
+<text class="tick" x="250.4" y="250" text-anchor="middle">#2</text>
+<path class="bar loss" d="M368.0,73.0 V117.6 Q368.0,121.6 372.0,121.6 H388.0 Q392.0,121.6 392.0,117.6 V73.0 Z" tabindex="0" data-tip="#4 IWM call: −$238 (rebalance then stop loss)" aria-label="#4 IWM call: −$238 (rebalance then stop loss)"/>
+<text class="tick" x="380.0" y="250" text-anchor="middle">#4</text>
+<path class="bar loss" d="M497.6,73.0 V170.0 Q497.6,174.0 501.6,174.0 H517.6 Q521.6,174.0 521.6,170.0 V73.0 Z" tabindex="0" data-tip="#5 AAPL call: −$495 (stop loss)" aria-label="#5 AAPL call: −$495 (stop loss)"/>
+<text class="tick" x="509.6" y="250" text-anchor="middle">#5</text>
+<path class="bar loss" d="M627.2,73.0 V142.8 Q627.2,146.8 631.2,146.8 H647.2 Q651.2,146.8 651.2,142.8 V73.0 Z" tabindex="0" data-tip="#6 IWM call: −$362 (stop loss)" aria-label="#6 IWM call: −$362 (stop loss)"/>
+<text class="tick" x="639.2" y="250" text-anchor="middle">#6</text>
 </svg><div class="tip" id="bar-tip"></div></div>
   <details><summary>Show the numbers</summary><div class="scroll"><table>
     <tr><th>Trade</th><th>Bet</th><th>Opened</th><th>Market mood</th><th>Why it was sold</th><th class="n">Result</th><th class="n">Return</th></tr>
-    <tr><td>#1</td><td>COIN put</td><td>2026-12-02</td><td>bull</td><td>trailing stop</td><td class='n'>+$70</td><td class='n'>+6%</td></tr><tr><td>#4</td><td>IWM call</td><td>2026-12-02</td><td>bull</td><td>rebalance then stop loss</td><td class='n'>−$238</td><td class='n'>-22%</td></tr><tr><td>#5</td><td>AAPL call</td><td>2026-12-02</td><td>mixed</td><td>stop loss</td><td class='n'>−$495</td><td class='n'>-52%</td></tr><tr><td>#6</td><td>IWM call</td><td>2026-12-08</td><td>bear</td><td>stop loss</td><td class='n'>−$362</td><td class='n'>-51%</td></tr></table></div></details>
+    <tr><td>#1</td><td>COIN put</td><td>2026-12-02</td><td>bull</td><td>trailing stop</td><td class='n'>+$70</td><td class='n'>+6%</td></tr><tr><td>#2</td><td>NFLX put</td><td>2026-12-02</td><td>bull</td><td>stop loss</td><td class='n'>−$732</td><td class='n'>-56%</td></tr><tr><td>#4</td><td>IWM call</td><td>2026-12-02</td><td>bull</td><td>rebalance then stop loss</td><td class='n'>−$238</td><td class='n'>-22%</td></tr><tr><td>#5</td><td>AAPL call</td><td>2026-12-02</td><td>mixed</td><td>stop loss</td><td class='n'>−$495</td><td class='n'>-52%</td></tr><tr><td>#6</td><td>IWM call</td><td>2026-12-08</td><td>bear</td><td>stop loss</td><td class='n'>−$362</td><td class='n'>-51%</td></tr></table></div></details>
 </section>
 <section class="card">
   <h2>What the bot holds now</h2>
   <p class="sub">"P" is a put, a bet that the price falls. "C" is a call, a bet that it rises. The percentage is the result so far.</p>
-  <ul><li>4 NFLX 01/15 61P (-37%)</li><li>1 MSTR 01/15 90P (+139%)</li><li>1 IWM 01/29 266C (+20%)</li></ul>
+  <ul><li>1 MSTR 01/15 90P (+136%)</li><li>1 IWM 01/29 266C (+12%)</li><li>1 NFLX 01/29 63P (-22%)</li></ul>
 </section>
 
 <section class="card">
   <h2>Things to look at first</h2>
   <p class="sub">Warnings from the bot's rule-based review.</p>
-  <ul><li>Bets against the market&#x27;s mood: #7 IWM call (2026-12-14). The rules have blocked these for same-day bets since Nov 11, so this looks like a bug.</li></ul>
+  <ul><li>Losing streak: the last 4 closed trades all lost money.</li></ul>
 </section>
 
 <p class="small"><a href="index.html">Live dashboard</a>, refreshed every 15 seconds while the bot is running.</p>
-<p class="small">Built Dec 19, 2026 at 5:28 PM from the project's own records by <code>python3 dashboard.py</code>.
+<p class="small">Built Dec 22, 2026 at 2:40 AM from the project's own records by <code>python3 dashboard.py</code>.
 Full history: STRATEGY_LOG.md and the memory folder.</p>
 </main>
-<script type="application/json" id="line-data">[{"name": "Start", "accountText": "+0.0%", "accountValue": "$100,000", "spyText": "+0.0%"}, {"name": "Dec 3", "accountText": "+1.5%", "accountValue": "$101,505", "spyText": "\u22120.0%"}, {"name": "Dec 4", "accountText": "+2.8%", "accountValue": "$102,807", "spyText": "\u22121.5%"}, {"name": "Dec 7", "accountText": "+1.9%", "accountValue": "$101,914", "spyText": "\u22122.4%"}, {"name": "Dec 8", "accountText": "+1.9%", "accountValue": "$101,859", "spyText": "\u22122.0%"}, {"name": "Dec 9", "accountText": "+0.9%", "accountValue": "$100,866", "spyText": "\u22122.0%"}, {"name": "Dec 10", "accountText": "+0.6%", "accountValue": "$100,551", "spyText": "\u22124.8%"}, {"name": "Dec 11", "accountText": "+0.4%", "accountValue": "$100,400", "spyText": "\u22124.6%"}, {"name": "Dec 15", "accountText": "+1.1%", "accountValue": "$101,058", "spyText": "\u22126.8%"}, {"name": "Dec 16", "accountText": "+1.0%", "accountValue": "$101,004", "spyText": "\u22125.8%"}, {"name": "Dec 17", "accountText": "+0.6%", "accountValue": "$100,612", "spyText": "\u22122.7%"}, {"name": "Dec 18", "accountText": "+0.5%", "accountValue": "$100,476", "spyText": "\u22121.3%"}]</script>
+<script type="application/json" id="line-data">[{"name": "Start", "accountText": "+0.0%", "accountValue": "$100,000", "spyText": "+0.0%"}, {"name": "Dec 3", "accountText": "+1.5%", "accountValue": "$101,505", "spyText": "\u22120.0%"}, {"name": "Dec 4", "accountText": "+2.8%", "accountValue": "$102,807", "spyText": "\u22121.5%"}, {"name": "Dec 7", "accountText": "+1.9%", "accountValue": "$101,914", "spyText": "\u22122.4%"}, {"name": "Dec 8", "accountText": "+1.9%", "accountValue": "$101,859", "spyText": "\u22122.0%"}, {"name": "Dec 9", "accountText": "+0.9%", "accountValue": "$100,866", "spyText": "\u22122.0%"}, {"name": "Dec 10", "accountText": "+0.6%", "accountValue": "$100,551", "spyText": "\u22124.8%"}, {"name": "Dec 11", "accountText": "+0.4%", "accountValue": "$100,400", "spyText": "\u22124.6%"}, {"name": "Dec 15", "accountText": "+1.1%", "accountValue": "$101,058", "spyText": "\u22126.8%"}, {"name": "Dec 16", "accountText": "+1.0%", "accountValue": "$101,004", "spyText": "\u22125.8%"}, {"name": "Dec 17", "accountText": "+0.6%", "accountValue": "$100,612", "spyText": "\u22122.7%"}, {"name": "Dec 18", "accountText": "+0.5%", "accountValue": "$100,476", "spyText": "\u22121.3%"}, {"name": "Dec 21*", "accountText": "+0.0%", "accountValue": "$100,043", "spyText": "\u22120.7%"}]</script>
 <script>
 (function () {
   var data = JSON.parse(document.getElementById('line-data').textContent);

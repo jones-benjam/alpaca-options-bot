@@ -11,3 +11,4 @@ date,as_of,regime,spy,spy_vs_avg_pct,qqq,qqq_vs_avg_pct,strongest_signals
 2026-12-16,close,bear,696.18,-3.14,640.0,-1.54,AMD call 142.8%; COIN put 52.2%; MSTR put 36.4%; NFLX put 35.2%; AAPL call 29.1%
 2026-12-17,close,bull,719.07,0.04,663.52,1.89,AMD call 140.7%; COIN put 54.4%; MSTR put 42.4%; NFLX put 36.9%; AAPL call 28.6%
 2026-12-18,close,bull,727.18,1.22,677.53,3.23,AMD call 143.5%; COIN put 54.5%; MSTR put 45.5%; NFLX put 37.8%; AAPL call 28.7%
+2026-12-21,close,bull,731.93,1.82,677.7,3.41,AMD call 143.5%; COIN put 54.5%; MSTR put 45.5%; NFLX put 37.8%; AAPL call 28.7%
