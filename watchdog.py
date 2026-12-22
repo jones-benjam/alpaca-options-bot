@@ -8,7 +8,8 @@ alert within hours, not minutes. It checks, from outside:
   - no drawdown brake or kill switch has fired
 A problem must show on two checks 10 minutes apart before it counts, so a
 restart or a slow page never raises an alarm. Then it opens one issue labelled
-"watchdog" (GitHub emails the repo owner), updates it only when the problems
+"watchdog" and assigns it to the repo owner (GitHub notifies an assignee, but not an
+owner who does not watch the repo), updates it only when the problems
 change, and closes it when everything is back to normal.
 
     python3 watchdog.py check     # print the problems now (no GitHub needed)
@@ -94,6 +95,11 @@ def gh(method, path, body=None):
         return json.loads(raw) if raw else {}
 
 
+def owner():
+    """Who to assign an alert to: the account that owns the repository."""
+    return [os.environ.get("GITHUB_REPOSITORY", "").split("/")[0]] if os.environ.get("GITHUB_REPOSITORY") else []
+
+
 def report(found, api=gh, now=None):
     """Open, update or close the one watchdog issue. Returns what it did."""
     now = now or dt.datetime.now(dt.timezone.utc)
@@ -105,7 +111,8 @@ def report(found, api=gh, now=None):
             "itself when everything is back to normal.\n\nLinks: [dashboard](https://msbc5220-optbot.fly.dev) · "
             "[Dionysus](https://msbc5220-optbot.fly.dev/dionysus) · [check-in](https://msbc5220-optbot.fly.dev/api/dionysus)")
     if found and not issue:
-        api("POST", "/issues", {"title": "Watchdog: " + found[0][:90], "body": body, "labels": [LABEL]})
+        api("POST", "/issues", {"title": "Watchdog: " + found[0][:90], "body": body, "labels": [LABEL],
+                                "assignees": owner()})
         return "opened"
     if found and issue:
         listed = [line[2:] for line in (issue.get("body") or "").splitlines() if line.startswith("- ")]
@@ -152,7 +159,8 @@ def drill(api=gh, now=None):
     no watchdog label, so it can never be mistaken for, or close, a real alert."""
     stamp = (now or dt.datetime.now(dt.timezone.utc)).strftime("%Y-%m-%d %H:%M UTC")
     issue = api("POST", "/issues", {"title": "Watchdog drill: this is only a test",
-                                    "body": f"Sent {stamp} to check that alerts reach you. Nothing is wrong."})
+                                    "body": f"Sent {stamp} to check that alerts reach you. Nothing is wrong.",
+                                    "assignees": owner()})
     api("PATCH", f"/issues/{issue['number']}", {"state": "closed"})
     return issue["number"]
 
@@ -177,6 +185,8 @@ def selftest():
     assert confirmed(q1, []) == [] and confirmed([], q2) == [], "a problem must show on both checks"
 
     calls, issues = [], []
+    was = os.environ.get("GITHUB_REPOSITORY")
+    os.environ["GITHUB_REPOSITORY"] = "someone/some-repo"
 
     def api(method, path, body=None):
         calls.append((method, path))
@@ -191,6 +201,7 @@ def selftest():
     one = ["Midas's data is 40 minutes old: its main loop may have stopped."]
     assert report([], api, now) == "all clear" and not issues
     assert report(one, api, now) == "opened" and issues[0]["labels"] == [LABEL]
+    assert issues[0]["assignees"] == ["someone"], "assigned to the owner, or GitHub tells nobody"
     assert report(one, api, now) == "unchanged", "no email every 30 minutes for the same problem"
     two = one + ["Drawdown brake: no new bets (down -15.2% from the high)."]
     assert report(two, api, now) == "updated"
@@ -202,6 +213,9 @@ def selftest():
         return {"number": 9}
     calls.clear()
     assert drill(api2, now) == 9 and calls == [("POST", "/issues"), ("PATCH", "/issues/9")], "the drill opens, then closes"
+    os.environ.pop("GITHUB_REPOSITORY")
+    if was:
+        os.environ["GITHUB_REPOSITORY"] = was
     print("WATCHDOG SELFTEST PASSED: problems found, one issue opened, quiet when unchanged, closed on recovery")
 
 

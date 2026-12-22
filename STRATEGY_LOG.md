@@ -358,6 +358,14 @@ value. The limits it must stay inside are in [POLICY.md](POLICY.md).
 - **Effect:** none until the review. MSTR's put sells by Mon Dec 28 at the
   latest (its time stop) under the current rules.
 
+### Tue Dec 22, 2026: watchdog alerts are assigned to the owner (no rule change)
+
+- **What:** Each watchdog issue is now assigned to the repository's owner.
+- **Why:** The first test alert opened its issue, but nobody was notified: GitHub notifies people
+  who watch a repository or are assigned, and the owner was neither. A real alert would have
+  gone unseen.
+- **Effect on trading:** none.
+
 ### Tue Dec 22, 2026: five bugs and gaps from the review fixed (no rule change)
 
 - **What:** (1) Dionysus's picks are scored, read from his committed audit log. (2) The watchdog
