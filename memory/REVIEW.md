@@ -1,28 +1,40 @@
 # Review of the bot's trades
 
-Generated Mon Dec 21, 2026, 11:39 PM ET (market closed) by `python3 bot.py memory`. Do not edit by hand; it is rewritten every day.
+Generated Tue Dec 22, 2026, 2:49 PM ET by `python3 bot.py memory`. Do not edit by hand; it is rewritten every day.
 This report is produced by fixed rules, not by an AI model. It describes what happened; it does not predict anything.
 
 ## Scoreboard
 
-- **Sleeve:** $100,136 on $100,000 of capital (+$136).
+- **Sleeve:** $100,024 on $100,000 of capital (+$24).
 - **Closed trades:** 5, of which 1 made money (20%).
 - **Banked profit or loss:** -$1,757.
 - **Typical winner and loser:** +$70 against -$457.
 - **Best and worst:** #1 COIN +$70, #2 NFLX -$732.
 - **Market mood now:** bull.
 
+## Against SPY, allowing for risk
+
+Official closes from 2026-12-02 to 2026-12-21 (14 trading days).
+
+| | Return |
+|---|---|
+| Midas's account | +0.10% |
+| SPY | -0.71% |
+| Risk-matched SPY | +0.08% |
+
+Risk-matched SPY is SPY scaled to Midas's average net exposure, -10.7% of the account (average gross exposure was 38.0%). Exposure is an estimate from closing prices; each day is in `memory/exposure.csv`.
+
 ## Things to look at first
 
-- **Losing streak:** the last 4 closed trades all lost money.
+- Nothing flagged.
 
 ## Open bets
 
 | Bet | Paid | Now | Result so far |
 |---|---|---|---|
-| 1 MSTR 01/15 90P | $13.30 | $31.97 | +140% |
-| 1 IWM 01/29 266C | $6.64 | $7.65 | +15% |
-| 1 NFLX 01/29 63P | $4.35 | $3.60 | -17% |
+| 1 MSTR 01/15 90P | $13.30 | $32.50 | +144% |
+| 1 IWM 01/29 266C | $6.64 | $6.22 | -6% |
+| 1 NFLX 01/29 63P | $4.35 | $3.38 | -22% |
 
 ## Where the profit and loss came from
 
@@ -77,12 +89,14 @@ Neither set is traded. Each pick is judged on what the stock did afterwards, in 
 
 | | Picks scored | Right after 1 day | Average 1-day move | Average 5-day move |
 |---|---|---|---|---|
-| The rules' top three | 36 | 18 of 36 | +0.34% | +3.54% |
+| Dionysus (AI persona) | 17 | 5 of 17 | -1.71% | -1.63% |
+| The rules' top three | 39 | 19 of 39 | +0.21% | +3.39% |
 
 ## Where the rest of the memory lives
 
 - `memory/trades.csv`: every trade, one row each.
 - `memory/market.csv`: the market's mood and strongest signals, one row a day.
+- `memory/exposure.csv`: how much market exposure Midas carried at each close.
 - `memory/LESSONS.md`: what the team has learned so far, written by hand.
 - `memory/candidates.csv`, `memory/news.csv`: each day's signals and headlines.
 - `memory/DIARY.md`, `memory/TRADER_NOTES.md`, `memory/shadow_picks.csv`: written by the trader persona, a local AI model (see `trader.py`).
