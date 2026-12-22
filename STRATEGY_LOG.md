@@ -358,6 +358,18 @@ value. The limits it must stay inside are in [POLICY.md](POLICY.md).
 - **Effect:** none until the review. MSTR's put sells by Mon Dec 28 at the
   latest (its time stop) under the current rules.
 
+### Tue Dec 22, 2026, 12:30 am: Jan 4 review prepared; Dec 21's finding corrected (no rule change)
+
+- **What:** A full check of Run 2 so far, and the agenda for the monthly review:
+  [reviews/2027-01-04.md](reviews/2027-01-04.md). It replaces the agenda in the entry above.
+- **Correction:** The entry above says a 25% trailing stop from +30% held up out of sample.
+  It did not: it was picked after seeing both halves, and a paired test shows no measurable
+  gain (+0.2%, +/-3.1%). On its real path it would have sold MSTR at +65%. It is no longer
+  recommended for Jan 4.
+- **Proposed for Jan 4:** debit spreads once built and tested, a signal averaged over 5 days
+  at each end, a 5-session wait after a stop, and same-day bets switched off.
+- **Effect:** none until approved.
+
 ## Daily record
 
 Written automatically after each close once Run 2 is trading.
