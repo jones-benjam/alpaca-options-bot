@@ -273,7 +273,7 @@ def facts(day=None):
     if market:
         mood = {"bull": "rising", "bear": "falling", "mixed": "mixed"}.get(market["regime"], market["regime"])
         out.append(f"MARKET MOOD: {mood}. Strongest signals: {market['strongest_signals']}.")
-    out.append(f"WHAT MIDAS HOLDS: {today['holding']}.")
+    out.append(f"WHAT MIDAS HOLDS (options it bought and owns; it is never short): {today['holding']}.")
     out.append(f"WHAT MIDAS TRADED TODAY: {today['trades']}.")
     reasons = []
     for t in read_csv(TRADES):
@@ -733,6 +733,59 @@ def pct_text(x):
     return f"{x:+.1f}%"
 
 
+def moneyness(p):
+    """'in', 'out' or 'at' the money for a live position, or None if the stock's price is unknown."""
+    now = re.search(r"now \$([\d,.]*\d)", (p.get("plan") or {}).get("stock") or "")
+    strike = re.search(r" ([\d.]+)[CP]$", p.get("label") or "")
+    if not now or not strike:
+        return None
+    gap = float(now.group(1).replace(",", "")) / float(strike.group(1)) - 1
+    if abs(gap) < 0.01:
+        return "at"
+    return "in" if (gap > 0) == (p.get("kind") == "call") else "out"
+
+
+def owned_text(p):
+    """What a position is, in words that cannot be read as a short sale."""
+    if p.get("kind") not in ("call", "put") or not p.get("und"):
+        return ""
+    m = moneyness(p)
+    return (f" (a {p['kind']} it owns, gains if {p['und']} {'rises' if p['kind'] == 'call' else 'falls'}"
+            + (f", {m} the money" if m else "") + ")")
+
+
+def wrong_claims(text, snap):
+    """Statements in a desk note that the live data contradicts, each as a correction
+    to give him. The number check cannot catch these: the figure or word is real, but
+    said about the wrong thing. Checks three mistakes he made repeatedly in Dec 2026."""
+    text = re.sub(r"[\u2010-\u2015\u2212]", "-", text).replace("\u2019", "'")
+    text = re.sub(r"[\u00a0\u202f\u2009]", " ", text)
+    pos, r, out = snap.get("positions") or [], snap.get("risk") or {}, []
+    names = "|".join(sorted({re.escape(p["und"]) for p in pos if p.get("und")})) or "(?!)"
+    thing = rf"(?:(?:{names})|puts?\b|calls?\b|options?\b|positions?\b|contracts?\b)"
+    if re.search(rf"(?<!net )(?<!net-)\bshort (?:(?:on|in|the|a|an|its|\d+) )*{thing}", text, re.I) \
+            or re.search(rf"\b(?:{names})(?: [\d/]+)?(?: [\d.]+[CP])? short\b(?!-| of| term)", text):
+        out.append("Midas is not short anything: it bought and owns every option in its book. A put it owns is a "
+                   "long put, a bet that the stock falls.")
+    states = {moneyness(p) for p in pos}
+    if pos and None not in states:
+        for word in ("in", "out"):
+            if word not in states and re.search(rf"\b{word}[- ]of[- ]the[- ]money" if word == "out"
+                                                else r"\bin[- ]the[- ]money", text, re.I):
+                out.append(f"No position is {'out of' if word == 'out' else 'in'} the money right now.")
+    lim = r.get("limits") or {}
+    for key, label in (("net_pct", "net"), ("gross_pct", "gross")):
+        if key not in r:
+            continue
+        right = {round(abs(float(x)), 1) for x in (r[key], lim.get(key)) if x is not None}
+        for m in re.finditer(rf"\b{label} (?:market )?exposure\b[^.;,%$]{{0,30}}?([\d]+(?:\.\d+)?) ?%", text, re.I):
+            if not any(abs(float(m.group(1)) - x) < 0.51 for x in right):
+                out.append(f"{label.capitalize()} market exposure is {pct_text(r[key])} of the account, not "
+                           f"{m.group(1)}%.")
+                break
+    return out
+
+
 def live_facts(snap):
     """The bot's live snapshot as plain facts, with figures written the way he
     would write them, so the number check can match them."""
@@ -749,8 +802,9 @@ def live_facts(snap):
                    f"{money_text(s.get('unrealized') or 0)}), cash {money_text(s.get('cash') or 0)}.")
     pos = snap.get("positions") or []
     if pos:
-        out.append("MIDAS'S BOOK: " + "; ".join(
-            f"{p['label']} {pct_text(p['pnl_pct']) if p.get('pnl_pct') is not None else 'no quote'}"
+        out.append("MIDAS'S BOOK (Midas bought every one of these options and owns them; it never sells "
+                   "options short, so no position is short): " + "; ".join(
+            f"{p['label']}{owned_text(p)} {pct_text(p['pnl_pct']) if p.get('pnl_pct') is not None else 'no quote'}"
             + (f" ({money_text(p['upnl'])})" if p.get("upnl") is not None else "") for p in pos) + ".")
     else:
         out.append("MIDAS'S BOOK: empty.")
@@ -758,13 +812,13 @@ def live_facts(snap):
     if "net_pct" in r:
         lim = r.get("limits") or {}
         out.append(
-            "MIDAS'S RISK NOW (share of the account): "
+            "MIDAS'S RISK NOW (every figure is a percent of the account, not of a limit): "
             f"net market exposure {pct_text(r['net_pct'])} (limit {pct_text(lim.get('net_pct', 0))}), "
-            f"gross {pct_text(r['gross_pct'])} (limit {pct_text(lim.get('gross_pct', 0))}), "
-            f"options held {pct_text(r['premium_pct'])} (limit {pct_text(lim.get('premium_pct', 0))}); "
+            f"gross market exposure {pct_text(r['gross_pct'])} (limit {pct_text(lim.get('gross_pct', 0))}), "
+            f"value of options held {pct_text(r['premium_pct'])} (limit {pct_text(lim.get('premium_pct', 0))}); "
             f"if SPY fell 5% {pct_text(r['spy_down5_pct'])}, if it rose 5% {pct_text(r['spy_up5_pct'])}, "
             f"one stock moving 15% against it {pct_text(r['worst_single_pct'])}; "
-            f"closest limit: {r.get('closest_limit')}, {r.get('closest_used_pct')}% used; "
+            f"the limit it is closest to: {r.get('closest_limit')}; "
             f"down {pct_text(r.get('drawdown_pct') or 0)} from its high; "
             f"brake: {r.get('brake_text') or 'none'}.")
     ahead = events_ahead(dt.date.today())
@@ -908,16 +962,23 @@ def desk(cfg):
     show_work("desk note", snap.get("as_of_text", ""), fact_text)
     messages = [{"role": "system", "content": persona(cfg)}, {"role": "user", "content": task}]
     text = ask(cfg, messages, temperature=0.4)
-    bad = unsupported_numbers(text, fact_text)
-    if bad:
+    def faults(t):
+        """What is wrong with a draft: invented figures, then claims the live data contradicts."""
+        nums = unsupported_numbers(t, fact_text)
+        return ([f"These figures are not in the facts: {', '.join(nums)}."] if nums else []) + wrong_claims(t, snap)
+
+    bad = faults(text)
+    for _ in range(2):          # two chances to put it right, then no note at all
+        if not bad:
+            break
         messages += [{"role": "assistant", "content": text},
-                     {"role": "user", "content": "These figures are not in the facts: " + ", ".join(bad)
-                      + ". Rewrite the note using only numbers from the facts, or no numbers."}]
+                     {"role": "user", "content": " ".join(bad) + " Rewrite the note with this put right, using "
+                      "only numbers from the facts, or no numbers."}]
         text = ask(cfg, messages, temperature=0.3)
-        bad = unsupported_numbers(text, fact_text)
+        bad = faults(text)
     text = "".join(ch for ch in text if ch.isprintable() or ch == "\n").strip()[:900]
     if not text or bad:
-        print("No usable note this time" + (f" (figures not in the facts: {', '.join(bad)})" if bad else "") + ".")
+        print("No usable note this time" + (f" ({' '.join(bad)})" if bad else "") + ".")
         return None
     note = {"at": snap.get("as_of"), "at_text": snap.get("as_of_text"), "text": text,
             "sleeve": (snap.get("sleeve") or {}).get("value")}
@@ -1374,6 +1435,7 @@ def selftest():
     ])
     desk_replies = iter([
         "Sleeve at $9,999,999 and climbing.",                           # an invented figure
+        "Sleeve at $106,198, and Midas is short MSTR.",                 # real figure, false claim
         "Sleeve at $106,198. My NVDA put is stuck on cash; MSTR is in.",
     ])
     live_snap = {
@@ -1386,7 +1448,8 @@ def selftest():
                  "spy_down5_pct": 0.9, "worst_single_pct": -0.8, "closest_limit": "gross exposure",
                  "closest_used_pct": 51.7, "drawdown_pct": -2.1, "brake": 0, "brake_text": None,
                  "limits": {"net_pct": 30.0, "gross_pct": 60.0, "premium_pct": 20.0}},
-        "positions": [{"label": "3 MSTR 12/04 125P", "pnl_pct": 211.0, "upnl": 4500.0}],
+        "positions": [{"label": "MSTR 12/04 125P", "und": "MSTR", "kind": "put", "pnl_pct": 211.0, "upnl": 4500.0,
+                       "plan": {"stock": "MSTR (now $88.10)"}}],
         "signals": [{"symbol": "NVDA", "kind": "put", "strength_pct": 21.1}],
         "ai": {"enabled": True, "day": "2026-11-18", "picks": [
             {"symbol": "MSTR", "kind": "put", "conviction": 5, "status": "bought"},
@@ -1492,10 +1555,23 @@ def selftest():
 
     note = desk(cfg)
     seen = LAST.read_text()
-    assert "MIDAS'S RISK NOW" in seen and "gross exposure, 51.7% used" in seen and "MY LEAD" not in seen, \
-        "his live facts carry Midas's risk numbers, not the contest's lead"
+    assert "MIDAS'S RISK NOW" in seen and "51.7" not in seen and "MY LEAD" not in seen, \
+        "his live facts carry Midas's risk numbers, without the share of a limit used, which he misread"
+    assert "a put it owns, gains if MSTR falls, in the money" in seen, "each position is described unambiguously"
+    book = dict(live_snap, positions=live_snap["positions"] + [
+        {"label": "IWM 01/29 266C", "und": "IWM", "kind": "call", "plan": {"stock": "IWM (now $267.86)"}}])
+    for wrong in ("Midas is long MSTR 90P and short IWM 01/29 266C.", "The book is concentrated in short puts.",
+                  "The book is heavily short on MSTR.", "MSTR short is the worry.", "Holding a short IWM 266C.",
+                  "Gross exposure is 51.7% of the account.", "Net market exposure is \u20139.9% of the account.",
+                  "It holds out\u2011of\u2011the\u2011money calls on IWM."):
+        assert wrong_claims(wrong, book), "should be caught: " + wrong
+    for fine in ("The book is net short the market.", "In short, MSTR is the risk.", "The short-term risk is the CPI report.",
+                 "Gross exposure is 31.0% against a 60.0% limit.", "Net market exposure is \u201312.5%, limit 30.0%.",
+                 "Gross market exposure is about 31% of the account, and MSTR is up 211.0%.",
+                 "The MSTR put is deep in the money."):
+        assert not wrong_claims(fine, book), "should pass: " + fine
     assert note and "9,999,999" not in note["text"] and "$106,198" in note["text"], \
-        "a live note with an invented figure is rewritten"
+        "a live note with an invented figure or a false claim is rewritten"
     feed = json.loads(DESK.read_text())
     assert feed["notes"][-1]["text"] == note["text"], "the note reaches the feed the /midas page reads"
     assert feed["pick_status"]["picks"][1]["status"].startswith("not bought"), "the bot's live verdicts are kept"

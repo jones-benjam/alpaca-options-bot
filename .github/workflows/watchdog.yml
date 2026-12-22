@@ -1,16 +1,26 @@
-# Every 30 minutes, checks from outside that Midas is up on Fly, that the Mac
+# Checks from outside that Midas is up on Fly, that the Mac
 # mini (Dionysus) has checked in, and that no drawdown brake or kill switch has
 # fired. A problem must show twice, 10 minutes apart. It then opens one issue
 # labelled "watchdog" (GitHub emails you), updates it only when the problems
 # change, and closes it when everything recovers. See watchdog.py.
 #
-# Reads only public pages. GitHub's scheduler can start these runs late.
+# Reads only public pages. GitHub drops most runs of a frequent schedule: asked for 48 a
+# day in Dec 2026, it started 1 to 6. So this asks more often, and also runs after each
+# Daily journal. Run it by hand with "drill" ticked to test that the email reaches you.
 name: Watchdog
 
 on:
   schedule:
-    - cron: "7,37 * * * *"
+    - cron: "7,22,37,52 * * * *"
+  workflow_run:
+    workflows: ["Daily journal"]
+    types: [completed]
   workflow_dispatch:
+    inputs:
+      drill:
+        description: "Only send a test alert (opens and closes one issue)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -32,4 +42,4 @@ jobs:
       - name: Check Midas and Dionysus, and update the watchdog issue
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 watchdog.py run
+        run: python3 watchdog.py ${{ inputs.drill && 'drill' || 'run' }}

@@ -16,8 +16,14 @@ can Midas's view of the day. Files go to archive/YYYY/YYYY-MM-DD.json.gz.
 
     python3 archive.py           # saves today's file if the close is near (desk.sh calls this)
     python3 archive.py --late    # saves the last trading day's file if it is missing (nightly.sh)
+    python3 archive.py --backup  # the same, from GitHub, if the Mac mini saved nothing (see below)
     python3 archive.py --force   # saves now, whatever the time
     python3 archive.py --show DAY   # summarises a saved day
+
+The Mac mini owns archive/YYYY/. If it is off, nothing would be saved and the day's
+quotes would be gone for good (Dec 14-18, 2026 were lost this way), so GitHub's daily
+job checks after the close and saves a missing day under archive/backup/YYYY/ instead.
+Two writers never touch the same file; if both exist, the Mac mini's copy is used.
 
 Needs the Alpaca paper keys (.env). It only reads market data; it never trades.
 """
@@ -44,9 +50,13 @@ def path_for(day):
     return ARCHIVE / day[:4] / f"{day}.json.gz"
 
 
+def backup_path(day):
+    return ARCHIVE / "backup" / day[:4] / f"{day}.json.gz"
+
+
 def load(day):
     """One saved day as a dict; each chain's rows become dicts keyed by COLS."""
-    with gzip.open(path_for(day), "rt") as f:
+    with gzip.open(path_for(day) if path_for(day).exists() else backup_path(day), "rt") as f:
         data = json.load(f)
     for chain in data.get("chains", {}).values():
         chain["rows"] = [dict(zip(chain["cols"], r)) for r in chain["rows"]]
@@ -129,8 +139,8 @@ def snapshot(api, day, late, to_close):
     }
 
 
-def save(data):
-    out = path_for(data["date"])
+def save(data, out=None):
+    out = out or path_for(data["date"])
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix(".tmp")
     with gzip.open(tmp, "wt") as f:
@@ -138,7 +148,7 @@ def save(data):
     tmp.replace(out)
     n = sum(len(c["rows"]) for c in data["chains"].values())
     print(f"Archived {data['date']}{' (after the close)' if data['late'] else ''}: "
-          f"{len(data['stocks'])} stocks, {n} option contracts, {out.stat().st_size / 1024:.0f} KB -> archive/{out.parent.name}/{out.name}")
+          f"{len(data['stocks'])} stocks, {n} option contracts, {out.stat().st_size / 1024:.0f} KB -> {out.relative_to(ARCHIVE.parent)}")
     return out
 
 
@@ -161,7 +171,7 @@ def run(mode, api=None):
         close = parse_ts(clock["next_close"])
         to_close = (close - now).total_seconds() / 60
         day = str(clock["timestamp"])[:10]
-        if mode == "late" or (mode == "near" and to_close > NEAR_CLOSE_MIN):
+        if mode in ("late", "backup") or (mode == "near" and to_close > NEAR_CLOSE_MIN):
             return None  # the late run only fills a day the near-close run missed
         if path_for(day).exists() and mode != "force":
             return None
@@ -171,6 +181,8 @@ def run(mode, api=None):
     day = last_trading_day(api)
     if not day or (path_for(day).exists() and mode != "force"):
         return None
+    if mode == "backup":
+        return None if backup_path(day).exists() else save(snapshot(api, day, True, None), backup_path(day))
     return save(snapshot(api, day, True, None))
 
 
@@ -193,4 +205,4 @@ if __name__ == "__main__":
     if arg == "--show":
         show(sys.argv[2])
     else:
-        run({"--late": "late", "--force": "force"}.get(arg, "near"))
+        run({"--late": "late", "--backup": "backup", "--force": "force"}.get(arg, "near"))

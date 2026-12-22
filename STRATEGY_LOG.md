@@ -358,6 +358,18 @@ value. The limits it must stay inside are in [POLICY.md](POLICY.md).
 - **Effect:** none until the review. MSTR's put sells by Mon Dec 28 at the
   latest (its time stop) under the current rules.
 
+### Tue Dec 22, 2026: five bugs and gaps from the review fixed (no rule change)
+
+- **What:** (1) Dionysus's picks are scored, read from his committed audit log. (2) The watchdog
+  also runs after each journal and can send a test alert; GitHub saves the day's option chains
+  when the Mac mini does not. (3) `memory/exposure.csv` records Midas's exposure at every close,
+  back to Dec 2, and the daily review shows the risk-matched SPY that POLICY.md promises.
+  (4) Dionysus's desk facts are unambiguous, and a note that contradicts the live data is
+  rewritten or dropped. (5) The review counts a losing streak in the order trades were sold.
+- **Why:** Found in the check of Run 2 so far. Details: [reviews/2027-01-04.md](reviews/2027-01-04.md).
+- **Effect on trading:** none. Midas's signals, sizes, exits and limits are untouched, and the
+  program running on Fly does not change.
+
 ### Tue Dec 22, 2026, 12:30 am: Jan 4 review prepared; Dec 21's finding corrected (no rule change)
 
 - **What:** A full check of Run 2 so far, and the agenda for the monthly review:

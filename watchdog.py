@@ -1,6 +1,8 @@
 """The watchdog: notices when Run 2 needs a person, and says so in a GitHub issue.
 
-GitHub's "Watchdog" job runs this every 30 minutes. It checks, from outside:
+GitHub's "Watchdog" job is asked to run this every 15 minutes, but GitHub starts only a
+few of a busy schedule's runs, so it also runs after every Daily journal. Expect an
+alert within hours, not minutes. It checks, from outside:
   - Midas answers on Fly and its data is fresh (updated in the last 15 minutes)
   - the Mac mini (Dionysus) has checked in within 90 minutes
   - no drawdown brake or kill switch has fired
@@ -11,6 +13,7 @@ change, and closes it when everything is back to normal.
 
     python3 watchdog.py check     # print the problems now (no GitHub needed)
     python3 watchdog.py run       # the job: check, recheck, update the issue
+    python3 watchdog.py drill     # open and close a test issue, to prove the alert reaches you
     python3 watchdog.py selftest
 
 Reads only public pages; needs GITHUB_TOKEN and GITHUB_REPOSITORY for the issue.
@@ -143,6 +146,17 @@ def run():
     print("Issue:", report(found))
 
 
+def drill(api=gh, now=None):
+    """Open a clearly labelled test issue and close it, so a person can confirm that
+    GitHub's email arrives. No alert had ever been opened when this was added. It carries
+    no watchdog label, so it can never be mistaken for, or close, a real alert."""
+    stamp = (now or dt.datetime.now(dt.timezone.utc)).strftime("%Y-%m-%d %H:%M UTC")
+    issue = api("POST", "/issues", {"title": "Watchdog drill: this is only a test",
+                                    "body": f"Sent {stamp} to check that alerts reach you. Nothing is wrong."})
+    api("PATCH", f"/issues/{issue['number']}", {"state": "closed"})
+    return issue["number"]
+
+
 def selftest():
     now = dt.datetime(2026, 12, 2, 16, 0, tzinfo=dt.timezone.utc)
     fresh = {"as_of": "2026-12-02T15:58:00+00:00", "risk": {"brake": 0}, "log": []}
@@ -181,6 +195,13 @@ def selftest():
     two = one + ["Drawdown brake: no new bets (down -15.2% from the high)."]
     assert report(two, api, now) == "updated"
     assert report([], api, now) == "closed" and issues[0]["state"] == "closed"
+    issues.clear()
+
+    def api2(method, path, body=None):
+        calls.append((method, path))
+        return {"number": 9}
+    calls.clear()
+    assert drill(api2, now) == 9 and calls == [("POST", "/issues"), ("PATCH", "/issues/9")], "the drill opens, then closes"
     print("WATCHDOG SELFTEST PASSED: problems found, one issue opened, quiet when unchanged, closed on recovery")
 
 
@@ -191,6 +212,8 @@ if __name__ == "__main__":
         print(("Problems:\n- " + "\n- ".join(found)) if found else "All clear.")
     elif cmd == "run":
         run()
+    elif cmd == "drill":
+        print(f"Opened and closed test issue number {drill()}.")
     elif cmd == "selftest":
         selftest()
     else:

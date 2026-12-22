@@ -17,18 +17,21 @@ packet a human reviewer (or, later, an LLM) would read to suggest changes.
 memory/LESSONS.md is written by hand and is never touched by this code.
 """
 import csv
+import json
 import re
 import datetime as dt
 import statistics
 from pathlib import Path
 
 import config as C
+import exposure
 from bot import earnings_days, parse_occ, read_quote
 
 DIR = Path(__file__).with_name("memory")
 TRADES, MARKET, REVIEW = DIR / "trades.csv", DIR / "market.csv", DIR / "REVIEW.md"
 CANDIDATES, NEWS = DIR / "candidates.csv", DIR / "news.csv"
 PICKS, SCORES = DIR / "shadow_picks.csv", DIR / "shadow_scores.csv"
+PICK_LOG = DIR / "log"          # the Mac mini's committed audit trail, which holds his picks
 
 EXIT_WORDS = {
     "stop": "stop loss", "trail": "trailing stop", "be": "breakeven stop",
@@ -188,6 +191,26 @@ def write_news(bot, now):
     return len(rows)
 
 
+def logged_picks():
+    """Dionysus's picks this run. His own shadow_picks.csv never leaves the Mac mini, so
+    on GitHub they come from the audit trail he commits (memory/log/*.jsonl). A pick
+    found in both places counts once."""
+    found = []
+    if PICKS.exists():
+        with PICKS.open() as f:
+            found = [dict(r, who=r.get("name") or "trader") for r in csv.DictReader(f)]
+    for path in sorted(PICK_LOG.glob("*.jsonl")) if PICK_LOG.exists() else []:
+        for line in path.read_text().splitlines():
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(r, dict) and r.get("table") == "picks" and (r.get("day") or "") >= C.START_DATE:
+                found.append(dict(r, date=r["day"], who=r.get("name") or "trader"))
+    unique = {(r["date"], r["who"], r["symbol"], r["direction"]): r for r in found if r.get("symbol")}
+    return list(unique.values())
+
+
 def score_shadow(bot):
     """Score the trader persona's picks against the rules' own top picks.
 
@@ -195,10 +218,7 @@ def score_shadow(bot):
     1, 3 and 5 trading days, in the direction of the pick. Only days after a
     pick was made are used, so the model cannot be flattered by anything it
     might have memorised about the past."""
-    picks = []
-    if PICKS.exists():
-        with PICKS.open() as f:
-            picks = [dict(r, who=r.get("name") or "trader") for r in csv.DictReader(f) if r.get("symbol")]
+    picks = logged_picks()
     picks += [dict(r, who="rules") for r in dated_rows(CANDIDATES) if (r.get("rank") or "").isdigit() and int(r["rank"]) <= 3]
     if not picks:
         return []
@@ -324,7 +344,7 @@ def flags(trades, closed, led, bot, now, equity):
         out.append(f"**Stops that sold well past the 50% line:** {names}. The price moved through the "
                    "stop faster than the bot could sell.")
     streak = 0
-    for t in reversed(closed):
+    for t in sorted(closed, key=lambda t: t["closed"], reverse=True):   # latest sale first, as the bot counts
         if t["profit"] >= 0:
             break
         streak += 1
@@ -345,7 +365,7 @@ def flags(trades, closed, led, bot, now, equity):
     return out
 
 
-def write_review(trades, led, bot, now, regime, is_open, scores=()):
+def write_review(trades, led, bot, now, regime, is_open, scores=(), exposures=()):
     closed = [t for t in trades if t["status"] == "closed"]
     quotes = bot.api.option_snapshots(led.pos) if led.pos else {}
     equity, cash = bot.sleeve(led, quotes)
@@ -372,6 +392,7 @@ def write_review(trades, led, bot, now, regime, is_open, scores=()):
                      f"#{worst['id']} {worst['underlying']} {money(worst['profit'])}.")
     lines += [f"- **Market mood now:** {regime}.", ""]
 
+    lines += exposure.section(list(exposures))
     found = flags(trades, closed, led, bot, now, equity)
     lines += ["## Things to look at first", ""]
     lines += [f"- {f}" for f in found] or ["- Nothing flagged."]
@@ -409,6 +430,7 @@ def write_review(trades, led, bot, now, regime, is_open, scores=()):
     lines += ["## Where the rest of the memory lives", "",
               "- `memory/trades.csv`: every trade, one row each.",
               "- `memory/market.csv`: the market's mood and strongest signals, one row a day.",
+              "- `memory/exposure.csv`: how much market exposure Midas carried at each close.",
               "- `memory/LESSONS.md`: what the team has learned so far, written by hand.",
               "- `memory/candidates.csv`, `memory/news.csv`: each day's signals and headlines.",
               "- `memory/DIARY.md`, `memory/TRADER_NOTES.md`, `memory/shadow_picks.csv`: written by "
@@ -429,8 +451,13 @@ def update(bot):
     write_candidates(row["date"], view, ranked)
     headlines = write_news(bot, now)
     scores = score_shadow(bot)
-    found = write_review(trades, led, bot, now, regime, clock["is_open"], scores)
+    try:
+        exposures = exposure.update(bot, now)
+    except Exception as err:   # it fills in any missing day next time; never break the daily job
+        print(f"exposure skipped: {err}")
+        exposures = exposure.read()
+    found = write_review(trades, led, bot, now, regime, clock["is_open"], scores, exposures)
     closed = sum(t["status"] == "closed" for t in trades)
     print(f"memory updated: {len(trades)} trades ({closed} closed), market row for {row['date']} "
           f"({row['regime']}), {len(ranked)} candidates, {headlines} headlines, "
-          f"{len(scores)} scored picks, {len(found)} flag(s) in {REVIEW.name}")
+          f"{len(scores)} scored picks, {len(exposures)} days of exposure, {len(found)} flag(s) in {REVIEW.name}")
