@@ -1,0 +1,54 @@
+556 paths, 33 expiries, 16 names; split at 2025-06-30
+
+momentum side (Run 2's signal), TRAIN
+  rule                                          n    avg    ±  median   won lost≥40% up 40%+ then lost gave back
+  CURRENT (today)                             129   +19%  14%     -0%   49%      40%           25% ( 81)       73%
+  HOLD (stop and time only)                   129   +18%  15%    -30%   44%      49%           32% ( 81)       76%
+  TP50: sell all at +50%                      129   +16%   9%    +52%   57%      40%           11% ( 81)       10%
+  TP60: sell all at +60%                      129   +19%  10%    +61%   56%      40%           14% ( 81)       13%
+  TP75: sell all at +75%                      129   +25%  11%    +18%   54%      40%           16% ( 81)       18%
+  TP100: sell all at +100%                    129   +23%  12%     +1%   50%      40%           22% ( 81)       29%
+  TRAIL25 from +30%                           129   +22%  13%     +4%   56%      33%           16% ( 81)       66%
+  TRAIL25 from +50%                           129   +18%  12%     +4%   53%      40%           19% ( 81)       69%
+  RATCHET (+5/+30 floors, then 25% trail)     129   +22%  13%     +3%   57%      33%           18% ( 80)       67%
+
+momentum side (Run 2's signal), TEST
+  rule                                          n    avg    ±  median   won lost≥40% up 40%+ then lost gave back
+  CURRENT (today)                             150    +8%  14%    -39%   36%      50%           31% ( 75)       53%
+  HOLD (stop and time only)                   150   +11%  14%    -50%   39%      54%           24% ( 75)       55%
+  TP50: sell all at +50%                      150    +1%   7%    -23%   47%      49%            8% ( 75)        8%
+  TP60: sell all at +60%                      150    +1%   8%    -34%   43%      49%           17% ( 75)       14%
+  TP75: sell all at +75%                      150    +2%   9%    -39%   41%      50%           21% ( 75)       20%
+  TP100: sell all at +100%                    150    +3%  10%    -39%   37%      50%           28% ( 75)       30%
+  TRAIL25 from +30%                           150    +8%  12%    -10%   46%      43%           12% ( 74)       48%
+  TRAIL25 from +50%                           150    +5%  12%    -31%   43%      49%           16% ( 75)       51%
+  RATCHET (+5/+30 floors, then 25% trail)     150    +7%  12%    -11%   41%      44%           22% ( 72)       52%
+
+both sides (the instrument alone), TRAIN
+  rule                                          n    avg    ±  median   won lost≥40% up 40%+ then lost gave back
+  CURRENT (today)                             256    +1%   5%    -41%   38%      50%           29% (132)       80%
+  HOLD (stop and time only)                   256    -2%   5%    -52%   35%      57%           34% (132)       87%
+  TP50: sell all at +50%                      256    +4%   3%    -34%   47%      50%           11% (132)       10%
+  TP60: sell all at +60%                      256    +6%   3%    -40%   44%      50%           16% (132)       15%
+  TP75: sell all at +75%                      256    +9%   3%    -40%   42%      50%           20% (132)       20%
+  TP100: sell all at +100%                    256    +8%   4%    -41%   39%      50%           26% (132)       30%
+  TRAIL25 from +30%                           256    +5%   3%     -8%   45%      41%           15% (130)       69%
+  TRAIL25 from +50%                           256    +2%   3%    -34%   43%      50%           17% (132)       74%
+  RATCHET (+5/+30 floors, then 25% trail)     256    +5%   3%     -7%   44%      41%           19% (129)       70%
+
+both sides (the instrument alone), TEST
+  rule                                          n    avg    ±  median   won lost≥40% up 40%+ then lost gave back
+  CURRENT (today)                             300    +2%   6%    -37%   33%      50%           36% (143)       58%
+  HOLD (stop and time only)                   300    +5%   7%    -50%   36%      55%           30% (143)       63%
+  TP50: sell all at +50%                      300    +2%   2%    -31%   47%      49%            6% (143)        6%
+  TP60: sell all at +60%                      300    +1%   2%    -34%   43%      49%           15% (143)       12%
+  TP75: sell all at +75%                      300    +0%   3%    -37%   39%      50%           24% (143)       22%
+  TP100: sell all at +100%                    300    -0%   3%    -37%   35%      50%           32% (143)       33%
+  TRAIL25 from +30%                           300    +1%   5%    -12%   40%      44%           18% (137)       53%
+  TRAIL25 from +50%                           300    -0%   5%    -32%   41%      49%           20% (143)       55%
+  RATCHET (+5/+30 floors, then 25% trail)     300    -0%   5%    -13%   38%      45%           23% (134)       55%
+
+Chosen on TRAIN (best average, momentum side): TP75: sell all at +75%
+  TEST TP75: sell all at +75%                     avg +2% ±9%, median -39%, won 41%, up 40%+ then lost 21%
+  TEST CURRENT (today)                            avg +8% ±14%, median -39%, won 36%, up 40%+ then lost 31%
+  TEST HOLD (stop and time only)                  avg +11% ±14%, median -50%, won 39%, up 40%+ then lost 24%

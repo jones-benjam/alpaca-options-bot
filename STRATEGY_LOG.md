@@ -328,6 +328,36 @@ value. The limits it must stay inside are in [POLICY.md](POLICY.md).
     and 14 his diary called the legitimate IWM call a bug.
 - **Effect on trading:** None.
 
+### Mon Dec 21, 2026, 11:45 pm: Profit taking reviewed; a change proposed for Jan 4 (no rule change)
+
+- **What:** Midas has been giving gains back. COIN's put reached +101% and
+  sold at +6%; NFLX's puts reached +40% and were stopped out at -56%; MSTR's
+  put reached +192% and would only sell at about +75%. Three causes:
+  - **The take-profit can't fire:** it needs 2+ contracts, and nearly every
+    Run 2 position is one.
+  - **The trailing stop arms late and loose:** it only starts at +100% and
+    then allows a 40% drop.
+  - **Nothing protects gains between +40% and +100%.**
+
+  A replay of 9 pre-listed profit-taking rules on 556 real price paths
+  (2024-26, chosen on one half, judged on the other) found no rule that
+  reliably raises the average return. "Sell all at +75%" was best on the first
+  half and failed on the second. One rule held up in both halves: a 25%
+  trailing stop that starts at +30%. It keeps the average and raises the win
+  rate from 36% to 46%. It cuts "up 40%+ then finished at a loss" from 31% to
+  12% and lifts the median trade from -39% to -10% (later half). Details:
+  [research/profit_taking/](research/profit_taking/).
+- **Proposal for the Jan 4 review:** set `CORE_TRAIL_FROM` from 1.00 to 0.30
+  and `CORE_TRAIL` from 0.40 to 0.25. It lowers risk, so POLICY.md would allow
+  it at once; the user chose to decide it at the review.
+- **The Jan 4 review agenda so far:**
+  1. This profit-taking change.
+  2. Same-day (0DTE) bets: their own premium-only limit, or switch them off
+     (the net cap blocks them all).
+  3. Phase 2 debit spreads, to fit more bets under the caps (data volume).
+- **Effect:** none until the review. MSTR's put sells by Mon Dec 28 at the
+  latest (its time stop) under the current rules.
+
 ## Daily record
 
 Written automatically after each close once Run 2 is trading.
