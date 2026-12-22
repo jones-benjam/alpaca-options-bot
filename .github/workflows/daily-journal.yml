@@ -12,6 +12,11 @@ on:
     # Times are UTC and assume Eastern standard time.
     - cron: "20 21 * * 1-5"  # 4:20 pm Mon-Fri: a preliminary row right after the close
     - cron: "0 13 * * 2-6"   # 8:00 am Tue-Sat: replace it with Alpaca's official close
+    # Backups. GitHub may delay or drop a scheduled run (both of Dec 2, 2026's were
+    # dropped). Every run is safe to repeat, and each one also fills in any trading
+    # day that has no row yet, so a single run getting through is enough.
+    - cron: "45 23 * * 1-5"  # 6:45 pm Mon-Fri
+    - cron: "30 15 * * 2-6"  # 10:30 am Tue-Sat
   workflow_dispatch:          # also runnable by hand from the Actions tab
 
 permissions:
