@@ -1,11 +1,11 @@
 # Review of the bot's trades
 
-Generated Wed Dec 23, 2026, 2:28 PM ET by `python3 bot.py memory`. Do not edit by hand; it is rewritten every day.
+Generated Wed Dec 23, 2026, 3:49 PM ET by `python3 bot.py memory`. Do not edit by hand; it is rewritten every day.
 This report is produced by fixed rules, not by an AI model. It describes what happened; it does not predict anything.
 
 ## Scoreboard
 
-- **Sleeve:** $99,450 on $100,000 of capital (-$550).
+- **Sleeve:** $99,438 on $100,000 of capital (-$562).
 - **Closed trades:** 6, of which 2 made money (33%).
 - **Banked profit or loss:** -$287.
 - **Typical winner and loser:** +$770 against -$457.
@@ -32,9 +32,9 @@ Risk-matched SPY is SPY scaled to Midas's average net exposure, -9.3% of the acc
 
 | Bet | Paid | Now | Result so far |
 |---|---|---|---|
-| 1 IWM 01/29 266C | $6.64 | $6.30 | -5% |
-| 1 NFLX 01/29 63P | $4.35 | $2.94 | -33% |
-| 1 MSTR 01/29 60P | $7.25 | $6.38 | -12% |
+| 1 IWM 01/29 266C | $6.64 | $6.45 | -3% |
+| 1 NFLX 01/29 63P | $4.35 | $2.96 | -32% |
+| 1 MSTR 01/29 60P | $7.25 | $6.08 | -16% |
 
 ## Where the profit and loss came from
 
@@ -89,8 +89,8 @@ Neither set is traded. Each pick is judged on what the stock did afterwards, in 
 
 | | Picks scored | Right after 1 day | Average 1-day move | Average 5-day move |
 |---|---|---|---|---|
-| Dionysus (AI persona) | 20 | 6 of 20 | -1.56% | -1.63% |
-| The rules' top three | 42 | 20 of 42 | +0.01% | +2.06% |
+| Dionysus (AI persona) | 20 | 6 of 20 | -1.58% | -1.63% |
+| The rules' top three | 42 | 19 of 42 | +0.00% | +2.04% |
 
 ## Where the rest of the memory lives
 
