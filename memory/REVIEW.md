@@ -1,11 +1,11 @@
 # Review of the bot's trades
 
-Generated Tue Dec 22, 2026, 10:40 PM ET (market closed) by `python3 bot.py memory`. Do not edit by hand; it is rewritten every day.
+Generated Wed Dec 23, 2026, 2:28 PM ET by `python3 bot.py memory`. Do not edit by hand; it is rewritten every day.
 This report is produced by fixed rules, not by an AI model. It describes what happened; it does not predict anything.
 
 ## Scoreboard
 
-- **Sleeve:** $99,614 on $100,000 of capital (-$386).
+- **Sleeve:** $99,450 on $100,000 of capital (-$550).
 - **Closed trades:** 6, of which 2 made money (33%).
 - **Banked profit or loss:** -$287.
 - **Typical winner and loser:** +$770 against -$457.
@@ -14,15 +14,15 @@ This report is produced by fixed rules, not by an AI model. It describes what ha
 
 ## Against SPY, allowing for risk
 
-Official closes from 2026-12-02 to 2026-12-21 (14 trading days).
+Official closes from 2026-12-02 to 2026-12-22 (15 trading days).
 
 | | Return |
 |---|---|
-| Midas's account | +0.10% |
-| SPY | -0.71% |
-| Risk-matched SPY | +0.08% |
+| Midas's account | -0.41% |
+| SPY | -1.10% |
+| Risk-matched SPY | +0.10% |
 
-Risk-matched SPY is SPY scaled to Midas's average net exposure, -10.7% of the account (average gross exposure was 38.0%). Exposure is an estimate from closing prices; each day is in `memory/exposure.csv`.
+Risk-matched SPY is SPY scaled to Midas's average net exposure, -9.3% of the account (average gross exposure was 36.4%). Exposure is an estimate from closing prices; each day is in `memory/exposure.csv`.
 
 ## Things to look at first
 
@@ -32,8 +32,9 @@ Risk-matched SPY is SPY scaled to Midas's average net exposure, -10.7% of the ac
 
 | Bet | Paid | Now | Result so far |
 |---|---|---|---|
-| 1 IWM 01/29 266C | $6.64 | $6.40 | -4% |
-| 1 NFLX 01/29 63P | $4.35 | $3.60 | -17% |
+| 1 IWM 01/29 266C | $6.64 | $6.30 | -5% |
+| 1 NFLX 01/29 63P | $4.35 | $2.94 | -33% |
+| 1 MSTR 01/29 60P | $7.25 | $6.38 | -12% |
 
 ## Where the profit and loss came from
 
@@ -88,8 +89,8 @@ Neither set is traded. Each pick is judged on what the stock did afterwards, in 
 
 | | Picks scored | Right after 1 day | Average 1-day move | Average 5-day move |
 |---|---|---|---|---|
-| Dionysus (AI persona) | 17 | 5 of 17 | -1.66% | -1.63% |
-| The rules' top three | 39 | 18 of 39 | +0.00% | +3.08% |
+| Dionysus (AI persona) | 20 | 6 of 20 | -1.56% | -1.63% |
+| The rules' top three | 42 | 20 of 42 | +0.01% | +2.06% |
 
 ## Where the rest of the memory lives
 
