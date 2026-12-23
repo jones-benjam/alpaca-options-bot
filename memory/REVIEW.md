@@ -1,15 +1,15 @@
 # Review of the bot's trades
 
-Generated Tue Dec 22, 2026, 3:56 PM ET by `python3 bot.py memory`. Do not edit by hand; it is rewritten every day.
+Generated Tue Dec 22, 2026, 8:24 PM ET (market closed) by `python3 bot.py memory`. Do not edit by hand; it is rewritten every day.
 This report is produced by fixed rules, not by an AI model. It describes what happened; it does not predict anything.
 
 ## Scoreboard
 
-- **Sleeve:** $99,704 on $100,000 of capital (-$296).
-- **Closed trades:** 5, of which 1 made money (20%).
-- **Banked profit or loss:** -$1,757.
-- **Typical winner and loser:** +$70 against -$457.
-- **Best and worst:** #1 COIN +$70, #2 NFLX -$732.
+- **Sleeve:** $99,614 on $100,000 of capital (-$386).
+- **Closed trades:** 6, of which 2 made money (33%).
+- **Banked profit or loss:** -$287.
+- **Typical winner and loser:** +$770 against -$457.
+- **Best and worst:** #3 MSTR +$1,470, #2 NFLX -$732.
 - **Market mood now:** bull.
 
 ## Against SPY, allowing for risk
@@ -32,8 +32,7 @@ Risk-matched SPY is SPY scaled to Midas's average net exposure, -10.7% of the ac
 
 | Bet | Paid | Now | Result so far |
 |---|---|---|---|
-| 1 MSTR 01/15 90P | $13.30 | $29.02 | +118% |
-| 1 IWM 01/29 266C | $6.64 | $6.28 | -5% |
+| 1 IWM 01/29 266C | $6.64 | $6.40 | -4% |
 | 1 NFLX 01/29 63P | $4.35 | $3.60 | -17% |
 
 ## Where the profit and loss came from
@@ -44,34 +43,34 @@ Closed trades only. With this few trades these tables show what happened, not wh
 
 | | Trades | Won | Profit |
 |---|---|---|---|
-| three-week bet | 5 | 1 of 5 | -$1,757 |
+| three-week bet | 6 | 2 of 6 | -$287 |
 
 ### By who chose it
 
 | | Trades | Won | Profit |
 |---|---|---|---|
-| the rules alone | 5 | 1 of 5 | -$1,757 |
+| the rules alone | 6 | 2 of 6 | -$287 |
 
 ### By direction
 
 | | Trades | Won | Profit |
 |---|---|---|---|
-| puts (bets on a fall) | 2 | 1 of 2 | -$662 |
+| puts (bets on a fall) | 3 | 2 of 3 | +$808 |
 | calls (bets on a rise) | 3 | 0 of 3 | -$1,095 |
 
 ### By the market's mood when the bet was placed
 
 | | Trades | Won | Profit |
 |---|---|---|---|
+| rising | 4 | 2 of 4 | +$570 |
 | falling | 1 | 0 of 1 | -$362 |
 | mixed | 1 | 0 of 1 | -$495 |
-| rising | 3 | 1 of 3 | -$900 |
 
 ### By the reason it was sold
 
 | | Trades | Won | Profit |
 |---|---|---|---|
-| trailing stop | 1 | 1 of 1 | +$70 |
+| trailing stop | 2 | 2 of 2 | +$1,540 |
 | rebalance+stop | 1 | 0 of 1 | -$238 |
 | stop loss | 3 | 0 of 3 | -$1,589 |
 
@@ -90,7 +89,7 @@ Neither set is traded. Each pick is judged on what the stock did afterwards, in 
 | | Picks scored | Right after 1 day | Average 1-day move | Average 5-day move |
 |---|---|---|---|---|
 | Dionysus (AI persona) | 17 | 5 of 17 | -1.66% | -1.63% |
-| The rules' top three | 39 | 19 of 39 | +0.01% | +3.10% |
+| The rules' top three | 39 | 18 of 39 | +0.00% | +3.08% |
 
 ## Where the rest of the memory lives
 

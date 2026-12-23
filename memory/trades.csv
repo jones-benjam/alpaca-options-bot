@@ -1,7 +1,7 @@
 id,engine,underlying,direction,contract,opened,regime,signal_pct,qty,entry_price,cost,closed,exit,proceeds,profit,profit_pct,days_held,status,source,ai_conviction
 1,core,COIN,put,COIN270115P00110000,2026-12-02 09:45,bull,46.99,1,11.5,1150.0,2026-12-09 09:31,trail,1220.0,70.0,6.1,6.99,closed,rules,
 2,core,NFLX,put,NFLX270115P00061000,2026-12-02 09:45,bull,42.9,4,3.25,1300.0,2026-12-21 09:41,stop,568.0,-732.0,-56.3,19.0,closed,rules,
-3,core,MSTR,put,MSTR270115P00090000,2026-12-02 09:45,bull,23.76,1,13.3,1330.0,,,0.0,,,,open,rules,
+3,core,MSTR,put,MSTR270115P00090000,2026-12-02 09:45,bull,23.76,1,13.3,1330.0,2026-12-22 15:56,trail,2800.0,1470.0,110.5,20.26,closed,rules,
 4,core,IWM,call,IWM270115C00280000,2026-12-02 09:46,bull,14.81,2,5.35,1070.0,2026-12-08 12:34,rebalance+stop,832.0,-238.0,-22.2,6.12,closed,rules,
 5,core,AAPL,call,AAPL270115C00355000,2026-12-02 10:38,mixed,19.93,1,9.55,955.0,2026-12-11 09:50,stop,460.0,-495.0,-51.8,8.97,closed,rules,
 6,core,IWM,call,IWM270122C00271000,2026-12-08 12:34,bear,10.22,1,7.16,716.0,2026-12-14 11:34,stop,354.0,-362.0,-50.6,5.96,closed,rules,
