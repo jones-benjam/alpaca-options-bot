@@ -8,3 +8,4 @@ id,engine,underlying,direction,contract,opened,regime,signal_pct,qty,entry_price
 7,core,IWM,call,IWM270129C00266000,2026-12-14 11:34,bear,9.1,1,6.64,664.0,,,0.0,,,,open,rules,
 8,core,NFLX,put,NFLX270129P00063000,2026-12-21 09:45,bull,37.78,1,4.35,435.0,,,0.0,,,,open,rules,
 9,core,MSTR,put,MSTR270129P00060000,2026-12-23 09:54,bull,48.59,1,7.25,725.0,,,0.0,,,,open,rules,
+10,core,COIN,put,COIN270129P00095000,2026-12-24 09:48,bull,57.78,1,6.15,615.0,,,0.0,,,,open,rules,
