@@ -1,11 +1,11 @@
 # Review of the bot's trades
 
-Generated Mon Dec 28, 2026, 11:58 PM ET (market closed) by `python3 bot.py memory`. Do not edit by hand; it is rewritten every day.
+Generated Tue Dec 29, 2026, 3:38 PM ET by `python3 bot.py memory`. Do not edit by hand; it is rewritten every day.
 This report is produced by fixed rules, not by an AI model. It describes what happened; it does not predict anything.
 
 ## Scoreboard
 
-- **Sleeve:** $99,031 on $100,000 of capital (-$969).
+- **Sleeve:** $99,249 on $100,000 of capital (-$751).
 - **Closed trades:** 6, of which 2 made money (33%).
 - **Banked profit or loss:** -$287.
 - **Typical winner and loser:** +$770 against -$457.
@@ -14,15 +14,15 @@ This report is produced by fixed rules, not by an AI model. It describes what ha
 
 ## Against SPY, allowing for risk
 
-Official closes from 2026-12-02 to 2026-12-24 (17 trading days).
+Official closes from 2026-12-02 to 2026-12-28 (18 trading days).
 
 | | Return |
 |---|---|
-| Midas's account | -0.76% |
-| SPY | +0.45% |
-| Risk-matched SPY | -0.04% |
+| Midas's account | -0.93% |
+| SPY | +0.25% |
+| Risk-matched SPY | -0.02% |
 
-Risk-matched SPY is SPY scaled to Midas's average net exposure, -7.9% of the account (average gross exposure was 34.9%). Exposure is an estimate from closing prices; each day is in `memory/exposure.csv`.
+Risk-matched SPY is SPY scaled to Midas's average net exposure, -8.3% of the account (average gross exposure was 36.0%). Exposure is an estimate from closing prices; each day is in `memory/exposure.csv`.
 
 ## Things to look at first
 
@@ -32,12 +32,12 @@ Risk-matched SPY is SPY scaled to Midas's average net exposure, -7.9% of the acc
 
 | Bet | Paid | Now | Result so far |
 |---|---|---|---|
-| 1 IWM 01/29 266C | $6.64 | $6.30 | -5% |
-| 1 NFLX 01/29 63P | $4.35 | $2.70 | -38% |
-| 1 MSTR 01/29 60P | $7.25 | $4.65 | -36% |
-| 1 COIN 01/29 95P | $6.15 | $5.95 | -3% |
-| 1 NVDA 02/05 140P | $9.40 | $7.50 | -20% |
-| 1 AAPL 02/05 355C | $7.35 | $7.22 | -2% |
+| 1 IWM 01/29 266C | $6.64 | $5.78 | -13% |
+| 1 NFLX 01/29 63P | $4.35 | $3.35 | -23% |
+| 1 MSTR 01/29 60P | $7.25 | $5.28 | -27% |
+| 1 COIN 01/29 95P | $6.15 | $6.97 | +13% |
+| 1 NVDA 02/05 140P | $9.40 | $8.18 | -13% |
+| 1 AAPL 02/05 355C | $7.35 | $6.95 | -5% |
 
 ## Where the profit and loss came from
 
@@ -92,8 +92,8 @@ Neither set is traded. Each pick is judged on what the stock did afterwards, in 
 
 | | Picks scored | Right after 1 day | Average 1-day move | Average 5-day move |
 |---|---|---|---|---|
-| Dionysus (AI persona) | 26 | 8 of 26 | -1.31% | -1.86% |
-| The rules' top three | 48 | 23 of 48 | -0.06% | +0.51% |
+| Dionysus (AI persona) | 29 | 9 of 29 | -1.23% | -2.07% |
+| The rules' top three | 51 | 25 of 51 | -0.00% | +0.16% |
 
 ## Where the rest of the memory lives
 
