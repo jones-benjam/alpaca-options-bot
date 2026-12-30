@@ -1,11 +1,11 @@
 # Review of the bot's trades
 
-Generated Wed Dec 30, 2026, 3:05 PM ET by `python3 bot.py memory`. Do not edit by hand; it is rewritten every day.
+Generated Wed Dec 30, 2026, 4:31 PM ET (market closed) by `python3 bot.py memory`. Do not edit by hand; it is rewritten every day.
 This report is produced by fixed rules, not by an AI model. It describes what happened; it does not predict anything.
 
 ## Scoreboard
 
-- **Sleeve:** $99,304 on $100,000 of capital (-$696).
+- **Sleeve:** $99,222 on $100,000 of capital (-$778).
 - **Closed trades:** 6, of which 2 made money (33%).
 - **Banked profit or loss:** -$287.
 - **Typical winner and loser:** +$770 against -$457.
@@ -32,12 +32,12 @@ Risk-matched SPY is SPY scaled to Midas's average net exposure, -8.8% of the acc
 
 | Bet | Paid | Now | Result so far |
 |---|---|---|---|
-| 1 IWM 01/29 266C | $6.64 | $3.33 | -50% |
-| 1 NFLX 01/29 63P | $4.35 | $3.88 | -11% |
-| 1 MSTR 01/29 60P | $7.25 | $5.12 | -29% |
-| 1 COIN 01/29 95P | $6.15 | $8.55 | +39% |
-| 1 NVDA 02/05 140P | $9.40 | $10.60 | +13% |
-| 1 AAPL 02/05 355C | $7.35 | $5.57 | -24% |
+| 1 IWM 01/29 266C | $6.64 | $3.58 | -46% |
+| 1 NFLX 01/29 63P | $4.35 | $3.73 | -14% |
+| 1 MSTR 01/29 60P | $7.25 | $5.05 | -30% |
+| 1 COIN 01/29 95P | $6.15 | $8.30 | +35% |
+| 1 NVDA 02/05 140P | $9.40 | $9.93 | +6% |
+| 1 AAPL 02/05 355C | $7.35 | $5.65 | -23% |
 
 ## Where the profit and loss came from
 
@@ -92,8 +92,8 @@ Neither set is traded. Each pick is judged on what the stock did afterwards, in 
 
 | | Picks scored | Right after 1 day | Average 1-day move | Average 5-day move |
 |---|---|---|---|---|
-| Dionysus (AI persona) | 30 | 9 of 30 | -1.24% | -1.63% |
-| The rules' top three | 54 | 27 of 54 | +0.03% | +0.18% |
+| Dionysus (AI persona) | 30 | 9 of 30 | -1.23% | -1.66% |
+| The rules' top three | 54 | 27 of 54 | +0.03% | +0.17% |
 
 ## Where the rest of the memory lives
 
