@@ -1,28 +1,28 @@
 # Review of the bot's trades
 
-Generated Wed Dec 30, 2026, 10:54 PM ET (market closed) by `python3 bot.py memory`. Do not edit by hand; it is rewritten every day.
+Generated Thu Dec 31, 2026, 3:25 PM ET by `python3 bot.py memory`. Do not edit by hand; it is rewritten every day.
 This report is produced by fixed rules, not by an AI model. It describes what happened; it does not predict anything.
 
 ## Scoreboard
 
-- **Sleeve:** $99,222 on $100,000 of capital (-$778).
-- **Closed trades:** 6, of which 2 made money (33%).
-- **Banked profit or loss:** -$287.
-- **Typical winner and loser:** +$770 against -$457.
+- **Sleeve:** $99,049 on $100,000 of capital (-$951).
+- **Closed trades:** 8, of which 2 made money (25%).
+- **Banked profit or loss:** -$991.
+- **Typical winner and loser:** +$770 against -$422.
 - **Best and worst:** #3 MSTR +$1,470, #2 NFLX -$732.
-- **Market mood now:** bull.
+- **Market mood now:** bear.
 
 ## Against SPY, allowing for risk
 
-Official closes from 2026-12-02 to 2026-12-29 (19 trading days).
+Official closes from 2026-12-02 to 2026-12-30 (20 trading days).
 
 | | Return |
 |---|---|
-| Midas's account | -0.72% |
-| SPY | -0.08% |
-| Risk-matched SPY | +0.01% |
+| Midas's account | -0.76% |
+| SPY | -0.98% |
+| Risk-matched SPY | +0.09% |
 
-Risk-matched SPY is SPY scaled to Midas's average net exposure, -8.8% of the account (average gross exposure was 37.0%). Exposure is an estimate from closing prices; each day is in `memory/exposure.csv`.
+Risk-matched SPY is SPY scaled to Midas's average net exposure, -9.7% of the account (average gross exposure was 38.0%). Exposure is an estimate from closing prices; each day is in `memory/exposure.csv`.
 
 ## Things to look at first
 
@@ -32,12 +32,11 @@ Risk-matched SPY is SPY scaled to Midas's average net exposure, -8.8% of the acc
 
 | Bet | Paid | Now | Result so far |
 |---|---|---|---|
-| 1 IWM 01/29 266C | $6.64 | $3.58 | -46% |
-| 1 NFLX 01/29 63P | $4.35 | $3.73 | -14% |
-| 1 MSTR 01/29 60P | $7.25 | $5.05 | -30% |
-| 1 COIN 01/29 95P | $6.15 | $8.30 | +35% |
-| 1 NVDA 02/05 140P | $9.40 | $9.93 | +6% |
-| 1 AAPL 02/05 355C | $7.35 | $5.65 | -23% |
+| 1 NFLX 01/29 63P | $4.35 | $3.92 | -10% |
+| 1 COIN 01/29 95P | $6.15 | $7.92 | +29% |
+| 1 NVDA 02/05 140P | $9.40 | $10.75 | +14% |
+| 1 AAPL 02/05 355C | $7.35 | $5.40 | -27% |
+| 1 IWM 02/12 262C | $6.15 | $5.80 | -6% |
 
 ## Where the profit and loss came from
 
@@ -47,28 +46,28 @@ Closed trades only. With this few trades these tables show what happened, not wh
 
 | | Trades | Won | Profit |
 |---|---|---|---|
-| three-week bet | 6 | 2 of 6 | -$287 |
+| three-week bet | 8 | 2 of 8 | -$991 |
 
 ### By who chose it
 
 | | Trades | Won | Profit |
 |---|---|---|---|
-| the rules alone | 6 | 2 of 6 | -$287 |
+| the rules alone | 8 | 2 of 8 | -$991 |
 
 ### By direction
 
 | | Trades | Won | Profit |
 |---|---|---|---|
-| puts (bets on a fall) | 3 | 2 of 3 | +$808 |
-| calls (bets on a rise) | 3 | 0 of 3 | -$1,095 |
+| puts (bets on a fall) | 4 | 2 of 4 | +$438 |
+| calls (bets on a rise) | 4 | 0 of 4 | -$1,429 |
 
 ### By the market's mood when the bet was placed
 
 | | Trades | Won | Profit |
 |---|---|---|---|
-| rising | 4 | 2 of 4 | +$570 |
-| falling | 1 | 0 of 1 | -$362 |
+| rising | 5 | 2 of 5 | +$200 |
 | mixed | 1 | 0 of 1 | -$495 |
+| falling | 2 | 0 of 2 | -$696 |
 
 ### By the reason it was sold
 
@@ -76,7 +75,7 @@ Closed trades only. With this few trades these tables show what happened, not wh
 |---|---|---|---|
 | trailing stop | 2 | 2 of 2 | +$1,540 |
 | rebalance+stop | 1 | 0 of 1 | -$238 |
-| stop loss | 3 | 0 of 3 | -$1,589 |
+| stop loss | 5 | 0 of 5 | -$2,293 |
 
 ## What the bot did with the AI trader's suggestions
 
@@ -92,8 +91,8 @@ Neither set is traded. Each pick is judged on what the stock did afterwards, in 
 
 | | Picks scored | Right after 1 day | Average 1-day move | Average 5-day move |
 |---|---|---|---|---|
-| Dionysus (AI persona) | 30 | 9 of 30 | -1.23% | -1.66% |
-| The rules' top three | 54 | 27 of 54 | +0.03% | +0.17% |
+| Dionysus (AI persona) | 33 | 9 of 33 | -1.22% | -1.53% |
+| The rules' top three | 57 | 27 of 57 | -0.06% | +0.06% |
 
 ## Where the rest of the memory lives
 
