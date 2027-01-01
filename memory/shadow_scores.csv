@@ -89,6 +89,7 @@ date,who,symbol,direction,move_1d_pct,move_3d_pct,move_5d_pct
 2026-12-30,rules,AMD,call,-1.46,,
 2026-12-30,rules,COIN,put,-1.15,,
 2026-12-30,rules,MSTR,put,-2.53,,
+2026-12-31,Dionysus,MSTR,put,,,
 2026-12-31,rules,AMD,call,,,
 2026-12-31,rules,COIN,put,,,
 2026-12-31,rules,MSTR,put,,,
