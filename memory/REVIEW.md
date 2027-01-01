@@ -1,6 +1,6 @@
 # Review of the bot's trades
 
-Generated Thu Dec 31, 2026, 11:05 PM ET (market closed) by `python3 bot.py memory`. Do not edit by hand; it is rewritten every day.
+Generated Fri Jan 1, 2027, 3:41 PM ET (market closed) by `python3 bot.py memory`. Do not edit by hand; it is rewritten every day.
 This report is produced by fixed rules, not by an AI model. It describes what happened; it does not predict anything.
 
 ## Scoreboard
@@ -14,15 +14,15 @@ This report is produced by fixed rules, not by an AI model. It describes what ha
 
 ## Against SPY, allowing for risk
 
-Official closes from 2026-12-02 to 2026-12-30 (20 trading days).
+Official closes from 2026-12-02 to 2026-12-31 (21 trading days).
 
 | | Return |
 |---|---|
-| Midas's account | -0.76% |
-| SPY | -0.98% |
-| Risk-matched SPY | +0.09% |
+| Midas's account | -0.88% |
+| SPY | -1.86% |
+| Risk-matched SPY | +0.19% |
 
-Risk-matched SPY is SPY scaled to Midas's average net exposure, -9.7% of the account (average gross exposure was 38.0%). Exposure is an estimate from closing prices; each day is in `memory/exposure.csv`.
+Risk-matched SPY is SPY scaled to Midas's average net exposure, -10.1% of the account (average gross exposure was 38.6%). Exposure is an estimate from closing prices; each day is in `memory/exposure.csv`.
 
 ## Things to look at first
 
